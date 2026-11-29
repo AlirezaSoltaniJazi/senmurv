@@ -1,1 +1,14 @@
-{}
+{
+  "intro": "Paste JSON to pretty-print or minify it, and explore it as a collapsible tree. Everything runs locally — nothing is sent anywhere.",
+  "format": "Format",
+  "minify": "Minify",
+  "sample": "Sample",
+  "view.formatted": "Formatted",
+  "view.tree": "Tree",
+  "summary.items": { "one": "{count} item", "other": "{count} items" },
+  "summary.keys": { "one": "{count} key", "other": "{count} keys" },
+  "emptyArray": "(empty array)",
+  "emptyObject": "(empty object)",
+  "error.empty": "Nothing to parse — paste some JSON.",
+  "error.invalid": "Invalid JSON."
+}

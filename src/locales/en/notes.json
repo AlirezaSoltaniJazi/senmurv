@@ -1,1 +1,27 @@
-{}
+{
+  "untitled": "Untitled note",
+  "editNote": "Edit note",
+  "newNote": "New note",
+  "titlePlaceholder": "Title (optional)",
+  "titleLabel": "Note title",
+  "bodyPlaceholder": "Write a note…",
+  "bodyLabel": "Note text",
+  "addNote": "Add note",
+  "new": "New",
+  "writeFirst": "Write a title or some text first.",
+  "saved": "Saved.",
+  "deleteConfirm": "Delete this note? This cannot be undone.",
+  "searchPlaceholder": "Search notes",
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
+  "favorites": "Favorites",
+  "allNotes": "All notes",
+  "empty": "No notes yet.",
+  "noMatch": "No note matches that search.",
+  "expandNote": "Expand note",
+  "collapseNote": "Collapse note",
+  "favoriteNote": "Favorite note",
+  "unfavoriteNote": "Unfavorite note",
+  "favorite": "Favorite",
+  "unfavorite": "Unfavorite"
+}

@@ -73,6 +73,15 @@ asserts this against `dist/` after a build.
 - `shared/crypto.ts` — PIN-derived AES-GCM encrypt/decrypt for Accounts; service-worker only (see Architecture Rules in `agents.md`/`.claude/CLAUDE.md`).
 - `shared/data-io.ts` — Export/Import parse/serialize for every data kind (Scripts' own `script-io.ts` is separate), including Accounts' shape validation (crypto-free — the actual encrypt/decrypt round trip is the `EXPORT_ACCOUNTS`/`IMPORT_ACCOUNTS` messages, not a function here).
 
+## Internationalization
+
+- **Catalogs:** `src/locales/<lang>/<namespace>.json`, one file per tab/area (and per Tools sub-tool). English is bundled statically (`shared/i18n/catalog.ts` → `EN_CATALOG`) and is the fallback for any missing key; other languages are code-split per file via `import.meta.glob` and loaded only when picked.
+- **Runtime:** `main.tsx` reads `Prefs.language` and pre-loads its catalog before the first render (no English/LTR flash); `I18nProvider` holds the language, swaps catalogs in only once loaded, and sets `<html lang dir>`. Components call `useT('<namespace>')` — keys are type-checked against the English JSON.
+- **Formatting:** `shared/i18n/format.ts` — `{placeholder}` interpolation and CLDR plurals through `Intl.PluralRules` (Arabic's six forms, Czech's three). Dates/numbers use `intlLocaleFor()` (Gregorian, Latin digits); country names use `Intl.DisplayNames`.
+- **RTL:** Persian and Arabic set `dir="rtl"`; the stylesheet uses logical properties throughout, and keeps code/selectors/JSON left-to-right.
+- **Manifest:** only the store description is localized, via `public/_locales/` (`__MSG_extDescription__`).
+- **Not translated:** service-worker error strings, in-page overlays/HUD, generated scripts and export files.
+
 ## Storage
 
 `browser.storage.local` under `STORAGE_KEYS.SCRIPTS` holds `SavedScript[]`. The list starts empty — no scripts are seeded on install. Accounts data lives under its own keys (`STORAGE_KEYS.ACCOUNTS`, `DEFAULT_PASSWORD`, `ACCOUNTS_SECURITY`) — passwords are stored only as `EncryptedSecret {ciphertext, iv}`, never plaintext; the PIN-derived key itself lives only in `browser.storage.session` (memory-only), never `.local`.

@@ -10,6 +10,7 @@ import {
 } from '@/shared/checklists';
 import { fromLocalInputValue, isActive, isRunning } from '@/shared/tasks';
 import type { Checklist, Result, Subtask, TimeEntry } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 import { ChecklistCard } from './ChecklistCard';
 import { IconActionButton } from './IconActionButton';
@@ -25,6 +26,7 @@ function nowMs(): number {
 }
 
 export function MyTasksTab({ reloadNonce }: Props): ReactElement {
+  const t = useT('tasks');
   const [checklists, setChecklists] = useState<Checklist[]>([]);
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
   const [title, setTitle] = useState('');
@@ -77,14 +79,14 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
     setError(null);
     const trimmed = title.trim();
     if (!trimmed) {
-      setError('Title is required.');
+      setError(t('titleRequired'));
       return;
     }
     let dl: number | null = null;
     if (deadline !== '') {
       const parsed = fromLocalInputValue(deadline);
       if (Number.isNaN(parsed)) {
-        setError('Deadline is not a valid date/time.');
+        setError(t('deadlineInvalid'));
         return;
       }
       dl = parsed;
@@ -178,7 +180,7 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
 
   async function remove(id: string): Promise<void> {
     const target = checklists.find((c) => c.id === id);
-    if (target && !window.confirm(`Delete “${target.title}”? This cannot be undone.`)) return;
+    if (target && !window.confirm(t('deleteConfirm', { title: target.title }))) return;
     const res = await sendRuntimeMessage<Result<Checklist[]>>({
       type: MESSAGE_TYPES.DELETE_CHECKLIST,
       payload: { id },
@@ -346,7 +348,9 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
     <div className="tab">
       <input
         className="name-input"
-        placeholder="New task (e.g. Release v1.0)"
+        placeholder={t('newPlaceholder')}
+        aria-label={t('newLabel')}
+        dir="auto"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={onTitleKey}
@@ -357,11 +361,11 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
           type="datetime-local"
           value={deadline}
           onChange={(e) => setDeadline(e.target.value)}
-          aria-label="Deadline (optional)"
+          aria-label={t('deadlineLabel')}
         />
         <IconActionButton
           icon="+"
-          label="Add task"
+          label={t('addTask')}
           className="primary"
           onClick={() => void addTask()}
         />
@@ -374,7 +378,11 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
             <span className="bar-empty">{'░'.repeat(overallBar.empty)}</span>
           </span>
           <span className="progress-pct">
-            {overall.percent}% · {overall.done}/{overall.total} done
+            {t('overall', {
+              percent: overall.percent,
+              done: overall.done,
+              total: overall.total,
+            })}
           </span>
         </div>
       )}
@@ -382,8 +390,9 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
       <div className="row">
         <input
           className="name-input"
-          placeholder="Search tasks and subtasks"
-          aria-label="Search tasks"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchLabel')}
+          dir="auto"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -391,29 +400,27 @@ export function MyTasksTab({ reloadNonce }: Props): ReactElement {
 
       {importantLists.length > 0 && (
         <>
-          <h3 className="section-title">Important</h3>
+          <h3 className="section-title">{t('important')}</h3>
           <div className="checklist-list">{importantLists.map(renderCard)}</div>
         </>
       )}
 
       {doneLists.length > 0 && (
         <details>
-          <summary className="section-title collapsible">Done ({doneLists.length})</summary>
+          <summary className="section-title collapsible">
+            {t('doneSection', { count: doneLists.length })}
+          </summary>
           <div className="checklist-list">{doneLists.map(renderCard)}</div>
         </details>
       )}
 
       {importantLists.length + doneLists.length + otherLists.length === 0 ? (
-        <p className="hint">
-          {checklists.length === 0
-            ? 'No tasks yet. Add one above.'
-            : 'Nothing matches your search.'}
-        </p>
+        <p className="hint">{checklists.length === 0 ? t('empty') : t('noMatch')}</p>
       ) : (
         otherLists.length > 0 && (
           <>
             {(importantLists.length > 0 || doneLists.length > 0) && (
-              <h3 className="section-title">All tasks</h3>
+              <h3 className="section-title">{t('allTasks')}</h3>
             )}
             <div className="checklist-list">{otherLists.map(renderCard)}</div>
           </>

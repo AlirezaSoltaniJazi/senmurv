@@ -17,6 +17,21 @@ export interface DecodedJwt {
   readonly raw: string;
 }
 
+/** Stable id for each way decoding can fail — the UI translates on this, not the English `error`. */
+export type JwtErrorCode =
+  | 'empty'
+  | 'parts'
+  | 'headerBase64'
+  | 'payloadBase64'
+  | 'headerJson'
+  | 'payloadJson'
+  | 'headerNotObject'
+  | 'payloadNotObject';
+
+/** `decodeJwt`'s result: a `Result` whose failure also carries a stable `code`. */
+export type JwtDecodeResult =
+  { ok: true; value: DecodedJwt } | { ok: false; error: string; code: JwtErrorCode };
+
 /** Time-based standing of a token, computed against an injected `nowSec`. */
 export interface JwtTimeStatus {
   /** true/false from `exp`; null when the token has no `exp` claim. */
@@ -101,40 +116,49 @@ function decodeSegment(segment: string): Result<string> {
   }
 }
 
-function parseJsonObject(text: string, label: string): Result<Record<string, unknown>> {
+function parseJsonObject(
+  text: string,
+  part: 'header' | 'payload'
+): { ok: true; value: Record<string, unknown> } | { ok: false; error: string; code: JwtErrorCode } {
+  const label = part === 'header' ? 'Header' : 'Payload';
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    return { ok: false, error: `${label} is not valid JSON.` };
+    return { ok: false, error: `${label} is not valid JSON.`, code: `${part}Json` };
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return { ok: false, error: `${label} is not a JSON object.` };
+    return { ok: false, error: `${label} is not a JSON object.`, code: `${part}NotObject` };
   }
   return { ok: true, value: value as Record<string, unknown> };
 }
 
 /** Decode a JWT string into its header, payload and (unverified) signature. */
-export function decodeJwt(token: string): Result<DecodedJwt> {
+export function decodeJwt(token: string): JwtDecodeResult {
   const raw = token.trim().replace(/^Bearer\s+/i, '');
-  if (raw === '') return { ok: false, error: 'Paste a token to decode.' };
+  if (raw === '') return { ok: false, error: 'Paste a token to decode.', code: 'empty' };
   const parts = raw.split('.');
   if (parts.length !== 3) {
     return {
       ok: false,
       error: 'A JWT has three dot-separated parts: header.payload.signature.',
+      code: 'parts',
     };
   }
   const [headerSeg = '', payloadSeg = '', signature = ''] = parts;
 
   const headerText = decodeSegment(headerSeg);
-  if (!headerText.ok) return { ok: false, error: `Header: ${headerText.error}.` };
+  if (!headerText.ok) {
+    return { ok: false, error: `Header: ${headerText.error}.`, code: 'headerBase64' };
+  }
   const payloadText = decodeSegment(payloadSeg);
-  if (!payloadText.ok) return { ok: false, error: `Payload: ${payloadText.error}.` };
+  if (!payloadText.ok) {
+    return { ok: false, error: `Payload: ${payloadText.error}.`, code: 'payloadBase64' };
+  }
 
-  const header = parseJsonObject(headerText.value, 'Header');
+  const header = parseJsonObject(headerText.value, 'header');
   if (!header.ok) return header;
-  const payload = parseJsonObject(payloadText.value, 'Payload');
+  const payload = parseJsonObject(payloadText.value, 'payload');
   if (!payload.ok) return payload;
 
   return { ok: true, value: { header: header.value, payload: payload.value, signature, raw } };

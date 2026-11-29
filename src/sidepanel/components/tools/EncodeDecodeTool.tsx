@@ -1,13 +1,27 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { decodeText, encodeText, ENCODING_OPTIONS } from '@/shared/tools/encode-decode';
-import type { EncodingKind } from '@/shared/tools/encode-decode';
+import {
+  decodeText,
+  ENCODE_DECODE_ERRORS,
+  encodeText,
+  ENCODING_OPTIONS,
+} from '@/shared/tools/encode-decode';
+import type { EncodeDecodeErrorCode, EncodingKind } from '@/shared/tools/encode-decode';
 import type { Result } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
+import { useT } from '@/sidepanel/i18n';
 
 const SAMPLE = 'Hello, World! <café & friends>';
 
+/** The stable code of one of the module's English errors, or null for anything else. */
+function errorCode(message: string): EncodeDecodeErrorCode | null {
+  const codes = Object.keys(ENCODE_DECODE_ERRORS) as EncodeDecodeErrorCode[];
+  return codes.find((code) => ENCODE_DECODE_ERRORS[code] === message) ?? null;
+}
+
 export function EncodeDecodeTool(): ReactElement {
+  const t = useT('tool-encode');
+  const tc = useT('common');
   const [input, setInput] = useState('');
   const [format, setFormat] = useState<EncodingKind>('base64');
   const [error, setError] = useState<string | null>(null);
@@ -21,16 +35,16 @@ export function EncodeDecodeTool(): ReactElement {
     }
   };
 
+  // The module's own errors translate by code; anything else is shown as-is.
+  const code = error !== null ? errorCode(error) : null;
+
   return (
     <>
-      <p className="hint">
-        Paste text, pick a format, then encode or decode it in place. Everything runs locally —
-        nothing is sent anywhere.
-      </p>
+      <p className="hint">{t('intro')}</p>
       <textarea
         className="name-input"
         style={{ width: '100%', minHeight: '90px', resize: 'vertical' }}
-        placeholder="Paste or type some text…"
+        placeholder={t('placeholder')}
         value={input}
         onChange={(e) => {
           setInput(e.target.value);
@@ -49,19 +63,19 @@ export function EncodeDecodeTool(): ReactElement {
               setError(null);
             }}
           >
-            {opt.label}
+            {opt.key === 'html' ? t('format.html') : opt.label}
           </button>
         ))}
       </div>
       <div className="row">
         <button type="button" className="primary" onClick={() => apply(encodeText(input, format))}>
-          Encode →
+          {t('encode')}
         </button>
         <button type="button" onClick={() => apply(decodeText(input, format))}>
-          ← Decode
+          {t('decode')}
         </button>
         <button type="button" onClick={() => setInput(SAMPLE)}>
-          Sample
+          {t('sample')}
         </button>
         <button
           type="button"
@@ -70,11 +84,11 @@ export function EncodeDecodeTool(): ReactElement {
             setError(null);
           }}
         >
-          Clear
+          {tc('clear')}
         </button>
         <CopyButton text={input} className="copy-btn-lg" />
       </div>
-      {error !== null && <p className="error">{error}</p>}
+      {error !== null && <p className="error">{code !== null ? t.dyn(`error.${code}`) : error}</p>}
     </>
   );
 }

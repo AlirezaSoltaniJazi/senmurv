@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { decodeText, encodeText, ENCODING_OPTIONS } from '@/shared/tools/encode-decode';
-import type { EncodingKind } from '@/shared/tools/encode-decode';
+import enEncode from '@/locales/en/tool-encode.json';
+import {
+  decodeText,
+  ENCODE_DECODE_ERRORS,
+  encodeText,
+  ENCODING_OPTIONS,
+} from '@/shared/tools/encode-decode';
+import type { EncodeDecodeErrorCode, EncodingKind } from '@/shared/tools/encode-decode';
+import type { Result } from '@/shared/types';
 
 function ok(result: ReturnType<typeof encodeText>): string {
   if (!result.ok) throw new Error(`expected ok, got error: ${result.error}`);
@@ -116,5 +123,28 @@ describe('HTML entities', () => {
 
   it('leaves an unrecognized named entity untouched rather than failing', () => {
     expect(ok(decodeText('&notreal;', 'html'))).toBe('&notreal;');
+  });
+});
+
+describe('ENCODE_DECODE_ERRORS (stable codes the panel translates by)', () => {
+  it('returns each error verbatim from the exported table', () => {
+    const cases: [Result<string>, EncodeDecodeErrorCode][] = [
+      [decodeText('   ', 'base64'), 'emptyBase64'],
+      [decodeText('not!!valid==base64', 'base64'), 'invalidBase64'],
+      [encodeText('\uD800', 'url'), 'urlEncodeSurrogate'],
+      [decodeText('%zz', 'url'), 'invalidPercent'],
+      [decodeText('  ', 'hex'), 'emptyHex'],
+      [decodeText('zz', 'hex'), 'invalidHex'],
+      [decodeText('abc', 'hex'), 'oddHex'],
+    ];
+    for (const [res, code] of cases) {
+      expect(res).toEqual({ ok: false, error: ENCODE_DECODE_ERRORS[code] });
+    }
+  });
+
+  it('matches the English catalog wording', () => {
+    for (const [code, text] of Object.entries(ENCODE_DECODE_ERRORS)) {
+      expect((enEncode as Record<string, unknown>)[`error.${code}`]).toBe(text);
+    }
   });
 });

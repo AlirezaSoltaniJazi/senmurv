@@ -9,13 +9,17 @@ import { join } from 'node:path';
 
 const roots = process.argv.slice(2).length ? process.argv.slice(2) : ['src/sidepanel'];
 
+// The i18n framework itself (generic types read like tags) has no UI text.
+const SKIP = new Set(['src/sidepanel/i18n.tsx']);
+
 function walk(p) {
   if (statSync(p).isDirectory()) return readdirSync(p).flatMap((f) => walk(join(p, f)));
-  return p.endsWith('.tsx') ? [p] : [];
+  return p.endsWith('.tsx') && !SKIP.has(p) ? [p] : [];
 }
 
 // Text that is fine untranslated: symbols, single keys, units, brand.
-const ALLOWED = /^(?:[\s\d\W]*|[A-Z]|Ctrl|Cmd|Enter|Esc|Tab|Shift|Alt|K|JS|JSON|CSV|URL|UUID|OTP|PIN|ID|XPath|CSS|px|ms|Senmurv|WCAG|AA|AAA|A|IP|JWT|HTTP|HTTPS)$/;
+const ALLOWED =
+  /^(?:[\s\d\W]*|[A-Z]|Ctrl|Cmd|Enter|Esc|Tab|Shift|Alt|K|JS|JSON|CSV|URL|UUID|OTP|PIN|ID|XPath|CSS|px|ms|Senmurv|WCAG|AA|AAA|A|IP|JWT|HTTP|HTTPS)$/;
 
 const PATTERNS = [
   // JSX text between tags: >Some words<

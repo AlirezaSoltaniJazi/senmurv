@@ -316,6 +316,10 @@ export interface RegionConfig {
 /** One suggested boundary test derived from a field's constraints. */
 export interface BoundaryCase {
   readonly category: string;
+  /** Stable id of this check (e.g. `overMaxlength`) — the UI translates on it, not on `label`. */
+  readonly code: string;
+  /** The numbers `label` interpolates (e.g. `{ n: 11 }`), for a translated label. */
+  readonly vars?: Readonly<Record<string, number>>;
   readonly label: string;
   /** A concrete value to try, or null when one can't be generated (e.g. a pattern mismatch). */
   readonly example: string | null;
@@ -480,6 +484,13 @@ export interface A11yFinding {
   readonly confidence: FindingConfidence;
   readonly message: string;
   readonly howToFix: string;
+  /**
+   * Stable id of the `message`/`howToFix` wording, for the panel's translation
+   * catalog. Absent means the wording is keyed by `ruleId` alone.
+   */
+  readonly code?: string;
+  /** The values interpolated into `message`/`howToFix`, for translated wording. */
+  readonly vars?: Readonly<Record<string, string>>;
   readonly helpUrl: string;
   /** A short description of the element (tag + name), for the list. */
   readonly target: string;

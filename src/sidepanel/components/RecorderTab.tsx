@@ -5,7 +5,6 @@ import {
   DEFAULT_LOCALE,
   FRAMEWORK_LABELS,
   FRAMEWORKS,
-  LOCALE_LABELS,
   MESSAGE_TYPES,
   SUPPORTED_LOCALES,
 } from '@/shared/constants';
@@ -14,23 +13,20 @@ import {
   buildInstruction,
   buildScript,
   defaultGenerator,
-  FIELD_TYPE_LABELS,
   FIELD_TYPES,
-  GENERATOR_LABELS,
   generatorsFor,
 } from '@/shared/generators';
 import type { PersonName } from '@/shared/generators';
+import { localeCountryName } from '@/shared/i18n/country-names';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
 import { uniqueName } from '@/shared/script-io';
 import { configForRegion, findRegion, REGIONS } from '@/shared/tools/region';
 import {
   buildLocalePool,
   buildWorkflowScript,
-  describeStep,
   fieldToStep,
   moveStepRelative,
   newStep,
-  STEP_KIND_LABELS,
   STEP_KINDS,
 } from '@/shared/workflow';
 import type { RecorderSeed, SelectMode, StepKind, WorkflowStep } from '@/shared/workflow';
@@ -44,6 +40,8 @@ import type {
   Result,
   SavedScript,
 } from '@/shared/types';
+import { useRegionPresetLabel } from '@/sidepanel/region-label';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 import { CopyButton } from './CopyButton';
 import { IconActionButton } from './IconActionButton';
@@ -84,6 +82,7 @@ function GenArgControls({
   genArg: string | undefined;
   onChange: (genArg: string) => void;
 }): ReactElement | null {
+  const t = useT('recorder');
   if (generator === 'number') {
     const { min, max } = parseDigits(genArg);
     const set = (nextMin: number, nextMax: number): void => {
@@ -92,12 +91,12 @@ function GenArgControls({
       onChange(`d${lo}-${hi}`);
     };
     return (
-      <span className="genarg" title="Number of digits (min–max)">
-        <span className="field-label">digits</span>
+      <span className="genarg" title={t('genArg.digitsTitle')}>
+        <span className="field-label">{t('genArg.digits')}</span>
         <input
           type="number"
           min={1}
-          aria-label="Minimum digits"
+          aria-label={t('genArg.minDigits')}
           className="genarg-num"
           value={min}
           onChange={(e) => set(Number(e.target.value), max)}
@@ -106,7 +105,7 @@ function GenArgControls({
         <input
           type="number"
           min={1}
-          aria-label="Maximum digits"
+          aria-label={t('genArg.maxDigits')}
           className="genarg-num"
           value={max}
           onChange={(e) => set(min, Number(e.target.value))}
@@ -121,13 +120,13 @@ function GenArgControls({
     const set = (f: boolean, l: boolean): void => onChange(`${f ? 'f' : ''}${l ? 'l' : ''}`);
     return (
       <span className="genarg genarg-sync">
-        <label className="checkbox-inline" title="Use the flow's first name in the email">
+        <label className="checkbox-inline" title={t('genArg.syncFirstTitle')}>
           <input type="checkbox" checked={hasF} onChange={(e) => set(e.target.checked, hasL)} />
-          👤 Sync FName
+          {t('genArg.syncFirst')}
         </label>
-        <label className="checkbox-inline" title="Use the flow's last name in the email">
+        <label className="checkbox-inline" title={t('genArg.syncLastTitle')}>
           <input type="checkbox" checked={hasL} onChange={(e) => set(hasF, e.target.checked)} />
-          🧑 Sync LName
+          {t('genArg.syncLast')}
         </label>
       </span>
     );
@@ -148,6 +147,10 @@ export function RecorderTab({
   hudSeconds,
   findTimeoutSeconds,
 }: Props): ReactElement {
+  const t = useT('recorder');
+  const regionLabel = useRegionPresetLabel();
+  const tc = useT('common');
+  const { language, dir, intlLocale } = useI18n();
   const [picking, setPicking] = useState(false);
   const [recording, setRecording] = useState(false);
   // A flow run is fire-and-forget (RUN_SCRIPT returns before the flow finishes),
@@ -257,9 +260,9 @@ export function RecorderTab({
     if (!seed) return;
     setSteps(seed.steps);
     setFlowName(seed.name ?? '');
-    setStatus(`Loaded ${seed.steps.length} step(s) — customize, then Run or Save.`);
+    setStatus(t('status.seedLoaded', { count: seed.steps.length }));
     onSeedConsumed();
-  }, [seed, onSeedConsumed, setSteps]);
+  }, [seed, onSeedConsumed, setSteps, t]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Scroll a newly added/duplicated step into view and flash it, then clear.
@@ -268,8 +271,8 @@ export function RecorderTab({
     stepListRef.current
       ?.querySelector(`[data-step-id="${flashId}"]`)
       ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    const t = setTimeout(() => setFlashId(null), 1200);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setFlashId(null), 1200);
+    return () => clearTimeout(timer);
   }, [flashId]);
 
   // ── Record ────────────────────────────────────────────────────────────────
@@ -278,7 +281,7 @@ export function RecorderTab({
     if (recording) {
       await sendRuntimeMessage({ type: MESSAGE_TYPES.STOP_RECORD });
       setRecording(false);
-      setStatus(`Recorded ${steps.length} step(s). Edit, then Run or Save.`);
+      setStatus(t('status.recorded', { count: steps.length }));
       return;
     }
     const res = await sendRuntimeMessage<Result<void>>({ type: MESSAGE_TYPES.START_RECORD });
@@ -287,7 +290,7 @@ export function RecorderTab({
       return;
     }
     setRecording(true);
-    setStatus('Recording — interact with the page. Click Stop when done.');
+    setStatus(t('status.recording'));
   }
 
   // ── Picking ───────────────────────────────────────────────────────────────
@@ -410,7 +413,7 @@ export function RecorderTab({
     setError(null);
     setStatus(null);
     if (!list.length) {
-      setError('Add or record some steps first.');
+      setError(t('error.noSteps'));
       return;
     }
     let regionApplied = false;
@@ -447,22 +450,22 @@ export function RecorderTab({
   async function stopFlow(): Promise<void> {
     setRunning(false);
     await sendRuntimeMessage({ type: MESSAGE_TYPES.STOP_SCRIPT });
-    setStatus('Stop requested — the flow halts at the next step or wait.');
+    setStatus(t('status.stopRequested'));
   }
   async function runFlow(): Promise<void> {
-    await runSteps(steps, `Ran ${steps.length} step(s). Check the page (console has details).`);
+    await runSteps(steps, t('status.ran', { count: steps.length }));
   }
   async function runFrom(index: number): Promise<void> {
     const list = steps.slice(index);
-    await runSteps(list, `Ran ${list.length} step(s) from step ${index + 1}.`);
+    await runSteps(list, t('status.ranFrom', { count: list.length, step: index + 1 }));
   }
   async function copyFlow(): Promise<void> {
     if (!steps.length) return;
     try {
       await navigator.clipboard.writeText(await buildFlow());
-      setStatus('Flow script copied to clipboard.');
+      setStatus(t('status.copied'));
     } catch {
-      setError('Could not access the clipboard.');
+      setError(t('error.clipboard'));
     }
   }
   async function saveFlow(): Promise<void> {
@@ -471,7 +474,7 @@ export function RecorderTab({
     if (!steps.length) return;
     const name = flowName.trim();
     if (!name) {
-      setError('Give the flow a name before saving.');
+      setError(t('error.nameRequired'));
       return;
     }
     // Pull the live list so a duplicate name can be detected (case-insensitive).
@@ -484,10 +487,7 @@ export function RecorderTab({
     const now = nowMs();
 
     if (clash) {
-      const overwrite = window.confirm(
-        `A script named “${clash.name}” already exists.\n\n` +
-          `OK = Overwrite it\nCancel = Save as a copy`
-      );
+      const overwrite = window.confirm(t('confirm.overwrite', { name: clash.name }));
       if (overwrite) {
         await persistScript({ ...clash, name, code, updatedAt: now });
         return;
@@ -506,7 +506,7 @@ export function RecorderTab({
       type: MESSAGE_TYPES.SAVE_SCRIPT,
       payload: { script },
     });
-    if (res.ok) setStatus(`Saved “${script.name}” to Scripts.`);
+    if (res.ok) setStatus(t('status.saved', { name: script.name }));
     else setError(res.error);
   }
 
@@ -545,7 +545,7 @@ export function RecorderTab({
   async function adhocFillNow(): Promise<void> {
     setError(null);
     if (!adhocFields.length) {
-      setError('Pick some fields first.');
+      setError(t('error.pickFieldsFirst'));
       return;
     }
     await ensureFaker(locale);
@@ -561,24 +561,66 @@ export function RecorderTab({
       type: MESSAGE_TYPES.RUN_SCRIPT,
       payload: { code },
     });
-    if (res.ok) setStatus(`Filled ${adhocFields.length} field(s).`);
+    if (res.ok) setStatus(t('status.filled', { count: adhocFields.length }));
     else setError(res.error);
   }
   function adhocAddAsSteps(): void {
     if (!adhocFields.length) return;
     setSteps((prev) => [...prev, ...adhocFields.map(fieldToStep)]);
-    setStatus(`Added ${adhocFields.length} field(s) as steps.`);
+    setStatus(t('status.addedAsSteps', { count: adhocFields.length }));
     setAdhocFields([]);
   }
 
   const busy = picking || recording;
+
+  const generatorLabel = (g: GeneratorId): string => t.dyn(`generator.${g}`);
+  const formatNumber = (n: number): string => n.toLocaleString(intlLocale);
+
+  // Translated counterpart of workflow.ts's `describeStep` (which stays English
+  // for its other callers): one whole-sentence template per step shape.
+  function describe(s: WorkflowStep): string {
+    const target = s.label || s.selector || '';
+    switch (s.kind) {
+      case 'click':
+        return t('desc.click', { text: s.text ?? '' });
+      case 'clickEl':
+        return t('desc.clickEl', { target });
+      case 'wait':
+        return t('desc.wait', { ms: formatNumber(s.ms ?? 0) });
+      case 'waitEl':
+        return t('desc.waitEl', { selector: s.selector ?? '' });
+      case 'press':
+        return t('desc.press', { key: s.key ?? '' });
+      case 'runjs':
+        return t('desc.runjs', { count: (s.code ?? '').length });
+      case 'fill':
+        return s.generator && s.generator !== 'custom'
+          ? t('desc.fillRandom', { target, generator: generatorLabel(s.generator) })
+          : t('desc.fillValue', { target, value: s.value ?? '' });
+      case 'select':
+        switch (s.optionMode ?? 'text') {
+          case 'first':
+            return t('desc.selectFirst', { target });
+          case 'random':
+            return t('desc.selectRandom', { target });
+          default:
+            return t('desc.selectText', { target, value: s.value ?? '' });
+        }
+      case 'radio':
+        return t('desc.radio', { target, value: s.value ?? '' });
+      case 'check':
+        return t(s.checked ? 'desc.check' : 'desc.uncheck', { target });
+      default:
+        return s.kind;
+    }
+  }
 
   return (
     <div className="tab">
       <div className="row">
         <IconActionButton
           icon={recording ? '■' : '●'}
-          label={recording ? 'Stop recording' : 'Record'}
+          label={recording ? t('stopRecording') : t('record')}
           className={recording ? 'danger' : 'primary'}
           disabled={picking}
           onClick={() => void toggleRecord()}
@@ -589,54 +631,49 @@ export function RecorderTab({
           disabled={recording}
           aria-expanded={adhocOpen}
         >
-          Ad-hoc Insert {adhocOpen ? '▾' : '▸'}
+          {t('adhoc.toggle')} {adhocOpen ? '▾' : dir === 'rtl' ? '◂' : '▸'}
         </button>
         <label className="field-label" htmlFor="recorder-locale">
-          Locale
+          {t('locale')}
         </label>
         <select
           id="recorder-locale"
           value={locale}
           onChange={(e) => setLocale(e.target.value as Locale)}
-          title="Locale used by random-value generators"
+          title={t('locale.title')}
         >
           {SUPPORTED_LOCALES.map((l) => (
             <option key={l} value={l}>
-              {LOCALE_LABELS[l] ?? l}
+              {localeCountryName(l, language)}
             </option>
           ))}
         </select>
         <label className="field-label" htmlFor="recorder-region">
-          Run in region
+          {t('region')}
         </label>
         <select
           id="recorder-region"
           value={regionId}
           onChange={(e) => setRegionId(e.target.value)}
-          title="Emulate a region's clock, timezone and locale for the duration of the run"
+          title={t('region.title')}
         >
-          <option value="none">None</option>
+          <option value="none">{tc('none')}</option>
           {REGIONS.map((r) => (
             <option key={r.id} value={r.id}>
-              {r.flag} {r.label}
+              {regionLabel(r)}
             </option>
           ))}
         </select>
       </div>
 
-      {recording && (
-        <p className="hint">
-          Recording your clicks, inputs and selects. Top frame only (not inside iframes); a full
-          page navigation ends recording.
-        </p>
-      )}
+      {recording && <p className="hint">{t('recordingHint')}</p>}
 
       {adhocOpen && (
         <div className="adhoc-panel">
           <div className="row">
             {picking && pickMode === 'adhoc' ? (
               <button type="button" className="primary" onClick={() => void donePicking()}>
-                Done picking (Esc)
+                {t('adhoc.donePicking')}
               </button>
             ) : (
               <button
@@ -645,19 +682,25 @@ export function RecorderTab({
                 disabled={recording}
                 onClick={() => void startPick({ mode: 'adhoc' })}
               >
-                Pick fields
+                {t('adhoc.pickFields')}
               </button>
             )}
-            <span className="hint">Click each field on the page; Done to finish.</span>
+            <span className="hint">{t('adhoc.pickHint')}</span>
           </div>
           <ul className="field-list">
             {adhocFields.map((f) => (
               <li key={f.id} className="field-card">
                 <div className="field-head">
-                  <span className="field-label-text" title={f.selector}>
+                  <span className="field-label-text" title={f.selector} dir="auto">
                     {f.label}
                   </span>
-                  <button type="button" className="danger remove" onClick={() => removeAdhoc(f.id)}>
+                  <button
+                    type="button"
+                    className="danger remove"
+                    aria-label={t('adhoc.removeField')}
+                    title={t('adhoc.removeField')}
+                    onClick={() => removeAdhoc(f.id)}
+                  >
                     ✕
                   </button>
                 </div>
@@ -665,22 +708,22 @@ export function RecorderTab({
                   <select
                     value={f.fieldType}
                     onChange={(e) => changeAdhocType(f.id, e.target.value as FieldType)}
-                    title="Field type"
+                    title={t('adhoc.fieldType')}
                   >
-                    {FIELD_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {FIELD_TYPE_LABELS[t]}
+                    {FIELD_TYPES.map((ft) => (
+                      <option key={ft} value={ft}>
+                        {t.dyn(`fieldType.${ft}`)}
                       </option>
                     ))}
                   </select>
                   <select
                     value={f.generator}
                     onChange={(e) => changeAdhocGenerator(f.id, e.target.value as GeneratorId)}
-                    title="Value generator"
+                    title={t('adhoc.generator')}
                   >
                     {generatorsFor(f.fieldType).map((g) => (
                       <option key={g} value={g}>
-                        {GENERATOR_LABELS[g]}
+                        {generatorLabel(g)}
                       </option>
                     ))}
                   </select>
@@ -693,7 +736,8 @@ export function RecorderTab({
                 {f.generator === 'custom' && (
                   <input
                     className="name-input"
-                    placeholder="Custom value"
+                    placeholder={t('adhoc.customValue')}
+                    dir="auto"
                     value={f.customValue ?? ''}
                     onChange={(e) => patchAdhoc(f.id, { customValue: e.target.value })}
                   />
@@ -704,13 +748,13 @@ export function RecorderTab({
           {adhocFields.length > 0 && (
             <div className="row">
               <button type="button" className="primary" onClick={() => void adhocFillNow()}>
-                Fill now
+                {t('adhoc.fillNow')}
               </button>
               <button type="button" onClick={adhocAddAsSteps}>
-                Add as steps
+                {t('adhoc.addAsSteps')}
               </button>
               <button type="button" onClick={() => setAdhocFields([])}>
-                Clear
+                {tc('clear')}
               </button>
             </div>
           )}
@@ -720,17 +764,13 @@ export function RecorderTab({
       <div className="row">
         {STEP_KINDS.map((k) => (
           <button key={k} type="button" onClick={() => addStep(k)}>
-            + {STEP_KIND_LABELS[k]}
+            {t('addStep', { kind: t.dyn(`kind.${k}`) })}
           </button>
         ))}
       </div>
 
-      {picking && pickMode === 'step' && (
-        <p className="hint">Click the target element on the page (Esc to cancel).</p>
-      )}
-      {steps.length === 0 && !recording && (
-        <p className="hint">Record a flow, add steps, or use Ad-hoc Insert — then Run or Save.</p>
-      )}
+      {picking && pickMode === 'step' && <p className="hint">{t('pickStepHint')}</p>}
+      {steps.length === 0 && !recording && <p className="hint">{t('empty')}</p>}
 
       <ol className="step-list" ref={stepListRef}>
         {steps.map((s, i) => (
@@ -742,21 +782,19 @@ export function RecorderTab({
             }
           >
             <div className="step-head">
-              <span className="step-num" title="Step position">
+              <span className="step-num" title={t('step.position')}>
                 #{i + 1}
               </span>
-              <span className="step-kind">{STEP_KIND_LABELS[s.kind]}</span>
+              <span className="step-kind">{t.dyn(`kind.${s.kind}`)}</span>
               <span className="step-desc" title={s.selector ?? ''}>
-                {describeStep(s)}
+                {describe(s)}
               </span>
               <span className="step-actions">
                 <button
                   type="button"
                   className={s.disabled ? 'toggle-step' : 'toggle-step on'}
-                  title={
-                    s.disabled ? 'Enable step (currently skipped)' : 'Disable step (skip on run)'
-                  }
-                  aria-label={s.disabled ? 'Enable step' : 'Disable step'}
+                  title={s.disabled ? t('step.enableTitle') : t('step.disableTitle')}
+                  aria-label={s.disabled ? t('step.enable') : t('step.disable')}
                   aria-pressed={!s.disabled}
                   onClick={() => toggleStep(s.id)}
                 >
@@ -766,18 +804,26 @@ export function RecorderTab({
                   type="button"
                   className="primary"
                   disabled={busy || s.disabled}
-                  title="Run the flow from this step to the end"
-                  aria-label="Run from this step"
+                  title={t('step.runFromTitle')}
+                  aria-label={t('step.runFrom')}
                   onClick={() => void runFrom(i)}
                 >
                   ▶
                 </button>
-                <button type="button" disabled={i === 0} onClick={() => moveStep(s.id, -1)}>
+                <button
+                  type="button"
+                  disabled={i === 0}
+                  title={t('step.moveUp')}
+                  aria-label={t('step.moveUp')}
+                  onClick={() => moveStep(s.id, -1)}
+                >
                   ▲
                 </button>
                 <button
                   type="button"
                   disabled={i === steps.length - 1}
+                  title={t('step.moveDown')}
+                  aria-label={t('step.moveDown')}
                   onClick={() => moveStep(s.id, 1)}
                 >
                   ▼
@@ -785,21 +831,27 @@ export function RecorderTab({
                 <button
                   type="button"
                   disabled={steps.length < 2}
-                  title="Move before/after another step"
-                  aria-label="Move to another position"
+                  title={t('step.moveTitle')}
+                  aria-label={t('step.move')}
                   onClick={() => openMover(s.id)}
                 >
                   ⇄
                 </button>
                 <button
                   type="button"
-                  title="Duplicate step"
-                  aria-label="Duplicate step"
+                  title={t('step.duplicate')}
+                  aria-label={t('step.duplicate')}
                   onClick={() => duplicateStep(s.id)}
                 >
                   ⧉
                 </button>
-                <button type="button" className="danger" onClick={() => removeStep(s.id)}>
+                <button
+                  type="button"
+                  className="danger"
+                  title={t('step.remove')}
+                  aria-label={t('step.remove')}
+                  onClick={() => removeStep(s.id)}
+                >
                   ✕
                 </button>
               </span>
@@ -807,25 +859,28 @@ export function RecorderTab({
 
             {moveOpenId === s.id && (
               <div className="row step-move">
-                <span className="field-label">Move</span>
+                <span className="field-label">{t('move.label')}</span>
                 <select
-                  aria-label="Move position"
+                  aria-label={t('move.position')}
                   value={movePos}
                   onChange={(e) => setMovePos(e.target.value === 'before' ? 'before' : 'after')}
                 >
-                  <option value="before">before</option>
-                  <option value="after">after</option>
+                  <option value="before">{t('move.before')}</option>
+                  <option value="after">{t('move.after')}</option>
                 </select>
                 <select
-                  aria-label="Move target step"
+                  aria-label={t('move.target')}
                   value={moveTarget}
                   onChange={(e) => setMoveTarget(e.target.value)}
                 >
                   {steps
-                    .filter((t) => t.id !== s.id)
-                    .map((t) => (
-                      <option key={t.id} value={t.id}>
-                        #{steps.findIndex((x) => x.id === t.id) + 1} — {describeStep(t)}
+                    .filter((other) => other.id !== s.id)
+                    .map((other) => (
+                      <option key={other.id} value={other.id}>
+                        {t('move.targetOption', {
+                          n: steps.findIndex((x) => x.id === other.id) + 1,
+                          description: describe(other),
+                        })}
                       </option>
                     ))}
                 </select>
@@ -835,17 +890,18 @@ export function RecorderTab({
                   disabled={!moveTarget}
                   onClick={() => applyMove(s.id)}
                 >
-                  Go
+                  {t('move.go')}
                 </button>
                 <button type="button" onClick={() => setMoveOpenId(null)}>
-                  Cancel
+                  {tc('cancel')}
                 </button>
               </div>
             )}
 
             <input
               className="name-input step-name"
-              placeholder="Name (optional) — shown in the run popup"
+              placeholder={t('field.name')}
+              dir="auto"
               value={s.name ?? ''}
               onChange={(e) => updateStep(s.id, { name: e.target.value })}
             />
@@ -853,7 +909,8 @@ export function RecorderTab({
             {s.kind === 'click' && (
               <input
                 className="name-input"
-                placeholder="Button text, e.g. Submit"
+                placeholder={t('field.buttonText')}
+                dir="auto"
                 value={s.text ?? ''}
                 onChange={(e) => updateStep(s.id, { text: e.target.value })}
               />
@@ -862,7 +919,7 @@ export function RecorderTab({
               <input
                 className="name-input"
                 type="number"
-                placeholder="Milliseconds, e.g. 1000"
+                placeholder={t('field.milliseconds')}
                 value={s.ms ?? 0}
                 onChange={(e) => updateStep(s.id, { ms: Number(e.target.value) || 0 })}
               />
@@ -871,13 +928,15 @@ export function RecorderTab({
               <div className="step-target">
                 <input
                   className="name-input"
-                  placeholder="Key, e.g. Enter / Escape / Tab"
+                  placeholder={t('field.key')}
+                  dir="ltr"
                   value={s.key ?? ''}
                   onChange={(e) => updateStep(s.id, { key: e.target.value })}
                 />
                 <input
                   className="name-input"
-                  placeholder="Target selector (optional; else focused element)"
+                  placeholder={t('field.pressTarget')}
+                  dir="ltr"
                   value={s.selector ?? ''}
                   onChange={(e) => updateStep(s.id, { selector: e.target.value })}
                 />
@@ -887,7 +946,8 @@ export function RecorderTab({
               <textarea
                 className="code-input"
                 spellCheck={false}
-                placeholder="// JS to run in the page, e.g. window.scrollTo(0, 0);"
+                placeholder={t('field.code')}
+                dir="ltr"
                 value={s.code ?? ''}
                 onChange={(e) => updateStep(s.id, { code: e.target.value })}
               />
@@ -898,15 +958,16 @@ export function RecorderTab({
                 <div className="step-target">
                   <input
                     className="name-input"
-                    placeholder="Field label shown on the page, e.g. Email"
+                    placeholder={t('field.label')}
+                    dir="auto"
                     value={s.label ?? ''}
                     onChange={(e) => updateStep(s.id, { label: e.target.value })}
                   />
                   <input
                     type="number"
                     min={0}
-                    placeholder="nth"
-                    title="If the selector matches several elements, which one (0 = first)"
+                    placeholder={t('field.nth')}
+                    title={t('field.nthTitle')}
                     style={{ width: '4rem', flex: '0 0 auto' }}
                     value={s.index ?? ''}
                     onChange={(e) => setStepIndex(s.id, e.target.value)}
@@ -916,12 +977,13 @@ export function RecorderTab({
                     disabled={busy}
                     onClick={() => void startPick({ mode: 'step', id: s.id })}
                   >
-                    Pick
+                    {t('field.pick')}
                   </button>
                 </div>
                 <input
                   className="name-input"
-                  placeholder="CSS selector (optional, overrides label), e.g. #email"
+                  placeholder={t('field.selector')}
+                  dir="ltr"
                   value={s.selector ?? ''}
                   onChange={(e) => updateStep(s.id, { selector: e.target.value })}
                 />
@@ -931,7 +993,7 @@ export function RecorderTab({
               <input
                 className="name-input"
                 type="number"
-                placeholder="Timeout ms (default 15000)"
+                placeholder={t('field.timeout', { ms: 15000 })}
                 value={s.ms ?? ''}
                 onChange={(e) => updateStep(s.id, { ms: Number(e.target.value) || 0 })}
               />
@@ -941,19 +1003,20 @@ export function RecorderTab({
                 <select
                   value={s.generator ?? 'custom'}
                   onChange={(e) => changeStepGenerator(s.id, e.target.value as GeneratorId)}
-                  title="Value source"
+                  title={t('field.valueSource')}
                 >
                   {generatorsFor('text').map((g) => (
                     <option key={g} value={g}>
-                      {g === 'custom' ? 'Static value' : GENERATOR_LABELS[g]}
+                      {g === 'custom' ? t('field.staticValue') : generatorLabel(g)}
                     </option>
                   ))}
                 </select>
                 {(s.generator ?? 'custom') === 'custom' ? (
                   <input
                     className="name-input"
-                    placeholder="Value or token, e.g. John Smith · {today+1} · {random:email}"
-                    title="Tokens resolve at run time: {today}, {today+1}, {random:email}, {random:number:1-99}"
+                    placeholder={t('field.value')}
+                    title={t('field.valueTitle')}
+                    dir="auto"
                     value={s.value ?? ''}
                     onChange={(e) => updateStep(s.id, { value: e.target.value })}
                   />
@@ -965,8 +1028,9 @@ export function RecorderTab({
                   />
                 ) : (
                   <span className="hint" style={{ flex: 1, alignSelf: 'center' }}>
-                    random {(GENERATOR_LABELS[s.generator ?? 'custom'] ?? 'value').toLowerCase()} on
-                    each run
+                    {t('field.randomEachRun', {
+                      generator: generatorLabel(s.generator ?? 'custom'),
+                    })}
                   </span>
                 )}
               </div>
@@ -977,14 +1041,15 @@ export function RecorderTab({
                   value={s.optionMode ?? 'text'}
                   onChange={(e) => updateStep(s.id, { optionMode: e.target.value as SelectMode })}
                 >
-                  <option value="text">Option text</option>
-                  <option value="first">First option</option>
-                  <option value="random">Random option</option>
+                  <option value="text">{t('field.optionText')}</option>
+                  <option value="first">{t('field.firstOption')}</option>
+                  <option value="random">{t('field.randomOption')}</option>
                 </select>
                 {(s.optionMode ?? 'text') === 'text' && (
                   <input
                     className="name-input"
-                    placeholder="Option text to match, e.g. United Kingdom"
+                    placeholder={t('field.optionToMatch')}
+                    dir="auto"
                     value={s.value ?? ''}
                     onChange={(e) => updateStep(s.id, { value: e.target.value })}
                   />
@@ -994,7 +1059,8 @@ export function RecorderTab({
             {s.kind === 'radio' && (
               <input
                 className="name-input"
-                placeholder="Option value or text, e.g. Yes"
+                placeholder={t('field.radioValue')}
+                dir="auto"
                 value={s.value ?? ''}
                 onChange={(e) => updateStep(s.id, { value: e.target.value })}
               />
@@ -1006,7 +1072,7 @@ export function RecorderTab({
                   checked={s.checked ?? true}
                   onChange={(e) => updateStep(s.id, { checked: e.target.checked })}
                 />
-                Checked
+                {t('field.checked')}
               </label>
             )}
           </li>
@@ -1017,35 +1083,36 @@ export function RecorderTab({
         <>
           <input
             className="name-input"
-            placeholder="Flow name (required to save)"
-            aria-label="Flow name"
+            placeholder={t('flow.name')}
+            aria-label={t('flow.nameAria')}
+            dir="auto"
             value={flowName}
             onChange={(e) => setFlowName(e.target.value)}
           />
           <div className="row">
             <button type="button" className="primary" onClick={() => void runFlow()}>
-              Run flow
+              {t('flow.run')}
             </button>
             {running && (
               <button
                 type="button"
                 className="danger"
-                title="Stop the running flow (halts at the next step or wait)"
+                title={t('flow.stopTitle')}
                 onClick={() => void stopFlow()}
               >
-                ■ Stop
+                {t('flow.stop')}
               </button>
             )}
             <button type="button" onClick={() => void copyFlow()}>
-              Copy as script
+              {t('flow.copy')}
             </button>
             <button
               type="button"
               disabled={!flowName.trim()}
-              title={flowName.trim() ? 'Save this flow to Scripts' : 'Enter a flow name first'}
+              title={flowName.trim() ? t('flow.saveTitle') : t('flow.saveNeedsName')}
               onClick={() => void saveFlow()}
             >
-              Save to Scripts
+              {t('flow.save')}
             </button>
             <button
               type="button"
@@ -1054,19 +1121,19 @@ export function RecorderTab({
                 setFlowName('');
               }}
             >
-              Clear
+              {tc('clear')}
             </button>
           </div>
 
           <div className="export-panel">
             <div className="row">
               <button type="button" onClick={() => setShowSpec((v) => !v)}>
-                {showSpec ? 'Hide spec' : 'Export as spec'}
+                {showSpec ? t('spec.hide') : t('spec.export')}
               </button>
               {showSpec && (
                 <>
                   <select
-                    aria-label="Spec framework"
+                    aria-label={t('spec.framework')}
                     value={specFramework}
                     onChange={(e) => setSpecFramework(e.target.value as Framework)}
                   >
@@ -1081,7 +1148,7 @@ export function RecorderTab({
                       testName: flowName.trim() || 'recorded flow',
                       ...(specUrl ? { url: specUrl } : {}),
                     })}
-                    label="Copy spec"
+                    label={t('spec.copy')}
                   />
                 </>
               )}
@@ -1089,11 +1156,16 @@ export function RecorderTab({
             {showSpec && (
               <>
                 <p className="hint dim">
-                  {specFilename(specFramework, flowName || 'recorded flow')} · opens{' '}
-                  {specUrl || 'http://localhost:3000'}. Best-effort — random fills become a
-                  placeholder; add your assertions.
+                  {t.rich('spec.hint', {
+                    file: (
+                      <bdi dir="ltr">
+                        {specFilename(specFramework, flowName || 'recorded flow')}
+                      </bdi>
+                    ),
+                    url: <bdi dir="ltr">{specUrl || 'http://localhost:3000'}</bdi>,
+                  })}
                 </p>
-                <pre className="snippet-code spec-code">
+                <pre className="snippet-code spec-code" dir="ltr">
                   {buildSpec(steps, specFramework, {
                     testName: flowName.trim() || 'recorded flow',
                     ...(specUrl ? { url: specUrl } : {}),

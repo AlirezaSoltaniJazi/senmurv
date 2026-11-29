@@ -1,1 +1,12 @@
-{}
+{
+  "notDynamics": "This page is not a Dynamics form — {xrm} is not present, so there are no logical names to read. Open a model-driven form and try again.",
+  "intro": "Labels each control with its {logicalName} — the one the Web API, Xrm scripts and {dataId} selectors use. Display names are localized and an admin can rename them; logical names do not move.",
+  "logicalName": "logical name",
+  "show": "Show names",
+  "reading": "Reading…",
+  "fields": "Fields",
+  "tabs": "Tabs",
+  "sections": "Sections",
+  "labelled": "Labelled {labelled} of {total}.",
+  "labelledPartial": "Labelled {labelled} of {total}. The rest are on a tab that is not open, so they have no box to label."
+}

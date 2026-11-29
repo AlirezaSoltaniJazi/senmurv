@@ -5,6 +5,7 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import type { BypassState, Result, XrmWebApiRecord } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
+import { useT } from '@/sidepanel/i18n';
 
 /**
  * God Mode's "Open record in Web API" button (Level Up for Dynamics CRM):
@@ -12,6 +13,7 @@ import { CopyButton } from '@/sidepanel/components/CopyButton';
  * in a new tab.
  */
 export function WebApiTool(): ReactElement {
+  const t = useT('tool-webapi');
   const [hasXrm, setHasXrm] = useState<boolean | null>(null);
   const [record, setRecord] = useState<XrmWebApiRecord | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,16 +47,13 @@ export function WebApiTool(): ReactElement {
 
   function openNewTab(): void {
     if (!record) return;
-    void browser.tabs
-      .create({ url: record.url })
-      .catch(() => setError('The browser refused that URL.'));
+    void browser.tabs.create({ url: record.url }).catch(() => setError(t('refusedUrl')));
   }
 
   if (hasXrm === false) {
     return (
       <p className="hint">
-        This page is not a Dynamics form — <code>window.Xrm</code> is not present, so there is no
-        record to resolve. Open a model-driven form and try again.
+        {t.rich('notDynamics', { xrm: <code dir="ltr">{'window.Xrm'}</code> })}
       </p>
     );
   }
@@ -62,9 +61,11 @@ export function WebApiTool(): ReactElement {
   return (
     <>
       <p className="hint">
-        Resolves the current record to its <strong>Dataverse Web API URL</strong> — e.g.{' '}
-        <code>/api/data/v9.2/accounts(…)</code> — using the entity set name from{' '}
-        <code>Xrm.Utility.getEntityMetadata</code>, not naive pluralization.
+        {t.rich('intro', {
+          webApiUrl: <strong>{t('webApiUrlStrong')}</strong>,
+          example: <code dir="ltr">{'/api/data/v9.2/accounts(…)'}</code>,
+          metadata: <code dir="ltr">{'Xrm.Utility.getEntityMetadata'}</code>,
+        })}
       </p>
       <div className="row">
         <button
@@ -73,7 +74,7 @@ export function WebApiTool(): ReactElement {
           disabled={busy || hasXrm === null}
           onClick={() => void resolve()}
         >
-          {busy ? 'Resolving…' : 'Resolve record'}
+          {busy ? t('resolving') : t('resolve')}
         </button>
       </div>
 
@@ -81,24 +82,30 @@ export function WebApiTool(): ReactElement {
         <>
           <div className="data-list">
             <div className="data-row">
-              <span className="data-key">Entity</span>
-              <span className="data-value">{record.entityLogicalName}</span>
+              <span className="data-key">{t('entity')}</span>
+              <span className="data-value" dir="ltr">
+                {record.entityLogicalName}
+              </span>
             </div>
             <div className="data-row">
-              <span className="data-key">Record id</span>
-              <span className="data-value">{record.recordId}</span>
+              <span className="data-key">{t('recordId')}</span>
+              <span className="data-value" dir="ltr">
+                {record.recordId}
+              </span>
             </div>
           </div>
           <div className="snippet-row">
             <div className="snippet-head">
-              <span className="snippet-fw">Web API URL</span>
+              <span className="snippet-fw">{t('webApiUrl')}</span>
               <CopyButton text={record.url} />
             </div>
-            <code className="snippet-code">{record.url}</code>
+            <code className="snippet-code" dir="ltr">
+              {record.url}
+            </code>
           </div>
           <div className="row">
             <button type="button" className="primary" onClick={openNewTab}>
-              Open in new tab
+              {t('openNewTab')}
             </button>
           </div>
         </>

@@ -1,1 +1,37 @@
-{}
+{
+  "newPlaceholder": "New task (e.g. Release v1.0)",
+  "newLabel": "New task",
+  "deadlineLabel": "Deadline (optional)",
+  "addTask": "Add task",
+  "titleRequired": "Title is required.",
+  "deadlineInvalid": "Deadline is not a valid date/time.",
+  "overall": "{percent}% · {done}/{total} done",
+  "searchPlaceholder": "Search tasks and subtasks",
+  "searchLabel": "Search tasks",
+  "important": "Important",
+  "doneSection": "Done ({count})",
+  "allTasks": "All tasks",
+  "empty": "No tasks yet. Add one above.",
+  "noMatch": "Nothing matches your search.",
+  "deleteConfirm": "Delete “{title}”? This cannot be undone.",
+  "titlePlaceholder": "Task title",
+  "markComplete": "Mark task complete",
+  "markIncomplete": "Mark task incomplete",
+  "expandSubtasks": "Expand subtasks",
+  "collapseSubtasks": "Collapse subtasks",
+  "markImportant": "Mark as important",
+  "unmarkImportant": "Unmark as important",
+  "deadline.overdue": {
+    "one": "Overdue by {count} day",
+    "other": "Overdue by {count} days"
+  },
+  "deadline.today": "Due today",
+  "deadline.tomorrow": "Due tomorrow",
+  "deadline.daysLeft": { "one": "{count} day left", "other": "{count} days left" },
+  "start": "▶ Start",
+  "stop": "■ Stop",
+  "noSubtasks": "No subtasks yet.",
+  "renameSubtask": "Rename subtask",
+  "deleteSubtask": "Delete subtask",
+  "addSubtaskPlaceholder": "Add subtask"
+}

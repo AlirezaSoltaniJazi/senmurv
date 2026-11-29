@@ -5,10 +5,18 @@ import { sendRuntimeMessage } from '@/shared/messages';
 import { configForRegion, findRegion, REGIONS } from '@/shared/tools/region';
 import type { RegionPreset } from '@/shared/tools/region';
 import type { RegionConfig, Result } from '@/shared/types';
+import { useRegionPresetLabel } from '@/sidepanel/region-label';
+import { useT } from '@/sidepanel/i18n';
 
 const FIRST = REGIONS[0] as RegionPreset;
 
 type RegionState = { active: boolean; config: RegionConfig | null };
+
+/** What the page is emulating right now: a known preset, or a bare tz + locale. */
+type ActiveRegion = { preset: RegionPreset } | { timezone: string; locale: string };
+
+/** The last action's outcome, kept as data so it re-renders in a new UI language. */
+type Status = { kind: 'applied'; preset: RegionPreset } | { kind: 'restored' };
 
 /** The local time in a preset's region at instant `now`, formatted in the panel. */
 function previewTime(preset: RegionPreset, now: number): string {
@@ -24,11 +32,14 @@ function previewTime(preset: RegionPreset, now: number): string {
 }
 
 export function RegionTool(): ReactElement {
+  const t = useT('tool-region');
+  const regionLabel = useRegionPresetLabel();
+  const tc = useT('common');
   const [regionId, setRegionId] = useState(FIRST.id);
   const [includeGeo, setIncludeGeo] = useState(true);
   const [active, setActive] = useState(false);
-  const [activeLabel, setActiveLabel] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [activeRegion, setActiveRegion] = useState<ActiveRegion | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -43,9 +54,9 @@ export function RegionTool(): ReactElement {
     const cfg = res.value.config;
     if (res.value.active && cfg) {
       const match = REGIONS.find((r) => r.timezone === cfg.timezone && r.locale === cfg.locale);
-      setActiveLabel(match ? `${match.flag} ${match.label}` : `${cfg.timezone} · ${cfg.locale}`);
+      setActiveRegion(match ? { preset: match } : { timezone: cfg.timezone, locale: cfg.locale });
     } else {
-      setActiveLabel(null);
+      setActiveRegion(null);
     }
   }
 
@@ -64,9 +75,7 @@ export function RegionTool(): ReactElement {
       payload: { config: configForRegion(preset, includeGeo) },
     });
     if (res.ok) {
-      setStatus(
-        `Emulating ${preset.flag} ${preset.label}. This affects page code that runs from now on; reloading the page clears it.`
-      );
+      setStatus({ kind: 'applied', preset });
       void refreshState();
     } else {
       setError(res.error);
@@ -77,43 +86,54 @@ export function RegionTool(): ReactElement {
     setError(null);
     const res = await sendRuntimeMessage<Result<void>>({ type: MESSAGE_TYPES.RESTORE_REGION });
     if (res.ok) {
-      setStatus('Restored the real region.');
+      setStatus({ kind: 'restored' });
       void refreshState();
     } else {
       setError(res.error);
     }
   }
 
+  const activeLabel =
+    activeRegion === null
+      ? null
+      : 'preset' in activeRegion
+        ? regionLabel(activeRegion.preset)
+        : `${activeRegion.timezone} · ${activeRegion.locale}`;
+
   return (
     <>
       <p className="hint">
-        Make this page’s JavaScript read another country’s <strong>clock</strong>,{' '}
-        <strong>timezone</strong>, <strong>locale</strong> and <strong>geolocation</strong> — to
-        test date/time rendering, `Intl` formatting and location-aware UI as if you were there.
+        {t.rich('intro', {
+          clock: <strong>{t('clock')}</strong>,
+          timezone: <strong>{t('timezone')}</strong>,
+          locale: <strong>{t('locale')}</strong>,
+          geolocation: <strong>{t('geolocation')}</strong>,
+          intl: <code dir="ltr">{'Intl'}</code>,
+        })}
       </p>
 
       {active && activeLabel !== null && (
-        <div className="status">Currently emulating: {activeLabel}</div>
+        <div className="status">{t('currentlyEmulating', { region: activeLabel })}</div>
       )}
 
       <div className="data-list">
         <div className="data-row">
-          <span className="data-key">Region</span>
+          <span className="data-key">{t('region')}</span>
           <select
-            aria-label="Region"
+            aria-label={t('region')}
             value={regionId}
             onChange={(e) => setRegionId(e.target.value)}
           >
             {REGIONS.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.flag} {r.label}
+                {regionLabel(r)}
               </option>
             ))}
           </select>
         </div>
         <div className="data-row">
-          <span className="data-key">Local time there</span>
-          <span className="data-value">
+          <span className="data-key">{t('localTime')}</span>
+          <span className="data-value" dir="ltr">
             {previewTime(preset, now)} · {preset.locale}
           </span>
         </div>
@@ -124,28 +144,40 @@ export function RegionTool(): ReactElement {
               checked={includeGeo}
               onChange={(e) => setIncludeGeo(e.target.checked)}
             />
-            Also spoof geolocation ({preset.lat.toFixed(2)}, {preset.lon.toFixed(2)})
+            {t('spoofGeo', {
+              // Coordinates stay in fixed decimal-point form: a locale comma
+              // decimal would collide with the "lat, lon" separator.
+              lat: preset.lat.toFixed(2),
+              lon: preset.lon.toFixed(2),
+            })}
           </label>
         </div>
       </div>
 
       <div className="row">
         <button type="button" className="primary" onClick={() => void apply()}>
-          {active ? 'Switch region' : 'Apply'}
+          {active ? t('switchRegion') : tc('apply')}
         </button>
         <button type="button" disabled={!active} onClick={() => void restore()}>
-          Restore
+          {t('restore')}
         </button>
       </div>
 
       <div className="stack-warn">
-        <strong>Client-side only.</strong> This changes what page JavaScript sees — it does{' '}
-        <em>not</em> change your IP (the server still sees your real country) or the{' '}
-        <code>Accept-Language</code> request header, so a site that decides locale/region from those
-        won’t switch. It affects code that runs after you apply it, and a page reload clears it.
+        {t.rich('clientSideOnly', {
+          title: <strong>{t('clientSideOnlyTitle')}</strong>,
+          not: <em>{t('not')}</em>,
+          header: <code dir="ltr">{'Accept-Language'}</code>,
+        })}
       </div>
 
-      {status && <p className="status">{status}</p>}
+      {status && (
+        <p className="status">
+          {status.kind === 'applied'
+            ? t('applied', { region: regionLabel(status.preset) })
+            : t('restored')}
+        </p>
+      )}
       {error && <p className="error">{error}</p>}
     </>
   );

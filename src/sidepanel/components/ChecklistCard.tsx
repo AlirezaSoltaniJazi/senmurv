@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import {
   checklistProgress,
   daysUntil,
-  deadlineLabelFromDays,
   deadlineStatusFromDays,
   isComplete,
   progressBar,
@@ -15,6 +14,8 @@ import {
   toLocalInputValue,
 } from '@/shared/tasks';
 import type { Checklist, Subtask, TimeEntry } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
 
 interface ChecklistCardProps {
   list: Checklist;
@@ -47,8 +48,18 @@ interface EditFormProps {
   onCancel: () => void;
 }
 
+/** Remaining-time badge text — the translated twin of `deadlineLabelFromDays`. */
+function deadlineText(t: TFunction<'tasks'>, days: number): string {
+  if (days < 0) return t('deadline.overdue', { count: -days });
+  if (days === 0) return t('deadline.today');
+  if (days === 1) return t('deadline.tomorrow');
+  return t('deadline.daysLeft', { count: days });
+}
+
 /** Inline editor for a task's title + deadline (mounted only while editing). */
 function ChecklistEditForm({ list, onSave, onCancel }: EditFormProps): ReactElement {
+  const t = useT('tasks');
+  const tc = useT('common');
   const [title, setTitle] = useState(list.title);
   const [deadline, setDeadline] = useState(
     list.deadline !== null ? toLocalInputValue(list.deadline) : ''
@@ -59,14 +70,14 @@ function ChecklistEditForm({ list, onSave, onCancel }: EditFormProps): ReactElem
     setError(null);
     const trimmed = title.trim();
     if (!trimmed) {
-      setError('Title is required.');
+      setError(t('titleRequired'));
       return;
     }
     let nextDeadline: number | null = null;
     if (deadline !== '') {
       const parsed = fromLocalInputValue(deadline);
       if (Number.isNaN(parsed)) {
-        setError('Deadline is not a valid date/time.');
+        setError(t('deadlineInvalid'));
         return;
       }
       nextDeadline = parsed;
@@ -78,11 +89,13 @@ function ChecklistEditForm({ list, onSave, onCancel }: EditFormProps): ReactElem
     <div className="checklist-edit">
       <input
         className="name-input"
-        placeholder="Task title"
+        placeholder={t('titlePlaceholder')}
+        aria-label={t('titlePlaceholder')}
+        dir="auto"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <label className="setting-label">Deadline (optional)</label>
+      <label className="setting-label">{t('deadlineLabel')}</label>
       <input
         className="datetime-input"
         type="datetime-local"
@@ -92,10 +105,10 @@ function ChecklistEditForm({ list, onSave, onCancel }: EditFormProps): ReactElem
       {error && <p className="error">{error}</p>}
       <div className="row">
         <button type="button" className="primary" onClick={save}>
-          Save
+          {tc('save')}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {tc('cancel')}
         </button>
       </div>
     </div>
@@ -125,6 +138,8 @@ export function ChecklistCard({
   onSaveEdit,
   onDelete,
 }: ChecklistCardProps): ReactElement {
+  const t = useT('tasks');
+  const tc = useT('common');
   const [newSubtask, setNewSubtask] = useState('');
   // Inline subtask rename — same shape as the Accounts tab's group rename:
   // click "Rename", an input replaces the label, Enter/blur saves, Escape cancels.
@@ -180,14 +195,14 @@ export function ChecklistCard({
           type="checkbox"
           checked={complete}
           onChange={() => onToggleParent(list)}
-          aria-label={complete ? 'Mark task incomplete' : 'Mark task complete'}
+          aria-label={complete ? t('markIncomplete') : t('markComplete')}
         />
         <button
           type="button"
           className="expand-toggle"
           onClick={() => onToggleExpand(list.id)}
           aria-expanded={isExpanded}
-          aria-label={isExpanded ? 'Collapse subtasks' : 'Expand subtasks'}
+          aria-label={isExpanded ? t('collapseSubtasks') : t('expandSubtasks')}
         >
           {isExpanded ? '▾' : '▸'}
         </button>
@@ -196,21 +211,23 @@ export function ChecklistCard({
           className={list.important ? 'star-toggle active' : 'star-toggle'}
           onClick={() => onToggleImportant(list)}
           aria-pressed={list.important === true}
-          aria-label={list.important ? 'Unmark as important' : 'Mark as important'}
-          title={list.important ? 'Important' : 'Mark as important'}
+          aria-label={list.important ? t('unmarkImportant') : t('markImportant')}
+          title={list.important ? t('important') : t('markImportant')}
         >
           {list.important ? '★' : '☆'}
         </button>
-        <span className={complete ? 'checklist-title done' : 'checklist-title'}>{list.title}</span>
+        <span className={complete ? 'checklist-title done' : 'checklist-title'} dir="auto">
+          {list.title}
+        </span>
         {days !== null && (
-          <span className={`deadline-badge is-${status}`}>{deadlineLabelFromDays(days)}</span>
+          <span className={`deadline-badge is-${status}`}>{deadlineText(t, days)}</span>
         )}
         <span className="task-actions">
           <button type="button" onClick={() => onStartEdit(list.id)}>
-            Edit
+            {tc('edit')}
           </button>
           <button type="button" className="danger" onClick={() => onDelete(list.id)}>
-            Delete
+            {tc('delete')}
           </button>
         </span>
       </div>
@@ -220,13 +237,13 @@ export function ChecklistCard({
           <span className="bar-fill">{'▓'.repeat(filled)}</span>
           <span className="bar-empty">{'░'.repeat(empty)}</span>
         </span>
-        <span className="progress-pct">
+        <span className="progress-pct" dir="ltr">
           {progress.percent}% · {progress.done}/{progress.total}
         </span>
         <span className="track-control">
           {trackingEntry ? (
             <>
-              <span className="running-elapsed">
+              <span className="running-elapsed" dir="ltr">
                 {formatDuration(entryDurationMs(trackingEntry, now))}
               </span>
               <button
@@ -234,12 +251,12 @@ export function ChecklistCard({
                 className="danger"
                 onClick={() => onStopTracking(trackingEntry)}
               >
-                ■ Stop
+                {t('stop')}
               </button>
             </>
           ) : complete ? null : (
             <button type="button" className="primary" onClick={onStartTracking}>
-              ▶ Start
+              {t('start')}
             </button>
           )}
         </span>
@@ -248,7 +265,7 @@ export function ChecklistCard({
       {isExpanded && (
         <div className="subtask-area">
           <ul className="subtask-list">
-            {list.subtasks.length === 0 && <li className="hint">No subtasks yet.</li>}
+            {list.subtasks.length === 0 && <li className="hint">{t('noSubtasks')}</li>}
             {list.subtasks.map((s) => {
               const subEntry = subTrackingFor(s.id);
               return (
@@ -263,6 +280,8 @@ export function ChecklistCard({
                     <input
                       className="name-input subtask-rename"
                       autoFocus
+                      aria-label={t('renameSubtask')}
+                      dir="auto"
                       value={renameSubtaskValue}
                       onChange={(e) => setRenameSubtaskValue(e.target.value)}
                       onBlur={() => saveRenameSubtask(s.id)}
@@ -272,7 +291,7 @@ export function ChecklistCard({
                       }}
                     />
                   ) : (
-                    <span className={s.done ? 'subtask-title done' : 'subtask-title'}>
+                    <span className={s.done ? 'subtask-title done' : 'subtask-title'} dir="auto">
                       {s.title}
                     </span>
                   )}
@@ -280,8 +299,8 @@ export function ChecklistCard({
                     <button
                       type="button"
                       onClick={() => startRenameSubtask(s)}
-                      aria-label="Rename subtask"
-                      title="Rename subtask"
+                      aria-label={t('renameSubtask')}
+                      title={t('renameSubtask')}
                     >
                       ✎
                     </button>
@@ -289,7 +308,7 @@ export function ChecklistCard({
                   <span className="track-control">
                     {subEntry ? (
                       <>
-                        <span className="running-elapsed">
+                        <span className="running-elapsed" dir="ltr">
                           {formatDuration(entryDurationMs(subEntry, now))}
                         </span>
                         <button
@@ -297,7 +316,7 @@ export function ChecklistCard({
                           className="danger"
                           onClick={() => onStopTracking(subEntry)}
                         >
-                          ■ Stop
+                          {t('stop')}
                         </button>
                       </>
                     ) : s.done ? null : (
@@ -306,7 +325,7 @@ export function ChecklistCard({
                         className="primary"
                         onClick={() => onStartSubtaskTracking(list, s)}
                       >
-                        ▶ Start
+                        {t('start')}
                       </button>
                     )}
                   </span>
@@ -314,7 +333,8 @@ export function ChecklistCard({
                     type="button"
                     className="remove"
                     onClick={() => onDeleteSubtask(list, s.id)}
-                    aria-label="Delete subtask"
+                    aria-label={t('deleteSubtask')}
+                    title={t('deleteSubtask')}
                   >
                     ✕
                   </button>
@@ -325,7 +345,9 @@ export function ChecklistCard({
           <div className="row">
             <input
               className="name-input tag-input"
-              placeholder="Add subtask"
+              placeholder={t('addSubtaskPlaceholder')}
+              aria-label={t('addSubtaskPlaceholder')}
+              dir="auto"
               value={newSubtask}
               onChange={(e) => setNewSubtask(e.target.value)}
               onKeyDown={(e) => {
@@ -333,7 +355,7 @@ export function ChecklistCard({
               }}
             />
             <button type="button" onClick={addSubtask}>
-              Add
+              {tc('add')}
             </button>
           </div>
         </div>

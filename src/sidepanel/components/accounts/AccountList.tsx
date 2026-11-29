@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent, ReactElement } from 'react';
 import { DEFAULT_GROUP_NAME, groupAccounts, reorderGroups } from '@/shared/accounts';
 import type { Account } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 
 interface Props {
   accounts: Account[];
@@ -65,6 +66,8 @@ function AccountRow({
   onDragOver,
   onDrop,
 }: AccountRowProps): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
   const [showTooltip, setShowTooltip] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -100,35 +103,37 @@ function AccountRow({
           draggable
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          title="Drag to reorder or move to another group"
-          aria-label="Drag to reorder or move to another group"
+          title={t('list.dragAccount')}
+          aria-label={t('list.dragAccount')}
         >
           ⠿
         </span>
         <div className="account-info">
-          <span className="account-name">{account.name || account.address}</span>
-          <span className="account-meta dim">
+          <span className="account-name" dir="auto">
+            {account.name || account.address}
+          </span>
+          <span className="account-meta dim" dir="auto">
             {account.address}
             {account.username ? ` · ${account.username}` : ''}
           </span>
           {showTooltip && account.description && (
-            <div className="account-tooltip" role="tooltip">
+            <div className="account-tooltip" role="tooltip" dir="auto">
               {account.description}
             </div>
           )}
         </div>
         <span className="script-actions">
           <button type="button" className="primary" disabled={pending} onClick={onLogin}>
-            {pending ? 'Logging in…' : 'Login'}
+            {pending ? t('list.loggingIn') : t('list.login')}
           </button>
           <button type="button" onClick={onEdit}>
-            Edit
+            {tc('edit')}
           </button>
           <button type="button" onClick={onDuplicate}>
-            Duplicate
+            {tc('duplicate')}
           </button>
           <button type="button" className="danger" onClick={onDelete}>
-            Delete
+            {tc('delete')}
           </button>
         </span>
       </li>
@@ -156,6 +161,8 @@ export function AccountList({
   onMoveBefore,
   onMoveGroupBefore,
 }: Props): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
   // Which group names are expanded — collapsed by default, so the main page
   // shows just the group names until you click into one.
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -185,7 +192,7 @@ export function AccountList({
   );
 
   if (accounts.length === 0) {
-    return <p className="hint">No saved accounts yet.</p>;
+    return <p className="hint">{t('list.empty')}</p>;
   }
 
   function toggle(name: string): void {
@@ -274,8 +281,8 @@ export function AccountList({
                 draggable
                 onDragStart={(e) => onGroupDragStart(e, group.name)}
                 onDragEnd={endDrag}
-                title="Drag to reorder groups"
-                aria-label="Drag to reorder groups"
+                title={t('list.dragGroup')}
+                aria-label={t('list.dragGroup')}
               >
                 ⠿
               </span>
@@ -291,6 +298,7 @@ export function AccountList({
             {renamingGroup === group.name ? (
               <input
                 className="name-input folder-rename"
+                dir="auto"
                 autoFocus
                 value={renameValue}
                 onChange={(e) => setRenameValue(e.target.value)}
@@ -301,21 +309,23 @@ export function AccountList({
                 }}
               />
             ) : (
-              <span className="folder-name script-name">{group.name}</span>
+              <span className="folder-name script-name" dir="auto">
+                {group.name === DEFAULT_GROUP_NAME ? t('list.defaultGroup') : group.name}
+              </span>
             )}
             <span className="dim">{group.accounts.length}</span>
             {group.name !== DEFAULT_GROUP_NAME && renamingGroup !== group.name && (
               <span className="script-actions">
                 <button
                   type="button"
-                  title="Rename group"
-                  aria-label={`Rename ${group.name}`}
+                  title={t('list.renameGroup')}
+                  aria-label={t('list.renameGroupAria', { name: group.name })}
                   onClick={() => startRenameGroup(group.name)}
                 >
                   <span className="ico" aria-hidden="true">
                     ✎
                   </span>
-                  <span className="lbl">Rename</span>
+                  <span className="lbl">{tc('rename')}</span>
                 </button>
               </span>
             )}

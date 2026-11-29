@@ -22,6 +22,7 @@ import {
 import type { Scorecard, ScorecardCategory, ScorecardTemplate } from '@/shared/tools/scorecard';
 import type { Result } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
+import { useT } from '@/sidepanel/i18n';
 
 /** Current epoch ms — wrapped so clock reads stay outside render-purity analysis. */
 function nowMs(): number {
@@ -29,6 +30,8 @@ function nowMs(): number {
 }
 
 export function ScorecardTool(): ReactElement {
+  const t = useT('tool-scorecard');
+  const tc = useT('common');
   const [categories, setCategories] = useState<ScorecardCategory[]>([]);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [name, setName] = useState('');
@@ -65,7 +68,10 @@ export function ScorecardTool(): ReactElement {
 
   const total = totalScore(categories, scores);
   const max = totalMax(categories);
-  const reportText = formatScorecardText(categories, scores, name, loadedTemplateName ?? '');
+  const reportText = formatScorecardText(categories, scores, name, loadedTemplateName ?? '', {
+    template: (templateName) => t('report.template', { name: templateName }),
+    total: (score, maxScore) => t('report.total', { score, max: maxScore }),
+  });
   const groups = groupScorecardsByTemplate(saved);
 
   function setScore(categoryId: string, raw: string, categoryMax: number): void {
@@ -103,15 +109,15 @@ export function ScorecardTool(): ReactElement {
   }
 
   /** Load a saved template's categories only — a fresh start for a new evaluation. */
-  function loadTemplate(t: ScorecardTemplate): void {
-    setCategories(t.categories);
+  function loadTemplate(template: ScorecardTemplate): void {
+    setCategories(template.categories);
     setScores({});
     setName('');
     setWorkingId(null);
-    setLoadedTemplateId(t.id);
-    setLoadedTemplateName(t.name);
+    setLoadedTemplateId(template.id);
+    setLoadedTemplateName(template.name);
     setError(null);
-    setStatus(`Loaded template "${t.name}".`);
+    setStatus(t('status.loadedTemplate', { name: template.name }));
   }
 
   /** Generate + save a built-in starter rubric, then load it as the working template. */
@@ -120,7 +126,10 @@ export function ScorecardTool(): ReactElement {
     if (!starter) return;
     setError(null);
     const cats = categoriesFromStarter(starter);
-    const template = newScorecardTemplate(starter.label, cats, nowMs());
+    // The generated template is the user's own data from here on, so it is named
+    // in the UI language at creation (and freely renamable after).
+    const starterLabel = t.dyn(`starter.${starter.key}`);
+    const template = newScorecardTemplate(starterLabel, cats, nowMs());
     const res = await sendRuntimeMessage<Result<ScorecardTemplate[]>>({
       type: MESSAGE_TYPES.SAVE_SCORECARD_TEMPLATE,
       payload: { template },
@@ -136,7 +145,7 @@ export function ScorecardTool(): ReactElement {
     setWorkingId(null);
     setLoadedTemplateId(template.id);
     setLoadedTemplateName(template.name);
-    setStatus(`Generated template "${starter.label}" — rename or adjust it freely below.`);
+    setStatus(t('status.generated', { name: starterLabel }));
   }
 
   /**
@@ -151,17 +160,17 @@ export function ScorecardTool(): ReactElement {
   ): Promise<void> {
     const trimmed = templateName.trim();
     if (trimmed === '') {
-      setError('Name this template first.');
+      setError(t('error.nameTemplate'));
       return;
     }
     if (categoriesToSave.length === 0) {
-      setError('Add at least one category before saving a template.');
+      setError(t('error.noCategories'));
       return;
     }
     setError(null);
     const existing =
       !asNew && loadedTemplateId !== null
-        ? templates.find((t) => t.id === loadedTemplateId)
+        ? templates.find((tpl) => tpl.id === loadedTemplateId)
         : undefined;
     const template: ScorecardTemplate = existing
       ? { ...existing, name: trimmed, categories: categoriesToSave, updatedAt: nowMs() }
@@ -178,27 +187,23 @@ export function ScorecardTool(): ReactElement {
     setLoadedTemplateId(template.id);
     setLoadedTemplateName(template.name);
     setSavingTemplateName(null);
-    setStatus(existing ? `Updated template "${trimmed}".` : `Saved template "${trimmed}".`);
+    setStatus(t(existing ? 'status.updatedTemplate' : 'status.savedTemplate', { name: trimmed }));
   }
 
-  async function removeTemplate(t: ScorecardTemplate): Promise<void> {
-    if (
-      !window.confirm(
-        `Delete the template "${t.name}"? Candidates already scored against it keep their own copy of its categories.`
-      )
-    ) {
+  async function removeTemplate(template: ScorecardTemplate): Promise<void> {
+    if (!window.confirm(t('confirmDeleteTemplate', { name: template.name }))) {
       return;
     }
     const res = await sendRuntimeMessage<Result<ScorecardTemplate[]>>({
       type: MESSAGE_TYPES.DELETE_SCORECARD_TEMPLATE,
-      payload: { id: t.id },
+      payload: { id: template.id },
     });
     if (!res.ok) {
       setError(res.error);
       return;
     }
     setTemplates(res.value);
-    if (loadedTemplateId === t.id) setLoadedTemplateId(null);
+    if (loadedTemplateId === template.id) setLoadedTemplateId(null);
   }
 
   function loadScorecard(sc: Scorecard): void {
@@ -209,13 +214,13 @@ export function ScorecardTool(): ReactElement {
     setLoadedTemplateId(sc.templateId ?? null);
     setLoadedTemplateName(sc.templateName ?? null);
     setError(null);
-    setStatus(`Loaded "${sc.name}".`);
+    setStatus(t('status.loaded', { name: sc.name }));
   }
 
   async function save(asNew: boolean): Promise<void> {
     const trimmed = name.trim();
     if (trimmed === '') {
-      setError('Name this scorecard first.');
+      setError(t('error.nameScorecard'));
       return;
     }
     setError(null);
@@ -241,11 +246,11 @@ export function ScorecardTool(): ReactElement {
     }
     setSaved(res.value);
     setWorkingId(scorecard.id);
-    setStatus(`Saved "${trimmed}".`);
+    setStatus(t('status.saved', { name: trimmed }));
   }
 
   async function removeScorecard(sc: Scorecard): Promise<void> {
-    if (!window.confirm(`Delete the saved scorecard "${sc.name}"?`)) return;
+    if (!window.confirm(t('confirmDeleteScorecard', { name: sc.name }))) return;
     const res = await sendRuntimeMessage<Result<Scorecard[]>>({
       type: MESSAGE_TYPES.DELETE_SCORECARD,
       payload: { id: sc.id },
@@ -261,51 +266,54 @@ export function ScorecardTool(): ReactElement {
   return (
     <>
       <p className="hint">
-        Start with "+ Add category", or generate a starter rubric below. Fill in a score per row,
-        then Save. "New" keeps the current categories and template link for the next candidate.
+        {t('intro', { add: t('addCategory'), save: tc('save'), new: t('new') })}
       </p>
 
       <div className="row">
         <select
-          aria-label="Starter template"
+          aria-label={t('starterAria')}
           value={starterKey}
           onChange={(e) => setStarterKey(e.target.value)}
         >
           {STARTER_TEMPLATES.map((s) => (
             <option key={s.key} value={s.key}>
-              {s.label}
+              {t.dyn(`starter.${s.key}`)}
             </option>
           ))}
         </select>
         <button
           type="button"
           onClick={() => void generateStarterTemplate()}
-          title="Create and save a ready-made template you can then rename or adjust freely"
+          title={t('generateTitle')}
         >
-          Generate template
+          {t('generate')}
         </button>
       </div>
 
       {templates.length > 0 && (
         <>
-          <h3 className="section-title">Templates</h3>
+          <h3 className="section-title">{t('templates')}</h3>
           <div className="chips">
-            {templates.map((t) => (
-              <Fragment key={t.id}>
+            {templates.map((tpl) => (
+              <Fragment key={tpl.id}>
                 <button
                   type="button"
-                  className={loadedTemplateId === t.id ? 'chip active' : 'chip'}
-                  title={`Load "${t.name}" (${t.categories.length} categor${t.categories.length === 1 ? 'y' : 'ies'})`}
-                  onClick={() => loadTemplate(t)}
+                  className={loadedTemplateId === tpl.id ? 'chip active' : 'chip'}
+                  dir="auto"
+                  title={t('loadTemplateTitle', {
+                    name: tpl.name,
+                    count: tpl.categories.length,
+                  })}
+                  onClick={() => loadTemplate(tpl)}
                 >
-                  {t.name}
+                  {tpl.name}
                 </button>
                 <button
                   type="button"
                   className="chip danger"
-                  title={`Delete template "${t.name}"`}
-                  aria-label={`Delete template ${t.name}`}
-                  onClick={() => void removeTemplate(t)}
+                  title={t('deleteTemplateTitle', { name: tpl.name })}
+                  aria-label={t('deleteTemplateAria', { name: tpl.name })}
+                  onClick={() => void removeTemplate(tpl)}
                 >
                   ✕
                 </button>
@@ -317,14 +325,15 @@ export function ScorecardTool(): ReactElement {
 
       <input
         className="name-input"
-        placeholder="Candidate / scorecard name, e.g. Jane Doe — 2026-09-03"
-        aria-label="Scorecard name"
+        dir="auto"
+        placeholder={t('namePlaceholder')}
+        aria-label={t('nameAria')}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
 
       {categories.length === 0 && (
-        <p className="hint dim">No categories yet — click "+ Add category" to start.</p>
+        <p className="hint dim">{t('noCategories', { add: t('addCategory') })}</p>
       )}
 
       <ul className="kv-list">
@@ -333,8 +342,9 @@ export function ScorecardTool(): ReactElement {
             <div className="kv-head">
               <input
                 className="name-input sc-name"
-                placeholder="Category name"
-                aria-label={`Category ${i + 1} name`}
+                dir="auto"
+                placeholder={t('categoryPlaceholder')}
+                aria-label={t('categoryNameAria', { n: i + 1 })}
                 value={c.name}
                 onChange={(e) =>
                   setCategories((prev) => updateCategory(prev, i, { name: e.target.value }))
@@ -345,7 +355,7 @@ export function ScorecardTool(): ReactElement {
                 type="number"
                 min={0}
                 max={c.max}
-                aria-label={`${c.name || `Category ${i + 1}`} score`}
+                aria-label={t('scoreAria', { category: c.name || t('categoryN', { n: i + 1 }) })}
                 value={scores[c.id] ?? 0}
                 onChange={(e) => setScore(c.id, e.target.value, c.max)}
               />
@@ -355,7 +365,9 @@ export function ScorecardTool(): ReactElement {
                 type="number"
                 min={CATEGORY_MAX_MIN}
                 max={CATEGORY_MAX_UPPER}
-                aria-label={`${c.name || `Category ${i + 1}`} max score`}
+                aria-label={t('maxScoreAria', {
+                  category: c.name || t('categoryN', { n: i + 1 }),
+                })}
                 value={c.max}
                 onChange={(e) => changeCategoryMax(i, c.id, e.target.value)}
               />
@@ -363,8 +375,8 @@ export function ScorecardTool(): ReactElement {
                 <button
                   type="button"
                   className="danger"
-                  title="Remove this category"
-                  aria-label={`Remove category ${i + 1}`}
+                  title={t('removeCategory')}
+                  aria-label={t('removeCategoryAria', { n: i + 1 })}
                   onClick={() => setCategories((prev) => removeCategory(prev, i))}
                 >
                   ✕
@@ -377,15 +389,15 @@ export function ScorecardTool(): ReactElement {
 
       <div className="row">
         <button type="button" onClick={() => setCategories((prev) => addCategory(prev))}>
-          + Add category
+          {t('addCategory')}
         </button>
         <button
           type="button"
           onClick={clearCategories}
           disabled={categories.length === 0}
-          title="Empty the category list and drop the template link to start over"
+          title={t('clearCategoriesTitle')}
         >
-          Clear categories
+          {t('clearCategories')}
         </button>
       </div>
 
@@ -395,9 +407,9 @@ export function ScorecardTool(): ReactElement {
             type="button"
             disabled={categories.length === 0}
             onClick={() => void saveTemplate(loadedTemplateName ?? '', categories, false)}
-            title={`Overwrite the "${loadedTemplateName}" template with the current categories`}
+            title={t('updateTemplateTitle', { name: loadedTemplateName ?? '' })}
           >
-            Update template
+            {t('updateTemplate')}
           </button>
         )}
         {savingTemplateName === null ? (
@@ -405,16 +417,17 @@ export function ScorecardTool(): ReactElement {
             type="button"
             onClick={() => setSavingTemplateName('')}
             disabled={categories.length === 0}
-            title="Save the current categories (no scores) as a reusable template"
+            title={t('saveTemplateTitle')}
           >
-            {loadedTemplateId === null ? '+ Save as template' : 'Save as new template'}
+            {loadedTemplateId === null ? t('saveAsTemplate') : t('saveAsNewTemplate')}
           </button>
         ) : (
           <>
             <input
               className="name-input"
-              placeholder="Template name, e.g. QA Interview"
-              aria-label="Template name"
+              dir="auto"
+              placeholder={t('templateNamePlaceholder')}
+              aria-label={t('templateNameAria')}
               autoFocus
               value={savingTemplateName}
               onChange={(e) => setSavingTemplateName(e.target.value)}
@@ -424,29 +437,27 @@ export function ScorecardTool(): ReactElement {
               className="primary"
               onClick={() => void saveTemplate(savingTemplateName, categories, true)}
             >
-              Save
+              {tc('save')}
             </button>
             <button type="button" onClick={() => setSavingTemplateName(null)}>
-              Cancel
+              {tc('cancel')}
             </button>
           </>
         )}
       </div>
 
       <div className="row">
-        <strong>
-          Total: {total} / {max}
-        </strong>
+        <strong>{t('total', { score: total, max })}</strong>
         <button type="button" className="primary" onClick={() => void save(false)}>
-          {workingId === null ? 'Save' : 'Update'}
+          {workingId === null ? tc('save') : t('update')}
         </button>
         {workingId !== null && (
           <button type="button" onClick={() => void save(true)}>
-            Save as new
+            {t('saveAsNew')}
           </button>
         )}
         <button type="button" onClick={startNew}>
-          New
+          {t('new')}
         </button>
       </div>
 
@@ -456,22 +467,24 @@ export function ScorecardTool(): ReactElement {
       {categories.length > 0 && (
         <div className="snippet-row">
           <div className="snippet-head">
-            <span className="snippet-fw">report</span>
+            <span className="snippet-fw">{t('report')}</span>
             <CopyButton text={reportText} />
           </div>
-          <code className="snippet-code">{reportText}</code>
+          <code className="snippet-code" dir="auto">
+            {reportText}
+          </code>
         </div>
       )}
 
       {groups.length > 0 && (
         <>
-          <h3 className="section-title">Saved scorecards</h3>
+          <h3 className="section-title">{t('savedScorecards')}</h3>
           {groups.map((group) => (
             <div key={group.templateName ?? '__none__'}>
               <p className="hint dim">
                 {group.templateName === null
-                  ? 'Not tied to a template'
-                  : `Under "${group.templateName}"`}
+                  ? t('noTemplateGroup')
+                  : t('underTemplate', { name: group.templateName })}
               </p>
               <div className="chips">
                 {group.scorecards.map((sc) => (
@@ -479,7 +492,8 @@ export function ScorecardTool(): ReactElement {
                     <button
                       type="button"
                       className={workingId === sc.id ? 'chip active' : 'chip'}
-                      title={`Load "${sc.name}"`}
+                      dir="auto"
+                      title={t('loadTitle', { name: sc.name })}
                       onClick={() => loadScorecard(sc)}
                     >
                       {sc.name} — {totalScore(sc.categories, sc.scores)}/{totalMax(sc.categories)}
@@ -487,8 +501,8 @@ export function ScorecardTool(): ReactElement {
                     <button
                       type="button"
                       className="chip danger"
-                      title={`Delete "${sc.name}"`}
-                      aria-label={`Delete saved scorecard ${sc.name}`}
+                      title={t('deleteTitle', { name: sc.name })}
+                      aria-label={t('deleteScorecardAria', { name: sc.name })}
                       onClick={() => void removeScorecard(sc)}
                     >
                       ✕

@@ -22,6 +22,22 @@ export const ENCODING_OPTIONS: readonly EncodingOption[] = [
   { key: 'html', label: 'HTML entities' },
 ];
 
+/**
+ * Every error this module returns, by stable code — the panel translates by
+ * code and falls back to this English text.
+ */
+export const ENCODE_DECODE_ERRORS = {
+  emptyBase64: 'Nothing to decode — paste some Base64.',
+  invalidBase64: 'Invalid Base64 input.',
+  urlEncodeSurrogate: 'Could not URL-encode this text — it has an unpaired surrogate.',
+  invalidPercent: 'Invalid percent-encoding — a "%" is not followed by two hex digits.',
+  emptyHex: 'Nothing to decode — paste some hex.',
+  invalidHex: 'Not valid hex — only 0-9 and a-f are allowed.',
+  oddHex: 'Hex input must have an even number of digits.',
+} as const;
+
+export type EncodeDecodeErrorCode = keyof typeof ENCODE_DECODE_ERRORS;
+
 const HTML_NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: '&',
   lt: '<',
@@ -54,12 +70,12 @@ function base64Encode(input: string): Result<string> {
 
 function base64Decode(input: string): Result<string> {
   const trimmed = input.trim();
-  if (trimmed === '') return { ok: false, error: 'Nothing to decode — paste some Base64.' };
+  if (trimmed === '') return { ok: false, error: ENCODE_DECODE_ERRORS.emptyBase64 };
   let binary: string;
   try {
     binary = atob(trimmed);
   } catch {
-    return { ok: false, error: 'Invalid Base64 input.' };
+    return { ok: false, error: ENCODE_DECODE_ERRORS.invalidBase64 };
   }
   const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
   return { ok: true, value: new TextDecoder().decode(bytes) };
@@ -69,7 +85,7 @@ function urlEncode(input: string): Result<string> {
   try {
     return { ok: true, value: encodeURIComponent(input) };
   } catch {
-    return { ok: false, error: 'Could not URL-encode this text — it has an unpaired surrogate.' };
+    return { ok: false, error: ENCODE_DECODE_ERRORS.urlEncodeSurrogate };
   }
 }
 
@@ -79,7 +95,7 @@ function urlDecode(input: string): Result<string> {
   } catch {
     return {
       ok: false,
-      error: 'Invalid percent-encoding — a "%" is not followed by two hex digits.',
+      error: ENCODE_DECODE_ERRORS.invalidPercent,
     };
   }
 }
@@ -92,12 +108,12 @@ function hexEncode(input: string): Result<string> {
 
 function hexDecode(input: string): Result<string> {
   const cleaned = input.trim().replace(/\s+/g, '').replace(/^0x/i, '');
-  if (cleaned === '') return { ok: false, error: 'Nothing to decode — paste some hex.' };
+  if (cleaned === '') return { ok: false, error: ENCODE_DECODE_ERRORS.emptyHex };
   if (!/^[0-9a-fA-F]+$/.test(cleaned)) {
-    return { ok: false, error: 'Not valid hex — only 0-9 and a-f are allowed.' };
+    return { ok: false, error: ENCODE_DECODE_ERRORS.invalidHex };
   }
   if (cleaned.length % 2 !== 0) {
-    return { ok: false, error: 'Hex input must have an even number of digits.' };
+    return { ok: false, error: ENCODE_DECODE_ERRORS.oddHex };
   }
   const bytes = new Uint8Array(cleaned.length / 2);
   for (let i = 0; i < bytes.length; i++) {

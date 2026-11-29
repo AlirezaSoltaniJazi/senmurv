@@ -1,1 +1,12 @@
-{}
+{
+  "notDynamics": "This page is not a Dynamics form — {xrm} is not present, so there is no record to resolve. Open a model-driven form and try again.",
+  "intro": "Resolves the current record to its {webApiUrl} — e.g. {example} — using the entity set name from {metadata}, not naive pluralization.",
+  "webApiUrlStrong": "Dataverse Web API URL",
+  "resolve": "Resolve record",
+  "resolving": "Resolving…",
+  "entity": "Entity",
+  "recordId": "Record id",
+  "webApiUrl": "Web API URL",
+  "openNewTab": "Open in new tab",
+  "refusedUrl": "The browser refused that URL."
+}

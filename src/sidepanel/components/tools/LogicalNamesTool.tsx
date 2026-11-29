@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import type { BypassState, LogicalNamesReport, Result } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 
 /**
  * Dynamics Logical names: label every field, tab and section on the form with
@@ -11,6 +12,8 @@ import type { BypassState, LogicalNamesReport, Result } from '@/shared/types';
  * admin can rename.
  */
 export function LogicalNamesTool(): ReactElement {
+  const t = useT('tool-logicalnames');
+  const tc = useT('common');
   const [hasXrm, setHasXrm] = useState<boolean | null>(null);
   const [report, setReport] = useState<LogicalNamesReport | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,8 +63,7 @@ export function LogicalNamesTool(): ReactElement {
   if (hasXrm === false) {
     return (
       <p className="hint">
-        This page is not a Dynamics form — <code>window.Xrm</code> is not present, so there are no
-        logical names to read. Open a model-driven form and try again.
+        {t.rich('notDynamics', { xrm: <code dir="ltr">{'window.Xrm'}</code> })}
       </p>
     );
   }
@@ -69,9 +71,10 @@ export function LogicalNamesTool(): ReactElement {
   return (
     <>
       <p className="hint">
-        Labels each control with its <strong>logical name</strong> — the one the Web API, Xrm
-        scripts and <code>data-id</code> selectors use. Display names are localized and an admin can
-        rename them; logical names do not move.
+        {t.rich('intro', {
+          logicalName: <strong>{t('logicalName')}</strong>,
+          dataId: <code dir="ltr">{'data-id'}</code>,
+        })}
       </p>
       <div className="row">
         <button
@@ -80,10 +83,10 @@ export function LogicalNamesTool(): ReactElement {
           disabled={busy || hasXrm === null}
           onClick={() => void show()}
         >
-          {busy ? 'Reading…' : 'Show names'}
+          {busy ? t('reading') : t('show')}
         </button>
         <button type="button" disabled={report === null} onClick={() => void clear()}>
-          Clear
+          {tc('clear')}
         </button>
       </div>
 
@@ -91,22 +94,23 @@ export function LogicalNamesTool(): ReactElement {
         <>
           <div className="data-list">
             <div className="data-row">
-              <span className="data-key">Fields</span>
+              <span className="data-key">{t('fields')}</span>
               <span className="data-value">{report.fields}</span>
             </div>
             <div className="data-row">
-              <span className="data-key">Tabs</span>
+              <span className="data-key">{t('tabs')}</span>
               <span className="data-value">{report.tabs}</span>
             </div>
             <div className="data-row">
-              <span className="data-key">Sections</span>
+              <span className="data-key">{t('sections')}</span>
               <span className="data-value">{report.sections}</span>
             </div>
           </div>
           <p className="hint">
-            Labelled {report.labelled} of {report.total}.
-            {report.labelled < report.total &&
-              ' The rest are on a tab that is not open, so they have no box to label.'}
+            {t(report.labelled < report.total ? 'labelledPartial' : 'labelled', {
+              labelled: report.labelled,
+              total: report.total,
+            })}
           </p>
         </>
       )}

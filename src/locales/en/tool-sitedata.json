@@ -1,1 +1,47 @@
-{}
+{
+  "preset.bustCache": "Bust cache",
+  "preset.freshVisitor": "Fresh visitor",
+  "row.origin": "origin",
+  "row.quotaUsed": "quota used",
+  "usageOfQuota": "{usage} of {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (non-HttpOnly)",
+  "count.store": {
+    "one": "{count} store",
+    "other": "{count} stores"
+  },
+  "count.database": {
+    "one": "{count} database",
+    "other": "{count} databases"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "other": "{count} cookies"
+  },
+  "unknown": "unknown",
+  "insecureContext": "This page is not a secure context, so Cache Storage, service workers and the storage estimate are unavailable. ({localhost} counts as secure — most other plain-http pages do not.)",
+  "whatToClear": "What to clear",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "Hard-reload the page afterwards",
+  "plan.clear": "Clear {types} for {origin}.",
+  "plan.httpOnlyCookies": "Cookies marked HttpOnly cannot be removed from the page and will be left behind — they are invisible to any script.",
+  "plan.signsOut": "This will most likely sign you out of this site.",
+  "plan.httpCacheUntouched": "The browser HTTP cache is not touched: Chrome exposes no way for an extension to clear it for one origin. Use {button} to bypass it instead.",
+  "plan.empty": "Pick at least one kind of data to clear.",
+  "reallyClear": "Really clear — click again",
+  "clearAndReload": "Clear + hard reload",
+  "clear": "Clear site data",
+  "row.cleared": "cleared",
+  "nothing": "nothing",
+  "row.page": "page",
+  "hardReloaded": "hard-reloaded",
+  "skipped": "{type} could not be cleared: {reason}"
+}

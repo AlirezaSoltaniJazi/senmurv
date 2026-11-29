@@ -8,6 +8,7 @@ import {
 import { sendRuntimeMessage } from '@/shared/messages';
 import { existingGroupNames, isValidPin, newAccount } from '@/shared/accounts';
 import type { Account, AccountDraft, AccountsLockState, Result } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { AccountEditor } from './accounts/AccountEditor';
 import { AccountList } from './accounts/AccountList';
 import { AccountsSecurity } from './accounts/AccountsSecurity';
@@ -50,6 +51,8 @@ export function AccountsTab({
   loginErrorDisplaySeconds,
   applyResultDisplaySeconds,
 }: Props): ReactElement {
+  const t = useT('accounts');
+  const pinRange = { min: ACCOUNTS_PIN_MIN_LENGTH, max: ACCOUNTS_PIN_MAX_LENGTH };
   const [lockState, setLockState] = useState<AccountsLockState | null>(null);
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -108,11 +111,11 @@ export function AccountsTab({
   async function setUpPin(): Promise<void> {
     setAuthError(null);
     if (!isValidPin(pin)) {
-      setAuthError(`Enter a ${ACCOUNTS_PIN_MIN_LENGTH}-${ACCOUNTS_PIN_MAX_LENGTH} digit PIN.`);
+      setAuthError(t('pin.invalid', pinRange));
       return;
     }
     if (pin !== confirmPin) {
-      setAuthError('PIN and confirmation do not match.');
+      setAuthError(t('pin.mismatch'));
       return;
     }
     const res = await sendRuntimeMessage<Result<void>>({
@@ -194,7 +197,7 @@ export function AccountsTab({
   }
 
   async function deleteAccount(account: Account): Promise<void> {
-    if (!window.confirm(`Delete "${account.name || account.address}"? This cannot be undone.`)) {
+    if (!window.confirm(t('confirmDelete', { name: account.name || account.address }))) {
       return;
     }
     const res = await sendRuntimeMessage<Result<Account[]>>({
@@ -241,18 +244,16 @@ export function AccountsTab({
   if (!lockState.isPinSet) {
     return (
       <div className="tab">
-        <h3 className="section-title">Set a PIN to secure your saved accounts</h3>
-        <p className="hint">
-          Passwords are encrypted with a key derived from this PIN. The PIN itself is never stored —
-          without it, saved passwords cannot be recovered.
-        </p>
+        <h3 className="section-title">{t('setup.title')}</h3>
+        <p className="hint">{t('setup.hint')}</p>
         <input
           className="name-input"
           type="password"
           inputMode="numeric"
           maxLength={ACCOUNTS_PIN_MAX_LENGTH}
-          placeholder={`${ACCOUNTS_PIN_MIN_LENGTH}-${ACCOUNTS_PIN_MAX_LENGTH} digit PIN`}
-          aria-label={`${ACCOUNTS_PIN_MIN_LENGTH}-${ACCOUNTS_PIN_MAX_LENGTH} digit PIN`}
+          dir="ltr"
+          placeholder={t('setup.pinPlaceholder', pinRange)}
+          aria-label={t('setup.pinPlaceholder', pinRange)}
           value={pin}
           onChange={(e) => setPin(e.target.value)}
         />
@@ -261,14 +262,15 @@ export function AccountsTab({
           type="password"
           inputMode="numeric"
           maxLength={ACCOUNTS_PIN_MAX_LENGTH}
-          placeholder="Confirm PIN"
-          aria-label="Confirm PIN"
+          dir="ltr"
+          placeholder={t('setup.confirmPin')}
+          aria-label={t('setup.confirmPin')}
           value={confirmPin}
           onChange={(e) => setConfirmPin(e.target.value)}
         />
         <div className="row">
           <button type="button" className="primary" onClick={() => void setUpPin()}>
-            Set PIN
+            {t('setup.setPin')}
           </button>
         </div>
         {authError && <p className="error">{authError}</p>}
@@ -279,14 +281,15 @@ export function AccountsTab({
   if (!lockState.isUnlocked) {
     return (
       <div className="tab">
-        <h3 className="section-title">Enter your PIN</h3>
+        <h3 className="section-title">{t('unlock.title')}</h3>
         <input
           className="name-input"
           type="password"
           inputMode="numeric"
           maxLength={ACCOUNTS_PIN_MAX_LENGTH}
-          placeholder="PIN"
-          aria-label="PIN"
+          dir="ltr"
+          placeholder={t('unlock.pin')}
+          aria-label={t('unlock.pin')}
           value={pin}
           onChange={(e) => setPin(e.target.value)}
           onKeyDown={(e) => {
@@ -295,7 +298,7 @@ export function AccountsTab({
         />
         <div className="row">
           <button type="button" className="primary" onClick={() => void unlock()}>
-            Unlock
+            {t('unlock.unlock')}
           </button>
         </div>
         {authError && <p className="error">{authError}</p>}
@@ -311,7 +314,7 @@ export function AccountsTab({
           className="primary"
           onClick={() => setEditing({ account: newAccount(Date.now()), isNew: true })}
         >
-          + New account
+          {t('newAccount')}
         </button>
       </div>
 

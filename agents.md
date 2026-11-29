@@ -69,6 +69,8 @@ src/
 │                           # accounts, crypto, tools/*
 │   └── browser-api.ts      # `export const browser` — the webextension-polyfill instance every
 │                           # module imports instead of the raw `chrome` global
+├── locales/                # i18n catalogs: <lang>/<namespace>.json (en = source + fallback);
+│                           #   conventions in src/locales/README.md
 └── utils/                  # id generation
 tests/                      # Vitest tests mirroring src/ structure
 docs/                       # getting-started, architecture, tools
@@ -202,6 +204,15 @@ Never use deep relative paths (`../../`) — always use `@/` aliases.
 - Validate all messages and stored data with type guards before processing.
 - Block script injection / picking on `chrome://`, `chrome-extension://`, `edge://`, `moz-extension://`, Chrome Web Store, `addons.mozilla.org`, and `about:` URLs (`BLOCKED_URL_PREFIXES` in `src/shared/constants.ts`).
 - Shadow DOM isolation for the picker overlay.
+
+## Internationalization
+
+- **Every user-visible string in `src/sidepanel/` goes through `useT('<namespace>')`** (`src/sidepanel/i18n.tsx`) with its English text in `src/locales/en/<namespace>.json`. Never hard-code UI text; `node scripts/find-untranslated.mjs` flags leftovers. Conventions (placeholders, plurals, RTL, what stays untranslated) are in `src/locales/README.md`.
+- **English is the source of truth and the fallback.** A new key only needs English to ship; `tests/shared/i18n.test.ts` fails until every other language has the same keys and placeholders, so add translations in the same PR.
+- **Registries read their English from the catalogs** (`TOOLS`, `PANEL_TABS`, `SETTINGS`); the UI translates by key (`t.dyn(\`${key}.label\`)`), so `tool.label` etc. are English-only.
+- **RTL (Persian, Arabic):** `<html dir>` follows the language. Use logical CSS properties only (`margin-inline-start`, never `margin-left`); code/selectors stay LTR via the `[dir='rtl']` rules at the end of `styles.css`.
+- **Out of scope (English only):** service-worker error strings, the in-page overlay/HUD (`src/content/*`), generated scripts/specs, and export file contents.
+- **Store description** is localized separately in `public/_locales/<chrome-code>/messages.json` (Chrome picks it from the browser language; max 132 chars).
 
 ## Known Gotchas
 

@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "Hover text to read its typography and the typeface that actually renders; click to pin it.",
+  "nothingInspected": "No text inspected yet.",
+  "locators": "Locators",
+  "source.web": "web font",
+  "source.local": "local / system",
+  "source.generic": "generic fallback",
+  "source.unknown": "fallback (unavailable)",
+  "copyName": "Copy name",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "stack",
+  "row.size": "size",
+  "row.weight": "weight",
+  "row.style": "style",
+  "row.lineHeight": "line height",
+  "row.letterSpacing": "letter spacing",
+  "row.wordSpacing": "word spacing",
+  "row.textTransform": "text transform",
+  "row.fontVariant": "font variant",
+  "row.colour": "colour",
+  "cssShorthand": "CSS shorthand"
+}

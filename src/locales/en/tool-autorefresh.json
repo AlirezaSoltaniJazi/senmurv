@@ -1,1 +1,9 @@
-{}
+{
+  "intro": "Reloads the tab that’s active when you press Start, every N seconds. It keeps running while you use other panel tools and stops when you press Stop or close the panel.",
+  "interval": "Interval (seconds)",
+  "preset": "{seconds}s",
+  "intervalAria": "Auto-refresh interval in seconds",
+  "stop": "■ Stop",
+  "start": "▶ Start",
+  "running": "Refreshing the started tab every {seconds}s."
+}

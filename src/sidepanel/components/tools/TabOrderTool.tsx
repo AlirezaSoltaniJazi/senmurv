@@ -12,12 +12,14 @@ import type { ReportFormat } from '@/shared/tools/findings-report';
 import type { LocatorSet, Result, TabIssue, TabOrderScan, TabStop } from '@/shared/types';
 import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/LocatorSuggestions';
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
+import { useT } from '@/sidepanel/i18n';
 
-const ISSUE_LABEL: Record<TabIssue, string> = {
-  'positive-tabindex': 'positive tabindex',
-  'no-accessible-name': 'no name',
-  offscreen: 'offscreen',
-  'order-mismatch': 'order ≠ visual',
+/** Catalog key for each finding's chip label. */
+const ISSUE_KEY: Record<TabIssue, string> = {
+  'positive-tabindex': 'issue.positiveTabindex',
+  'no-accessible-name': 'issue.noName',
+  offscreen: 'issue.offscreen',
+  'order-mismatch': 'issue.orderMismatch',
 };
 
 const FORMATS: ReportFormat[] = ['txt', 'csv', 'json'];
@@ -33,24 +35,29 @@ function StopRow({
   locators: LocatorSet | null;
   onToggle: () => void;
 }): ReactElement {
+  const t = useT('tool-taborder');
   const [filter, setFilter] = useState<FrameworkFilter>('all');
   return (
     <li className="locator-card">
       <button type="button" className="tool-row" onClick={onToggle}>
         <span className="swatch-row">
           <span className="badge">{stop.index}</span>
-          <code>
+          <code dir="ltr">
             &lt;{stop.tag}&gt;
             {stop.tabindex > 0 ? ` tabindex=${stop.tabindex}` : ''}
           </code>
-          {stop.name !== '' ? <span className="dim">“{stop.name}”</span> : null}
-          {stop.inShadow && <span className="dim">shadow</span>}
+          {stop.name !== '' ? (
+            <span className="dim" dir="auto">
+              {t('quotedName', { name: stop.name })}
+            </span>
+          ) : null}
+          {stop.inShadow && <span className="dim">{t('shadow')}</span>}
         </span>
         {stop.issues.length > 0 && (
           <span className="chips">
             {stop.issues.map((i) => (
               <span className="count many" key={i}>
-                {ISSUE_LABEL[i]}
+                {t.dyn(ISSUE_KEY[i])}
               </span>
             ))}
           </span>
@@ -72,6 +79,7 @@ interface Props {
 }
 
 export function TabOrderTool({ maxStops }: Props): ReactElement {
+  const t = useT('tool-taborder');
   const [scan, setScan] = useState<TabOrderScan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
@@ -165,16 +173,16 @@ export function TabOrderTool({ maxStops }: Props): ReactElement {
     <>
       <div className="row">
         <button type="button" className="primary" disabled={busy} onClick={() => void rescan()}>
-          {scan === null ? 'Scan tab order' : 'Rescan'}
+          {scan === null ? t('scan') : t('rescan')}
         </button>
         {scan !== null && (
           <button type="button" disabled={busy} onClick={() => void clear()}>
-            Clear overlay
+            {t('clearOverlay')}
           </button>
         )}
         {scan !== null && (
           <span className="dim">
-            {scan.stops.length} stops · {issueCount} with issues
+            {t('summary', { count: scan.stops.length, issues: issueCount })}
           </span>
         )}
       </div>
@@ -182,9 +190,9 @@ export function TabOrderTool({ maxStops }: Props): ReactElement {
       {error !== null && <p className="error">{error}</p>}
       {stale && (
         <p className="status">
-          The page changed since the last scan.{' '}
+          {t('stale')}{' '}
           <button type="button" className="copy-btn" onClick={() => void rescan()}>
-            Rescan
+            {t('rescan')}
           </button>
         </p>
       )}
@@ -203,7 +211,7 @@ export function TabOrderTool({ maxStops }: Props): ReactElement {
             ))}
           </ul>
 
-          <h3 className="section-title">Export</h3>
+          <h3 className="section-title">{t('export')}</h3>
           <div className="row">
             {FORMATS.map((f) => (
               <button key={f} type="button" onClick={() => download(f)}>

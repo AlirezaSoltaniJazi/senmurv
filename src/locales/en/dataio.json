@@ -1,1 +1,83 @@
-{}
+{
+  "kind.scripts": "Scripts",
+  "kind.profiles": "Profiles",
+  "kind.queryParams": "Query params",
+  "kind.notes": "Notes",
+  "kind.checklists": "My Tasks",
+  "kind.accounts": "Accounts",
+  "intro": "Pick a data type above, then Export the checked items (or everything, if none are checked) as a JSON file — or Import one back in and review what it contains before confirming.",
+  "exportCount": "Export ({count})",
+  "accountsNeedPin": "Set a PIN in the Accounts tab first to export or import accounts.",
+  "pinPlaceholder": "Enter your PIN to export",
+  "pinAria": "PIN to export accounts",
+  "confirmExport": "Confirm export",
+  "importHeading": { "one": "Import {count} item", "other": "Import {count} items" },
+  "importHint": "Everything found in the file is selected by default — uncheck anything below you don't want to import.",
+  "someExist": "Some already exist:",
+  "modeOption.overwrite": "Overwrite existing",
+  "modeOption.keepBoth": "Keep both",
+  "importDefaultPassword": "Also import the default password (overwrites the current one)",
+  "selectGroup": "Select/deselect this whole group",
+  "exists": "exists",
+  "importCount": "Import {count}",
+  "accountsHint": "Check individual accounts to export just those, or a group's box to select everything in it — leave everything unchecked to export all.",
+  "selectForExport": "Select for export",
+  "selectFolderForExport": "Select folder and its scripts for export",
+  "selectGroupForExport": "Select/deselect this whole group for export",
+  "defaultGroup": "Default",
+  "untitled": "(untitled)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "No saved scripts yet.",
+  "empty.profiles": "No saved profiles yet.",
+  "empty.queryParams": "No saved query-param sets yet.",
+  "empty.notes": "No saved notes yet.",
+  "empty.checklists": "No saved tasks yet.",
+  "empty.accounts": "No saved accounts yet.",
+  "exported.scripts": { "one": "Exported {count} script.", "other": "Exported {count} scripts." },
+  "exported.profiles": {
+    "one": "Exported {count} profile.",
+    "other": "Exported {count} profiles."
+  },
+  "exported.queryParams": {
+    "one": "Exported {count} query-param set.",
+    "other": "Exported {count} query-param sets."
+  },
+  "exported.notes": { "one": "Exported {count} note.", "other": "Exported {count} notes." },
+  "exported.checklists": {
+    "one": "Exported {count} checklist.",
+    "other": "Exported {count} checklists."
+  },
+  "exported.accounts": {
+    "one": "Exported {count} account.",
+    "other": "Exported {count} accounts."
+  },
+  "mode.overwrite": "overwrite",
+  "mode.keepBoth": "keep both",
+  "imported.scripts": {
+    "one": "Imported {count} script ({mode}).",
+    "other": "Imported {count} scripts ({mode})."
+  },
+  "imported.profiles": {
+    "one": "Imported {count} profile ({mode}).",
+    "other": "Imported {count} profiles ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "Imported {count} query-param set ({mode}).",
+    "other": "Imported {count} query-param sets ({mode})."
+  },
+  "imported.notes": {
+    "one": "Imported {count} note ({mode}).",
+    "other": "Imported {count} notes ({mode})."
+  },
+  "imported.checklists": {
+    "one": "Imported {count} checklist ({mode}).",
+    "other": "Imported {count} checklists ({mode})."
+  },
+  "imported.accounts": {
+    "one": "Imported {count} account.",
+    "other": "Imported {count} accounts."
+  }
+}

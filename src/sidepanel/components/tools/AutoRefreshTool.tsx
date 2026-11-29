@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
+import { useT } from '@/sidepanel/i18n';
 
 interface Props {
   /** The current auto-refresh state (tab + interval), or null when off. */
@@ -15,17 +16,15 @@ const PRESETS = [5, 10, 30, 60];
  * App so it survives switching panel tools; this is just its control surface.
  */
 export function AutoRefreshTool({ active, onStart, onStop }: Props): ReactElement {
+  const t = useT('tool-autorefresh');
   const [seconds, setSeconds] = useState(active?.seconds ?? 30);
   const running = active !== null;
 
   return (
     <>
-      <p className="hint">
-        Reloads the tab that’s active when you press Start, every N seconds. It keeps running while
-        you use other panel tools and stops when you press Stop or close the panel.
-      </p>
+      <p className="hint">{t('intro')}</p>
       <div className="setting-row">
-        <span className="setting-label">Interval (seconds)</span>
+        <span className="setting-label">{t('interval')}</span>
         <div className="chips">
           {PRESETS.map((p) => (
             <button
@@ -35,7 +34,7 @@ export function AutoRefreshTool({ active, onStart, onStop }: Props): ReactElemen
               disabled={running}
               onClick={() => setSeconds(p)}
             >
-              {p}s
+              {t('preset', { seconds: p })}
             </button>
           ))}
         </div>
@@ -47,7 +46,7 @@ export function AutoRefreshTool({ active, onStart, onStop }: Props): ReactElemen
           step={1}
           value={seconds}
           disabled={running}
-          aria-label="Auto-refresh interval in seconds"
+          aria-label={t('intervalAria')}
           onChange={(e) => {
             const n = Math.round(Number(e.target.value));
             if (Number.isFinite(n) && n > 0) setSeconds(Math.min(3600, n));
@@ -57,17 +56,15 @@ export function AutoRefreshTool({ active, onStart, onStop }: Props): ReactElemen
       <div className="row">
         {running ? (
           <button type="button" className="danger" onClick={onStop}>
-            ■ Stop
+            {t('stop')}
           </button>
         ) : (
           <button type="button" className="primary" onClick={() => onStart(seconds)}>
-            ▶ Start
+            {t('start')}
           </button>
         )}
       </div>
-      {active !== null && (
-        <p className="status">Refreshing the started tab every {active.seconds}s.</p>
-      )}
+      {active !== null && <p className="status">{t('running', { seconds: active.seconds })}</p>}
     </>
   );
 }

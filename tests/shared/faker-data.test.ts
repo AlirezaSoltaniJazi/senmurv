@@ -173,3 +173,53 @@ describe('generatePhone', () => {
     }
   });
 });
+
+describe('Iran (fa) locale', () => {
+  it('generates valid Iranian mobiles: 11 national digits starting 09, +98 without the trunk 0', () => {
+    for (let i = 0; i < 50; i += 1) {
+      expect(generatePhone('fa', false)).toMatch(/^09\d{9}$/);
+      expect(generatePhone('fa', true)).toMatch(/^\+98 9\d{9}$/);
+      expect(generatePhoneIntl('fa')).toMatch(/^9\d{9}$/);
+    }
+  });
+
+  it('writes names, city and province in Persian script', () => {
+    const persian = /[؀-ۿ]/;
+    for (let i = 0; i < 10; i += 1) {
+      const d = generateTestData('fa');
+      expect(d.firstName).toMatch(persian);
+      expect(d.lastName).toMatch(persian);
+      expect(d.city).toMatch(persian);
+      expect(d.region).toMatch(persian); // a province, not an English county
+    }
+  });
+});
+
+describe('region / county', () => {
+  // These locales have no county data of their own; faker used to fall back to
+  // its ENGLISH county list ("Lancashire" for Portugal, "Perry County" for Germany).
+  const ENGLISH_COUNTY = /\bCounty\b|shire\b|Glamorgan|Yorkshire|Avon|Rutland|Fife|Down$|Galloway/;
+
+  it.each([
+    'pt_PT',
+    'nl_BE',
+    'nl',
+    'de_CH',
+    'de',
+    'it',
+    'fr',
+    'fi',
+    'cs_CZ',
+    'de_AT',
+    'fa',
+  ] as const)('never returns an English county for %s', (locale) => {
+    for (let i = 0; i < 40; i += 1) {
+      expect(generateTestData(locale).region).not.toMatch(ENGLISH_COUNTY);
+    }
+  });
+
+  it('still uses real counties where the locale has them (UK)', () => {
+    const regions = new Set(Array.from({ length: 40 }, () => generateTestData('en_GB').region));
+    expect(regions.size).toBeGreaterThan(1);
+  });
+});

@@ -17,6 +17,7 @@ import {
 import type { QueryParam, QueryParamSet } from '@/shared/tools/query-params';
 import type { Result } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
+import { useT } from '@/sidepanel/i18n';
 
 /** Current epoch ms — wrapped so clock reads stay outside render-purity analysis. */
 function nowMs(): number {
@@ -32,7 +33,7 @@ function readActiveUrl(onUrl: (url: string) => void): void {
 }
 
 /** Navigate the active tab (a true redirect), rather than opening a new one. */
-function navigateActiveTab(url: string, onError: (message: string) => void): void {
+function navigateActiveTab(url: string, onError: () => void): void {
   void browser.tabs
     .query({ active: true, lastFocusedWindow: true })
     .then((tabs) => {
@@ -40,10 +41,12 @@ function navigateActiveTab(url: string, onError: (message: string) => void): voi
       if (typeof id !== 'number') return undefined;
       return browser.tabs.update(id, { url });
     })
-    .catch(() => onError('The browser refused that URL.'));
+    .catch(() => onError());
 }
 
 export function QueryParamsTool(): ReactElement {
+  const t = useT('tool-queryparams');
+  const tc = useT('common');
   const [currentUrl, setCurrentUrl] = useState('');
   const [customName, setCustomName] = useState('');
   // Builder state.
@@ -89,13 +92,18 @@ export function QueryParamsTool(): ReactElement {
     setError(null);
     const parsed = parseUrl(currentUrl);
     if (!parsed.ok) {
-      setError(parsed.error);
+      // parseUrl fails only on an empty or unparsable URL.
+      setError(
+        currentUrl.trim() === ''
+          ? t('error.noUrl')
+          : t('error.invalidUrl', { url: currentUrl.trim() })
+      );
       return;
     }
     setBase(parsed.value.base);
     setRows(parsed.value.params);
     setHash(parsed.value.hash);
-    setStatus('Loaded the current URL — edit a value, then open.');
+    setStatus(t('status.loadedCurrent'));
   }
 
   function clearBuilder(): void {
@@ -109,43 +117,43 @@ export function QueryParamsTool(): ReactElement {
   /** Fill the `id` row from the live URL's id (the "sync" button). */
   function syncId(): void {
     if (!idParam) {
-      setError('This URL has no “id” to sync.');
+      setError(t('error.noId'));
       return;
     }
     setError(null);
     setRows((prev) => setParam(prev, 'id', idParam.value));
-    setStatus(`Synced id = ${idParam.value}`);
+    setStatus(t('status.synced', { name: 'id', value: idParam.value }));
   }
 
   /** Fill the custom-named row from the live URL's value for that name. */
   function syncCustom(): void {
     const name = customName.trim();
     if (name === '' || customValue === null) {
-      setError('That param is not in the current URL.');
+      setError(t('error.paramMissing'));
       return;
     }
     setError(null);
     setRows((prev) => setParam(prev, name, customValue));
-    setStatus(`Synced ${name} = ${customValue}`);
+    setStatus(t('status.synced', { name, value: customValue }));
   }
 
   const built = base.trim() === '' ? '' : buildUrl(base.trim(), rows, hash);
 
   function openNewTab(): void {
     if (built === '') return;
-    void browser.tabs.create({ url: built }).catch(() => setError('The browser refused that URL.'));
+    void browser.tabs.create({ url: built }).catch(() => setError(t('error.refused')));
   }
 
   function goHere(): void {
     if (built === '') return;
-    navigateActiveTab(built, setError);
+    navigateActiveTab(built, () => setError(t('error.refused')));
   }
 
   /** Save the whole builder — base, every row, and the hash — as one named set. */
   async function saveSet(): Promise<void> {
     const name = (savingName ?? '').trim();
     if (name === '') {
-      setError('Name this set first.');
+      setError(t('error.nameSet'));
       return;
     }
     setError(null);
@@ -160,7 +168,7 @@ export function QueryParamsTool(): ReactElement {
     }
     setSets(res.value);
     setSavingName(null);
-    setStatus(`Saved “${name}”.`);
+    setStatus(t('status.saved', { name }));
   }
 
   /** Load a saved set back into the builder in one step. */
@@ -169,11 +177,11 @@ export function QueryParamsTool(): ReactElement {
     setBase(set.base);
     setRows(set.params);
     setHash(set.hash);
-    setStatus(`Loaded “${set.name}”.`);
+    setStatus(t('status.loaded', { name: set.name }));
   }
 
   async function removeSet(set: QueryParamSet): Promise<void> {
-    if (!window.confirm(`Delete the saved set “${set.name}”?`)) return;
+    if (!window.confirm(t('confirmDelete', { name: set.name }))) return;
     const res = await sendRuntimeMessage<Result<QueryParamSet[]>>({
       type: MESSAGE_TYPES.DELETE_QUERY_PARAM_SET,
       payload: { id: set.id },
@@ -203,70 +211,74 @@ export function QueryParamsTool(): ReactElement {
   return (
     <>
       {/* ── 1. Current URL + Fetch ID ─────────────────────────────── */}
-      <h3 className="section-title">Current URL</h3>
+      <h3 className="section-title">{t('currentUrl')}</h3>
       <div className="row">
-        <code className="kv-value" title={currentUrl}>
-          {currentUrl || '(no URL)'}
+        <code className="kv-value" dir="ltr" title={currentUrl}>
+          {currentUrl || t('noUrl')}
         </code>
         <CopyButton text={currentUrl} />
-        <button type="button" onClick={refresh} title="Re-read the current tab">
+        <button type="button" onClick={refresh} title={t('rereadTab')} aria-label={t('rereadTab')}>
           ↻
         </button>
       </div>
 
       <div className="data-list">
         <div className="data-row">
-          <span className="data-key">id</span>
-          <span className="data-value" title={idParam?.value ?? ''}>
-            {idParam ? idParam.value : 'no “id” in this URL'}
+          <span className="data-key" dir="ltr">
+            {'id'}
+          </span>
+          <span
+            className="data-value"
+            dir={idParam ? 'ltr' : undefined}
+            title={idParam?.value ?? ''}
+          >
+            {idParam ? idParam.value : t('noId')}
           </span>
           {idParam && <CopyButton text={idParam.value} />}
         </div>
       </div>
 
       {/* ── 2. Custom query param ─────────────────────────────────── */}
-      <h3 className="section-title">Custom param</h3>
+      <h3 className="section-title">{t('customParam')}</h3>
       <div className="row">
         <input
           className="name-input"
-          placeholder="Param name, e.g. etn"
-          aria-label="Custom param name"
+          dir="ltr"
+          placeholder={t('customParamPlaceholder')}
+          aria-label={t('customParamAria')}
           value={customName}
           onChange={(e) => setCustomName(e.target.value)}
         />
-        <code className="kv-value" title={customValue ?? ''}>
+        <code className="kv-value" dir="auto" title={customValue ?? ''}>
           {customName.trim() === ''
             ? '—'
-            : (customValue ?? `“${customName.trim()}” is not in this URL`)}
+            : (customValue ?? t('paramNotInUrl', { name: customName.trim() }))}
         </code>
         {customValue !== null && <CopyButton text={customValue} />}
       </div>
 
       {/* ── 3. Build & open ───────────────────────────────────────── */}
-      <h3 className="section-title">Build &amp; open</h3>
+      <h3 className="section-title">{t('buildOpen')}</h3>
       <div className="row">
         <button type="button" className="primary" onClick={loadCurrent}>
-          Load current URL
+          {t('loadCurrent')}
         </button>
-        <button type="button" onClick={syncId} title="Fill the id row from the current URL">
-          Sync ID
+        <button type="button" onClick={syncId} title={t('syncIdTitle')}>
+          {t('syncId')}
         </button>
-        <button
-          type="button"
-          onClick={syncCustom}
-          title="Fill the custom param's row from the current URL"
-        >
-          Sync custom
+        <button type="button" onClick={syncCustom} title={t('syncCustomTitle')}>
+          {t('syncCustom')}
         </button>
         <button type="button" onClick={clearBuilder}>
-          Clear
+          {tc('clear')}
         </button>
       </div>
 
       <input
         className="name-input"
-        placeholder="Base URL, e.g. https://org.crm4.dynamics.com/main.aspx"
-        aria-label="Base URL"
+        dir="ltr"
+        placeholder={t('basePlaceholder', { example: 'https://org.crm4.dynamics.com/main.aspx' })}
+        aria-label={t('baseAria')}
         value={base}
         onChange={(e) => setBase(e.target.value)}
       />
@@ -278,15 +290,17 @@ export function QueryParamsTool(): ReactElement {
             <div className="kv-head">
               <input
                 className="name-input qp-name"
-                placeholder="name"
-                aria-label={`Param ${i + 1} name`}
+                dir="ltr"
+                placeholder={t('rowName')}
+                aria-label={t('rowNameAria', { n: i + 1 })}
                 value={row.name}
                 onChange={(e) => setRows((prev) => updateParam(prev, i, { name: e.target.value }))}
               />
               <input
                 className="name-input qp-value"
-                placeholder="value"
-                aria-label={`Param ${i + 1} value`}
+                dir="ltr"
+                placeholder={t('rowValue')}
+                aria-label={t('rowValueAria', { n: i + 1 })}
                 value={row.value}
                 onChange={(e) => setRows((prev) => updateParam(prev, i, { value: e.target.value }))}
               />
@@ -294,8 +308,8 @@ export function QueryParamsTool(): ReactElement {
                 <button
                   type="button"
                   className="danger"
-                  title="Remove this param"
-                  aria-label={`Remove param ${i + 1}`}
+                  title={t('removeRow')}
+                  aria-label={t('removeRowAria', { n: i + 1 })}
                   onClick={() => setRows((prev) => removeParam(prev, i))}
                 >
                   ✕
@@ -308,55 +322,54 @@ export function QueryParamsTool(): ReactElement {
 
       <div className="row">
         <button type="button" onClick={() => setRows((prev) => addParam(prev))}>
-          + Add param
+          {t('addParam')}
         </button>
       </div>
 
       {built !== '' && (
         <div className="snippet-row">
           <div className="snippet-head">
-            <span className="snippet-fw">result</span>
+            <span className="snippet-fw">{t('result')}</span>
             <CopyButton text={built} />
           </div>
-          <code className="snippet-code">{built}</code>
+          <code className="snippet-code" dir="ltr">
+            {built}
+          </code>
         </div>
       )}
 
       <div className="row">
         <button type="button" className="primary" disabled={built === ''} onClick={openNewTab}>
-          Open in new tab
+          {t('openNewTab')}
         </button>
         <button type="button" disabled={built === ''} onClick={goHere}>
-          Go here
+          {t('goHere')}
         </button>
       </div>
 
       {/* ── 4. Saved sets ─────────────────────────────────────────── */}
-      <h3 className="section-title">Saved sets</h3>
+      <h3 className="section-title">{t('savedSets')}</h3>
       <div className="row">
         {savingName === null ? (
-          <button
-            type="button"
-            onClick={() => setSavingName('')}
-            title="Save the base URL, every row and the hash as one named preset"
-          >
-            + Save this set
+          <button type="button" onClick={() => setSavingName('')} title={t('saveSetTitle')}>
+            {t('saveSet')}
           </button>
         ) : (
           <>
             <input
               className="name-input"
-              placeholder="Name this set, e.g. Account record"
-              aria-label="Set name"
+              dir="auto"
+              placeholder={t('setNamePlaceholder')}
+              aria-label={t('setNameAria')}
               autoFocus
               value={savingName}
               onChange={(e) => setSavingName(e.target.value)}
             />
             <button type="button" className="primary" onClick={() => void saveSet()}>
-              Save
+              {tc('save')}
             </button>
             <button type="button" onClick={() => setSavingName(null)}>
-              Cancel
+              {tc('cancel')}
             </button>
           </>
         )}
@@ -369,6 +382,8 @@ export function QueryParamsTool(): ReactElement {
               {renamingId === set.id ? (
                 <input
                   className="name-input"
+                  dir="auto"
+                  aria-label={t('renameAria', { name: set.name })}
                   autoFocus
                   value={renameValue}
                   onChange={(e) => setRenameValue(e.target.value)}
@@ -382,7 +397,10 @@ export function QueryParamsTool(): ReactElement {
                 <button
                   type="button"
                   className="chip"
-                  title={`Load base + ${set.params.length} param(s)${set.hash ? ' + hash' : ''}`}
+                  dir="auto"
+                  title={t(set.hash ? 'loadSetTitleHash' : 'loadSetTitle', {
+                    count: set.params.length,
+                  })}
                   onClick={() => applySet(set)}
                 >
                   {set.name}
@@ -391,8 +409,8 @@ export function QueryParamsTool(): ReactElement {
               <button
                 type="button"
                 className="chip"
-                title={`Rename “${set.name}”`}
-                aria-label={`Rename saved set ${set.name}`}
+                title={t('renameTitle', { name: set.name })}
+                aria-label={t('renameAria', { name: set.name })}
                 onClick={() => startRename(set)}
               >
                 ✎
@@ -400,8 +418,8 @@ export function QueryParamsTool(): ReactElement {
               <button
                 type="button"
                 className="chip danger"
-                title={`Delete “${set.name}”`}
-                aria-label={`Delete saved set ${set.name}`}
+                title={t('deleteTitle', { name: set.name })}
+                aria-label={t('deleteAria', { name: set.name })}
                 onClick={() => void removeSet(set)}
               >
                 ✕

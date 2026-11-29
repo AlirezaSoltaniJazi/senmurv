@@ -8,6 +8,7 @@ import {
 import { sendRuntimeMessage } from '@/shared/messages';
 import { isValidPin } from '@/shared/accounts';
 import type { Result } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 
 const MIN_SESSION_MINUTES = 1;
 const MAX_SESSION_MINUTES = 360;
@@ -25,6 +26,8 @@ export function AccountsSecurity({
   onLocked,
   onSessionMinutesChange,
 }: Props): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
   const [changingPin, setChangingPin] = useState(false);
   const [currentPin, setCurrentPin] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -49,11 +52,11 @@ export function AccountsSecurity({
     setError(null);
     setStatus(null);
     if (!isValidPin(newPin)) {
-      setError(`Enter a ${ACCOUNTS_PIN_MIN_LENGTH}-${ACCOUNTS_PIN_MAX_LENGTH} digit PIN.`);
+      setError(t('pin.invalid', { min: ACCOUNTS_PIN_MIN_LENGTH, max: ACCOUNTS_PIN_MAX_LENGTH }));
       return;
     }
     if (newPin !== confirmPin) {
-      setError('New PIN and confirmation do not match.');
+      setError(t('security.newPinMismatch'));
       return;
     }
     const res = await sendRuntimeMessage<Result<void>>({
@@ -68,7 +71,7 @@ export function AccountsSecurity({
     setNewPin('');
     setConfirmPin('');
     setChangingPin(false);
-    setStatus('PIN changed.');
+    setStatus(t('security.pinChanged'));
   }
 
   async function lockNow(): Promise<void> {
@@ -78,10 +81,10 @@ export function AccountsSecurity({
 
   return (
     <div className="account-editor">
-      <h3 className="section-title">Security</h3>
+      <h3 className="section-title">{t('security.title')}</h3>
       <div className="setting-row">
         <label className="setting-label" htmlFor="accounts-session-minutes">
-          Stay unlocked for (minutes)
+          {t('security.sessionMinutes')}
         </label>
         <input
           id="accounts-session-minutes"
@@ -98,11 +101,11 @@ export function AccountsSecurity({
       <div className="row">
         {!changingPin && (
           <button type="button" onClick={() => setChangingPin(true)}>
-            Change PIN
+            {t('security.changePin')}
           </button>
         )}
         <button type="button" className="danger" onClick={() => void lockNow()}>
-          Lock now
+          {t('security.lockNow')}
         </button>
       </div>
 
@@ -113,8 +116,9 @@ export function AccountsSecurity({
             type="password"
             inputMode="numeric"
             maxLength={ACCOUNTS_PIN_MAX_LENGTH}
-            placeholder="Current PIN"
-            aria-label="Current PIN"
+            dir="ltr"
+            placeholder={t('security.currentPin')}
+            aria-label={t('security.currentPin')}
             value={currentPin}
             onChange={(e) => setCurrentPin(e.target.value)}
           />
@@ -123,8 +127,12 @@ export function AccountsSecurity({
             type="password"
             inputMode="numeric"
             maxLength={ACCOUNTS_PIN_MAX_LENGTH}
-            placeholder={`New PIN (${ACCOUNTS_PIN_MIN_LENGTH}-${ACCOUNTS_PIN_MAX_LENGTH} digits)`}
-            aria-label="New PIN"
+            dir="ltr"
+            placeholder={t('security.newPinPlaceholder', {
+              min: ACCOUNTS_PIN_MIN_LENGTH,
+              max: ACCOUNTS_PIN_MAX_LENGTH,
+            })}
+            aria-label={t('security.newPinAria')}
             value={newPin}
             onChange={(e) => setNewPin(e.target.value)}
           />
@@ -133,14 +141,15 @@ export function AccountsSecurity({
             type="password"
             inputMode="numeric"
             maxLength={ACCOUNTS_PIN_MAX_LENGTH}
-            placeholder="Confirm new PIN"
-            aria-label="Confirm new PIN"
+            dir="ltr"
+            placeholder={t('security.confirmNewPin')}
+            aria-label={t('security.confirmNewPin')}
             value={confirmPin}
             onChange={(e) => setConfirmPin(e.target.value)}
           />
           <div className="row">
             <button type="button" className="primary" onClick={() => void changePin()}>
-              Save new PIN
+              {t('security.saveNewPin')}
             </button>
             <button
               type="button"
@@ -152,7 +161,7 @@ export function AccountsSecurity({
                 setError(null);
               }}
             >
-              Cancel
+              {tc('cancel')}
             </button>
           </div>
         </>

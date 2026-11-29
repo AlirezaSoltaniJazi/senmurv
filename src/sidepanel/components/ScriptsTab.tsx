@@ -24,6 +24,8 @@ import {
 } from '@/shared/workflow';
 import type { RecorderSeed } from '@/shared/workflow';
 import type { Result, SavedScript, ScriptSeed } from '@/shared/types';
+import { useRegionPresetLabel } from '@/sidepanel/region-label';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 import { IconActionButton } from './IconActionButton';
 
@@ -53,6 +55,10 @@ export function ScriptsTab({
   hudSeconds,
   findTimeoutSeconds,
 }: Props): ReactElement {
+  const t = useT('scripts');
+  const regionLabel = useRegionPresetLabel();
+  const tc = useT('common');
+  const { dir } = useI18n();
   const [scripts, setScripts] = useState<SavedScript[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -100,9 +106,9 @@ export function ScriptsTab({
     setEditingId(null);
     setName(seed.name);
     setCode(seed.code);
-    setStatus('Loaded from Tools — review, then Save or Run.');
+    setStatus(t('loadedFromTools'));
     onSeedConsumed();
-  }, [seed, onSeedConsumed]);
+  }, [seed, onSeedConsumed, t]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   function resetEditor(): void {
@@ -136,9 +142,7 @@ export function ScriptsTab({
         return;
       }
     }
-    setError(
-      `"${s.name}" isn't a generated fill/flow script, so it can't be customized in Recorder.`
-    );
+    setError(t('notCustomizable', { name: s.name }));
   }
 
   async function save(): Promise<void> {
@@ -146,7 +150,7 @@ export function ScriptsTab({
     setStatus(null);
     const trimmedName = name.trim();
     if (!trimmedName || !code.trim()) {
-      setError('Name and code are both required.');
+      setError(t('nameAndCodeRequired'));
       return;
     }
     const now = Date.now();
@@ -165,7 +169,7 @@ export function ScriptsTab({
     }
     setScripts(res.value);
     setEditingId(script.id);
-    setStatus('Saved.');
+    setStatus(t('saved'));
   }
 
   async function remove(id: string): Promise<void> {
@@ -181,7 +185,7 @@ export function ScriptsTab({
 
   async function deleteAll(): Promise<void> {
     if (scripts.length === 0) return;
-    if (!window.confirm(`Delete all ${scripts.length} script(s)? This cannot be undone.`)) return;
+    if (!window.confirm(t('confirmDeleteAll', { count: scripts.length }))) return;
     const res = await sendRuntimeMessage<Result<SavedScript[]>>({
       type: MESSAGE_TYPES.SET_SCRIPTS,
       payload: { scripts: [] },
@@ -192,7 +196,7 @@ export function ScriptsTab({
     }
     setScripts([]);
     resetEditor();
-    setStatus('Deleted all scripts.');
+    setStatus(t('deletedAll'));
   }
 
   async function run(script: SavedScript): Promise<void> {
@@ -229,7 +233,7 @@ export function ScriptsTab({
     // over — revert the toggle. Skip a stale result the user already stopped/re-ran.
     if (runTokenRef.current !== token) return;
     setRunningId(null);
-    if (res.ok) setStatus(`Ran “${script.name}” in the page.`);
+    if (res.ok) setStatus(t('ranInPage', { name: script.name }));
     else setError(res.error);
   }
 
@@ -246,16 +250,16 @@ export function ScriptsTab({
         return typeof id === 'number' ? browser.tabs.reload(id) : undefined;
       })
       .catch(() => undefined);
-    setStatus('Reloaded the page to stop any running script.');
+    setStatus(t('reloadedToStop'));
   }
 
   function decode(): void {
     if (!code.trim()) {
-      setError('Paste a javascript: bookmarklet into the editor first.');
+      setError(t('pasteBookmarkletFirst'));
       return;
     }
     setCode(decodeBookmarklet(code));
-    setStatus('Bookmarklet decoded into the editor.');
+    setStatus(t('bookmarkletDecoded'));
   }
 
   async function formatCode(): Promise<void> {
@@ -265,9 +269,9 @@ export function ScriptsTab({
       // it stays out of the Scripts-tab open payload.
       const { formatJs } = await import('@/shared/format-js');
       setCode(formatJs(code));
-      setStatus('Formatted.');
+      setStatus(t('formatted'));
     } catch (err) {
-      setError(`Could not format: ${err instanceof Error ? err.message : String(err)}`);
+      setError(t('formatFailed', { error: err instanceof Error ? err.message : String(err) }));
     }
   }
 
@@ -317,7 +321,7 @@ export function ScriptsTab({
     if (from === null || from === id) return;
     const next =
       intent === 'nest' ? nestScript(scripts, from, id) : moveScriptBefore(scripts, from, id);
-    await persistScripts(next, intent === 'nest' ? 'Grouped scripts.' : 'Reordered scripts.');
+    await persistScripts(next, intent === 'nest' ? t('grouped') : t('reordered'));
   }
   function toggleCollapse(id: string): void {
     setCollapsed((prev) => {
@@ -330,8 +334,8 @@ export function ScriptsTab({
 
   // ── Folders ─────────────────────────────────────────────────────────────────
   async function createFolder(): Promise<void> {
-    const folder = newFolder('New folder', Date.now());
-    await persistScripts([...scripts, folder], 'Folder created.');
+    const folder = newFolder(t('newFolderName'), Date.now());
+    await persistScripts([...scripts, folder], t('folderCreated'));
     setRenamingId(folder.id); // open it for renaming straight away
     setRenameValue(folder.name);
   }
@@ -345,18 +349,19 @@ export function ScriptsTab({
     if (!name) return;
     await persistScripts(
       scripts.map((s) => (s.id === id ? { ...s, name, updatedAt: Date.now() } : s)),
-      'Renamed folder.'
+      t('folderRenamed')
     );
   }
   async function removeFolder(id: string): Promise<void> {
     const folder = scripts.find((s) => s.id === id);
     const count = scripts.filter((s) => s.parentId === id).length;
+    const folderName = folder?.name ?? '';
     const msg =
       count > 0
-        ? `Delete folder “${folder?.name}”? Its ${count} script(s) move back to the top level.`
-        : `Delete folder “${folder?.name}”?`;
+        ? t('confirmDeleteFolderWithScripts', { name: folderName, count })
+        : t('confirmDeleteFolder', { name: folderName });
     if (!window.confirm(msg)) return;
-    await persistScripts(deleteFolder(scripts, id), 'Folder deleted.');
+    await persistScripts(deleteFolder(scripts, id), t('folderDeleted'));
     setCollapsed((prev) => {
       if (!prev.has(id)) return prev;
       const next = new Set(prev);
@@ -403,15 +408,15 @@ export function ScriptsTab({
         onDragOver={(e) => onRowDragOver(e, folder.id)}
         onDrop={(e) => void onRowDrop(e, folder.id)}
       >
-        {handle(folder.id, 'Drag to reorder')}
+        {handle(folder.id, t('dragFolder'))}
         {childCount > 0 ? (
           <button
             type="button"
             className="tree-caret"
             onClick={() => toggleCollapse(folder.id)}
-            aria-label={isCollapsed ? 'Expand folder' : 'Collapse folder'}
+            aria-label={isCollapsed ? t('expandFolder') : t('collapseFolder')}
           >
-            {isCollapsed ? '▸' : '▾'}
+            {isCollapsed ? (dir === 'rtl' ? '◂' : '▸') : '▾'}
           </button>
         ) : (
           <span className="tree-caret-spacer" aria-hidden="true" />
@@ -422,6 +427,7 @@ export function ScriptsTab({
         {renamingId === folder.id ? (
           <input
             className="name-input folder-rename"
+            dir="auto"
             autoFocus
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
@@ -433,33 +439,33 @@ export function ScriptsTab({
           />
         ) : (
           <span className="script-name folder-name">
-            {folder.name}
+            <bdi dir="auto">{folder.name}</bdi>
             <span className="dim"> ({childCount})</span>
           </span>
         )}
         <span className="script-actions">
           <button
             type="button"
-            title="Rename folder"
-            aria-label="Rename folder"
+            title={t('renameFolder')}
+            aria-label={t('renameFolder')}
             onClick={() => startRename(folder)}
           >
             <span className="ico" aria-hidden="true">
               ✎
             </span>
-            <span className="lbl">Rename</span>
+            <span className="lbl">{tc('rename')}</span>
           </button>
           <button
             type="button"
             className="danger"
-            title="Delete folder"
-            aria-label="Delete folder"
+            title={t('deleteFolder')}
+            aria-label={t('deleteFolder')}
             onClick={() => void removeFolder(folder.id)}
           >
             <span className="ico" aria-hidden="true">
               ✕
             </span>
-            <span className="lbl">Delete</span>
+            <span className="lbl">{tc('delete')}</span>
           </button>
         </span>
       </li>
@@ -476,19 +482,21 @@ export function ScriptsTab({
         onDragOver={(e) => onRowDragOver(e, s.id)}
         onDrop={(e) => void onRowDrop(e, s.id)}
       >
-        {handle(s.id, isChild ? 'Drag to reorder or out' : 'Drag onto a folder to group it')}
+        {handle(s.id, isChild ? t('dragChild') : t('dragTopLevel'))}
         {/* Top-level scripts get the caret-column spacer to align under a folder;
             children are already indented, so they skip it (no wasted lead-in gap). */}
         {!isChild && <span className="tree-caret-spacer" aria-hidden="true" />}
-        <span className="script-name">{s.name}</span>
+        <span className="script-name" dir="auto">
+          {s.name}
+        </span>
         <span className="script-actions">
           {isChild && (
             <button
               type="button"
-              title="Move out of the folder (to the top level)"
-              aria-label="Ungroup"
+              title={t('ungroupTitle')}
+              aria-label={t('ungroup')}
               onClick={() =>
-                void persistScripts(ungroupScript(scripts, s.id), 'Moved to top level.')
+                void persistScripts(ungroupScript(scripts, s.id), t('movedToTopLevel'))
               }
             >
               ↥
@@ -498,55 +506,60 @@ export function ScriptsTab({
             <button
               type="button"
               className="danger"
-              title="Stop (reloads the page)"
-              aria-label="Stop"
+              title={t('stopTitle')}
+              aria-label={tc('stop')}
               onClick={() => stopScript()}
             >
               <span className="ico ico-stop" aria-hidden="true" />
-              <span className="lbl">Stop</span>
+              <span className="lbl">{tc('stop')}</span>
             </button>
           ) : (
             <button
               type="button"
               className="primary"
-              title="Run"
-              aria-label="Run"
+              title={tc('run')}
+              aria-label={tc('run')}
               onClick={() => void run(s)}
             >
               <span className="ico ico-play" aria-hidden="true" />
-              <span className="lbl">Run</span>
+              <span className="lbl">{tc('run')}</span>
             </button>
           )}
-          <button type="button" title="Edit" aria-label="Edit" onClick={() => editScript(s)}>
+          <button
+            type="button"
+            title={tc('edit')}
+            aria-label={tc('edit')}
+            onClick={() => editScript(s)}
+          >
             <span className="ico" aria-hidden="true">
               ✎
             </span>
-            <span className="lbl">Edit</span>
+            <span className="lbl">{tc('edit')}</span>
           </button>
           {customizable(s.code) && (
             <button
               type="button"
-              title="Customize in the Recorder"
-              aria-label="Customize"
+              title={t('customizeTitle')}
+              aria-label={t('customize')}
               onClick={() => customizeScript(s)}
             >
               <span className="ico" aria-hidden="true">
                 ⚙
               </span>
-              <span className="lbl">Customize</span>
+              <span className="lbl">{t('customize')}</span>
             </button>
           )}
           <button
             type="button"
             className="danger"
-            title="Delete"
-            aria-label="Delete"
+            title={tc('delete')}
+            aria-label={tc('delete')}
             onClick={() => void remove(s.id)}
           >
             <span className="ico" aria-hidden="true">
               ✕
             </span>
-            <span className="lbl">Delete</span>
+            <span className="lbl">{tc('delete')}</span>
           </button>
         </span>
       </li>
@@ -560,30 +573,30 @@ export function ScriptsTab({
       <div className="row">
         <IconActionButton
           icon="+"
-          label="New folder"
+          label={t('newFolder')}
           className="primary"
           onClick={() => void createFolder()}
         />
         <IconActionButton
           icon="✕"
-          label="Delete all"
+          label={t('deleteAll')}
           className="danger"
           disabled={scripts.length === 0}
           onClick={() => void deleteAll()}
         />
         <label className="field-label" htmlFor="scripts-region">
-          Run in region
+          {t('runInRegion')}
         </label>
         <select
           id="scripts-region"
           value={regionId}
           onChange={(e) => setRegionId(e.target.value)}
-          title="Emulate a region's clock, timezone and locale for the duration of the run"
+          title={t('runInRegionTitle')}
         >
-          <option value="none">None</option>
+          <option value="none">{tc('none')}</option>
           {REGIONS.map((r) => (
             <option key={r.id} value={r.id}>
-              {r.flag} {r.label}
+              {regionLabel(r)}
             </option>
           ))}
         </select>
@@ -592,18 +605,16 @@ export function ScriptsTab({
       <div className="row">
         <input
           className="name-input"
-          placeholder="Search scripts"
-          aria-label="Search scripts"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchPlaceholder')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
 
       <ul className="script-list">
-        {scripts.length === 0 && <li className="hint">No saved scripts yet.</li>}
-        {scripts.length > 0 && shown.length === 0 && (
-          <li className="hint">No scripts match your search.</li>
-        )}
+        {scripts.length === 0 && <li className="hint">{t('empty')}</li>}
+        {scripts.length > 0 && shown.length === 0 && <li className="hint">{t('noMatch')}</li>}
         {shown.map((g) => (
           <Fragment key={g.parent.id}>
             {g.parent.isFolder
@@ -616,40 +627,36 @@ export function ScriptsTab({
         ))}
       </ul>
 
-      <h3 className="section-title">{editingId ? 'Edit script' : 'New script'}</h3>
+      <h3 className="section-title">{editingId ? t('editScript') : t('newScript')}</h3>
       <input
         className="name-input"
-        placeholder="Script name"
+        placeholder={t('namePlaceholder')}
+        dir="auto"
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <textarea
         className="code-input"
         spellCheck={false}
-        placeholder="// paste JS, or a javascript: bookmarklet then click Import / decode"
+        placeholder={t('codePlaceholder', { button: t('decodeBookmarklet') })}
         value={code}
         onChange={(e) => setCode(e.target.value)}
       />
       <div className="row">
         <button type="button" className="primary" onClick={() => void save()}>
-          Save
+          {tc('save')}
         </button>
         <button type="button" onClick={resetEditor}>
-          New
+          {t('new')}
         </button>
         <button type="button" onClick={() => void formatCode()}>
-          Format
+          {t('format')}
         </button>
         <button type="button" onClick={decode}>
-          Decode bookmarklet
+          {t('decodeBookmarklet')}
         </button>
-        <button
-          type="button"
-          className="danger"
-          title="Stop a running script by reloading the current page"
-          onClick={stopScript}
-        >
-          Stop (reloads page)
+        <button type="button" className="danger" title={t('stopReloadTitle')} onClick={stopScript}>
+          {t('stopReload')}
         </button>
       </div>
 

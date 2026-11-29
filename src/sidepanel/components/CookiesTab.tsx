@@ -5,6 +5,8 @@ import { describeExpiry, matchesQuery, SAME_SITE_OPTIONS } from '@/shared/cookie
 import { sendRuntimeMessage } from '@/shared/messages';
 import { profileFromEntry } from '@/shared/profiles';
 import type { CookieEdit, CookieRow, CookieSameSite, Result, ValueProfile } from '@/shared/types';
+import { useI18n, useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
 import { reloadActiveTab } from '@/sidepanel/tab-reload';
 import { CopyButton } from './CopyButton';
 import { IconActionButton } from './IconActionButton';
@@ -52,6 +54,31 @@ function draftFrom(row: CookieRow): Draft {
   };
 }
 
+/** SameSite labels that are words, not attribute keywords (Lax / Strict stay verbatim). */
+function sameSiteLabel(
+  t: TFunction<'cookies'>,
+  option: { value: CookieSameSite; label: string }
+): string {
+  if (option.value === 'unspecified') return t('sameSite.unspecified');
+  if (option.value === 'no_restriction') return t('sameSite.noRestriction');
+  return option.label;
+}
+
+/**
+ * `describeExpiry` returns stable codes ("session", "expired", "2d", "3h", "45m");
+ * map them onto translated forms for display.
+ */
+function expiryLabel(t: TFunction<'cookies'>, code: string): string {
+  if (code === 'session') return t('expiry.session');
+  if (code === 'expired') return t('expiry.expired');
+  const m = /^(\d+)([dhm])$/.exec(code);
+  if (!m) return code;
+  const count = Number(m[1]);
+  if (m[2] === 'd') return t('expiry.days', { count });
+  if (m[2] === 'h') return t('expiry.hours', { count });
+  return t('expiry.minutes', { count });
+}
+
 function emptyDraft(): Draft {
   return {
     isNew: true,
@@ -67,6 +94,10 @@ function emptyDraft(): Draft {
 }
 
 export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElement {
+  const t = useT('cookies');
+  const tc = useT('common');
+  const tp = useT('profiles');
+  const { intlLocale } = useI18n();
   const [rows, setRows] = useState<CookieRow[]>([]);
   const [origin, setOrigin] = useState('');
   const [query, setQuery] = useState('');
@@ -105,8 +136,8 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
 
   useEffect(() => {
     if (!armed) return undefined;
-    const t = setTimeout(() => setArmed(false), 3000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(timer);
   }, [armed]);
 
   const shown = rows.filter((r) => matchesQuery(r, query));
@@ -148,7 +179,7 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
       return;
     }
     setDraft(null);
-    setStatus(`Saved “${draft.name}”.`);
+    setStatus(t('saved', { name: draft.name }));
   }
 
   async function remove(row: CookieRow): Promise<void> {
@@ -157,7 +188,7 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
       payload: { name: row.name, path: row.path },
     });
     if (!res.ok) setError(res.error);
-    else setStatus(`Deleted “${row.name}”.`);
+    else setStatus(t('deleted', { name: row.name }));
     await afterChange(res.ok);
   }
 
@@ -165,7 +196,7 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
     const res = await sendRuntimeMessage<Result<number>>({ type: MESSAGE_TYPES.CLEAR_COOKIES });
     setArmed(false);
     if (!res.ok) setError(res.error);
-    else setStatus(`Deleted ${res.value} cookie(s).`);
+    else setStatus(t('deletedAll', { count: res.value }));
     await afterChange(res.ok);
   }
 
@@ -174,6 +205,14 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
     rows.find((r) => r.name === profile.key)?.value ?? null;
 
   const now = nowMs();
+
+  /** Tooltip for the expiry badge: the absolute date, formatted for the UI language. */
+  const expiryTitle = (row: CookieRow): string =>
+    row.expirationDate === null
+      ? t('expiryTitle.session')
+      : t('expiryTitle.date', {
+          date: new Date(row.expirationDate * 1000).toLocaleString(intlLocale),
+        });
 
   return (
     <div className="tab">
@@ -184,7 +223,7 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
             className={showProfiles ? 'chip' : 'chip active'}
             onClick={() => setShowProfiles(false)}
           >
-            Cookies
+            {t('view.cookies')}
           </button>
           <button
             type="button"
@@ -194,41 +233,45 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
               setDraft(null);
             }}
           >
-            Profiles
+            {tp('view')}
           </button>
         </div>
         <IconActionButton
           icon="↻"
-          label="Refresh"
-          title="Re-read cookies"
+          label={tc('refresh')}
+          title={t('refreshTitle')}
           onClick={() => void refresh()}
         />
       </div>
-      {origin && <p className="hint dim">{origin}</p>}
+      {origin && (
+        <p className="hint dim" dir="ltr">
+          {origin}
+        </p>
+      )}
 
       {!showProfiles && (
         <div className="row">
           <input
             className="name-input"
-            placeholder="Search names and values"
-            aria-label="Search cookies"
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchAria')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <IconActionButton
             icon="+"
-            label="Add cookie"
+            label={t('addCookie')}
             className="primary"
             onClick={() => setDraft(emptyDraft())}
           />
           {armed ? (
             <button type="button" className="danger" onClick={() => void clearAll()}>
-              Really delete all — click again
+              {t('deleteAllConfirm')}
             </button>
           ) : (
             <IconActionButton
               icon="✕"
-              label="Delete all"
+              label={t('deleteAll')}
               disabled={rows.length === 0}
               onClick={() => setArmed(true)}
             />
@@ -237,21 +280,18 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
       )}
 
       <div className="row">
-        <label
-          className="checkbox-inline"
-          title="Reload the page after every cookie change, so the site picks up the new value"
-        >
+        <label className="checkbox-inline" title={t('autoReloadTitle')}>
           <input
             type="checkbox"
             checked={autoReload}
             onChange={(e) => onAutoReloadChange(e.target.checked)}
           />
-          Auto-reload page after change
+          {t('autoReload')}
         </label>
         <IconActionButton
           icon="↻"
-          label="Reload page"
-          title="Reload the page now"
+          label={t('reloadPage')}
+          title={t('reloadPageTitle')}
           onClick={reloadActiveTab}
         />
       </div>
@@ -261,16 +301,18 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
           <div className="step-target">
             <input
               className="name-input"
-              placeholder="Cookie name"
-              aria-label="Cookie name"
+              placeholder={t('namePlaceholder')}
+              aria-label={t('nameAria')}
+              dir="ltr"
               value={draft.name}
               disabled={!draft.isNew}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             />
             <input
               className="name-input"
-              placeholder="Path"
-              aria-label="Cookie path"
+              placeholder={t('pathPlaceholder')}
+              aria-label={t('pathAria')}
+              dir="ltr"
               value={draft.path}
               onChange={(e) => setDraft({ ...draft, path: e.target.value })}
             />
@@ -279,8 +321,8 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
             className="code-input"
             rows={3}
             spellCheck={false}
-            aria-label="Cookie value"
-            placeholder="Value"
+            aria-label={t('valueAria')}
+            placeholder={t('valuePlaceholder')}
             value={draft.value}
             onChange={(e) => setDraft({ ...draft, value: e.target.value })}
           />
@@ -295,7 +337,7 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
             >
               {SAME_SITE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {sameSiteLabel(t, o)}
                 </option>
               ))}
             </select>
@@ -318,7 +360,7 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
           </div>
           <div className="step-target">
             <label className="field-label" htmlFor="cookie-expires">
-              Expires
+              {t('expires')}
             </label>
             <input
               id="cookie-expires"
@@ -329,27 +371,25 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
             />
             <button
               type="button"
-              title="Make this a session cookie (cleared when the browser closes)"
+              title={t('sessionTitle')}
               onClick={() => setDraft({ ...draft, expiresAt: '' })}
             >
-              Session
+              {t('session')}
             </button>
           </div>
           <div className="row">
             <button type="button" className="primary" onClick={() => void saveDraft()}>
-              Save
+              {tc('save')}
             </button>
             <button type="button" onClick={() => setDraft(null)}>
-              Cancel
+              {tc('cancel')}
             </button>
           </div>
         </div>
       )}
 
       {!showProfiles && !error && shown.length === 0 && (
-        <p className="hint">
-          {rows.length === 0 ? 'No cookies for this site.' : 'No cookie matches that search.'}
-        </p>
+        <p className="hint">{rows.length === 0 ? t('noCookies') : t('noMatch')}</p>
       )}
 
       {!showProfiles && (
@@ -357,29 +397,29 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
           {shown.map((row) => (
             <li key={`${row.name}@${row.domain}${row.path}`} className="kv-row">
               <div className="kv-head">
-                <code className="kv-key" title={`${row.domain}${row.path}`}>
+                <code className="kv-key" dir="ltr" title={row.domain + row.path}>
                   {row.name}
                 </code>
                 <span className="cookie-flags">
                   {row.httpOnly && (
-                    <span className="badge dim" title="Not readable by page JavaScript">
+                    <span className="badge dim" title={t('httpOnlyTitle')}>
                       HttpOnly
                     </span>
                   )}
                   {row.secure && (
-                    <span className="badge dim" title="Sent over https only">
+                    <span className="badge dim" title={t('secureTitle')}>
                       Secure
                     </span>
                   )}
-                  <span className="badge dim" title="Expiry">
-                    {describeExpiry(row, now)}
+                  <span className="badge dim" title={expiryTitle(row)}>
+                    {expiryLabel(t, describeExpiry(row, now))}
                   </span>
                 </span>
                 <span className="kv-actions">
                   <CopyButton text={row.value} />
                   <button
                     type="button"
-                    title="Create a switcher profile from this cookie (or add its value to the existing one)"
+                    title={t('profileTitle')}
                     onClick={() => {
                       setProfileSeed(
                         profileFromEntry('cookie', row.name, row.value, nowMs(), row.path)
@@ -387,18 +427,18 @@ export function CookiesTab({ autoReload, onAutoReloadChange }: Props): ReactElem
                       setShowProfiles(true); // jump to where the editor opens
                     }}
                   >
-                    + Profile
+                    {tp('fromRow')}
                   </button>
                   <button type="button" onClick={() => setDraft(draftFrom(row))}>
-                    Edit
+                    {tc('edit')}
                   </button>
                   <button type="button" className="danger" onClick={() => void remove(row)}>
-                    Delete
+                    {tc('delete')}
                   </button>
                 </span>
               </div>
-              <code className="kv-value" title={row.value}>
-                {row.value || '(empty)'}
+              <code className="kv-value" dir="ltr" title={row.value}>
+                {row.value || t('emptyValue')}
               </code>
             </li>
           ))}

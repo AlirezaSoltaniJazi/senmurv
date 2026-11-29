@@ -16,6 +16,16 @@ function regionNames(language: UiLanguage): Intl.DisplayNames | null {
   return displayNamesCache.get(language) ?? null;
 }
 
+/** An ISO 3166 region code named in `language`, or null when unknown / unsupported. */
+export function regionDisplayName(code: string, language: UiLanguage): string | null {
+  if (!/^[A-Z]{2}$/.test(code)) return null;
+  try {
+    return regionNames(language)?.of(code) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The Data tab's country for `locale`, named in the UI language ("Iran" /
  * "ایران" / "Irán"). English keeps the hand-written LOCALE_LABELS (e.g.
