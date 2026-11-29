@@ -14,6 +14,8 @@ Manifest V3 browser extension — Chrome (primary) and Firefox (local dev/QA bui
 8. **Track**, **My Tasks**, **Notes** — a tagged time-tracking stopwatch, checklist tasks with deadlines, and free-form notes.
 9. **Settings** — panel font size, Flow/HUD timings, Accounts description-tooltip delay, and Track-tag management.
 10. **Export/Import** — export or import Scripts (with folders), Cookie/Storage value profiles, Query-param sets, Notes, My Tasks, and Accounts as JSON, with per-item selection and Overwrite/Keep-both conflict handling (Accounts always keeps both — fresh id, de-duplicated name — and is crypto-gated: export re-enters the PIN, import requires one to already be set).
+11. **Search** — global search over every tab, tool and setting (header 🔍 or Ctrl/⌘+K); a result switches tab, opens the tool, or opens + flashes the setting.
+12. **Guide** — what every tab, tool and setting does, each with an Open → jump.
 
 Built with TypeScript (strict, no `any`), React 19, Vite. Two separate build pipelines: `@crxjs/vite-plugin` for Chrome, a hand-rolled `vite.config.firefox.ts` for Firefox (see Known Gotchas — `vite-plugin-web-extension` is NOT viable on this stack).
 
@@ -53,13 +55,14 @@ src/
 ├── sidepanel/
 │   ├── index.html
 │   ├── main.tsx            # React root
-│   ├── App.tsx             # tab routing: Data | Locator | Recorder | Scripts | Accounts | Tools |
-│   │                       #   Cookies | Storage | Track | My Tasks | Notes | Settings | Export/Import
+│   ├── App.tsx             # tab routing (tabs from shared/panel-tabs.ts): Data | Locator | Recorder |
+│   │                       #   Scripts | Accounts | Tools | Cookies | Storage | Track | My Tasks | Notes |
+│   │                       #   Settings | Export/Import | Search | Guide
 │   ├── locator-tab-state.ts # LocatorTabState + its initial value — split out of LocatorTab.tsx so
 │   │                       #   App.tsx can hold it without eagerly bundling the lazy-loaded tab
 │   └── components/         # GenerateDataTab, LocatorTab, RecorderTab, ScriptsTab, AccountsTab,
 │                           # ToolsTab, CookiesTab, StorageTab, TrackTab, MyTasksTab, NotesTab,
-│                           # SettingsTab, DataIOTab, accounts/* (AccountEditor, AccountList,
+│                           # SettingsTab, DataIOTab, SearchTab, GuideTab, accounts/* (AccountEditor, AccountList,
 │                           # AccountsSecurity, DefaultPasswordSettings), tools/*
 ├── shared/                 # types, messages, constants, locators, faker-data, storage, bookmarklet,
 │                           # profiles, tasks, checklists, cookie-url, csv, workflow, data-io,
@@ -163,6 +166,9 @@ Never use deep relative paths (`../../`) — always use `@/` aliases.
 | `src/content/picker-loader.js`     | Firefox-only classic-script bridge into `picker.ts`'s real ESM bundle (see Architecture Rules)                 |
 | `src/content/overlay.ts`           | The one Shadow-DOM overlay (rect pool, tones, `isOurHost`)                                                     |
 | `src/shared/tools.ts`              | `TOOLS` registry backing the Tools launcher                                                                    |
+| `src/shared/panel-tabs.ts`         | `PANEL_TABS` registry — nav order, labels and Guide content for every side-panel tab                           |
+| `src/shared/settings-index.ts`     | `SETTINGS` — every setting's label, hint and section (rendered by Settings, indexed by Search)                 |
+| `src/shared/search.ts`             | Global Search index + ranking over tabs, tools and settings (pure)                                             |
 | `src/shared/locators.ts`           | Locator generation, ranking, and per-framework snippet formatting                                              |
 | `src/shared/faker-data.ts`         | `generateTestData(locale)` — faker-backed test data                                                            |
 | `src/shared/messages.ts`           | `RuntimeMessage` union, `sendRuntimeMessage`/`sendTabMessage` helpers, type guards                             |
@@ -227,7 +233,12 @@ Never use deep relative paths (`../../`) — always use `@/` aliases.
 ### Adding a side-panel tab
 
 1. Create `src/sidepanel/components/MyTab.tsx` (named export, explicit return type, thin — delegate to `shared/`).
-2. Register it in `src/sidepanel/App.tsx` tab routing.
+2. Add its entry (label, icon, summary, guide `items`) to `PANEL_TABS` in `src/shared/panel-tabs.ts` — the nav, the Guide tab and global Search all read it.
+3. Render it in `src/sidepanel/App.tsx` tab routing.
+
+### Adding a setting
+
+Add its label + hint to `SETTINGS` in `src/shared/settings-index.ts` (that's what Settings renders and Search indexes), then render it in `SettingsTab` with that `id` — `tests/shared/search.test.ts` fails if an indexed setting has no anchor in the tab.
 
 ### Adding a Tools sub-tool
 

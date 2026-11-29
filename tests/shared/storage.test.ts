@@ -973,7 +973,7 @@ describe('prefs storage', () => {
       { field: 'tabOrderMaxStops', min: 50, max: 2000, def: 500 },
       { field: 'matchHighlightMax', min: 10, max: 1000, def: 200 },
       { field: 'logicalNamesMax', min: 50, max: 2000, def: 500 },
-      { field: 'randomNumberLengthDefault', min: 1, max: 32, def: 5 },
+      { field: 'randomNumberLengthDefault', min: 1, max: 32, def: 10 },
       { field: 'siteDataConfirmSeconds', min: 1, max: 10, def: 3 },
       { field: 'accountLoginErrorDisplaySeconds', min: 2, max: 30, def: 5 },
       { field: 'accountApplyResultDisplaySeconds', min: 2, max: 30, def: 5 },

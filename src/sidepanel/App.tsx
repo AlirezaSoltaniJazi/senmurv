@@ -25,6 +25,10 @@ import {
 import { RANDOM_NUMBER_LENGTH_DEFAULT } from '@/shared/faker-data';
 import { applyLocatorSeed, newAccount } from '@/shared/accounts';
 import { sendRuntimeMessage } from '@/shared/messages';
+import { PANEL_TABS } from '@/shared/panel-tabs';
+import type { PanelTabKey } from '@/shared/panel-tabs';
+import type { SearchTarget } from '@/shared/search';
+import type { SettingId } from '@/shared/settings-index';
 import { togglePinned, validPinnedTools } from '@/shared/tools';
 import type { ToolKey } from '@/shared/tools';
 import type {
@@ -75,37 +79,10 @@ const SettingsTab = lazy(() =>
 const DataIOTab = lazy(() =>
   import('./components/DataIOTab').then((m) => ({ default: m.DataIOTab }))
 );
-
-type TabKey =
-  | 'data'
-  | 'locator'
-  | 'recorder'
-  | 'scripts'
-  | 'accounts'
-  | 'tools'
-  | 'cookies'
-  | 'storage'
-  | 'track'
-  | 'mytasks'
-  | 'notes'
-  | 'settings'
-  | 'dataio';
-
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'data', label: 'Data' },
-  { key: 'locator', label: 'Locator' },
-  { key: 'recorder', label: 'Recorder' },
-  { key: 'scripts', label: 'Scripts' },
-  { key: 'accounts', label: 'Accounts' },
-  { key: 'tools', label: 'Tools' },
-  { key: 'cookies', label: 'Cookies' },
-  { key: 'storage', label: 'Storage' },
-  { key: 'track', label: 'Track' },
-  { key: 'mytasks', label: 'My Tasks' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'settings', label: 'Settings' },
-  { key: 'dataio', label: 'Export/Import' },
-];
+const SearchTab = lazy(() =>
+  import('./components/SearchTab').then((m) => ({ default: m.SearchTab }))
+);
+const GuideTab = lazy(() => import('./components/GuideTab').then((m) => ({ default: m.GuideTab })));
 
 const VERSION = browser.runtime.getManifest().version;
 // Unprefixed — both builds' publicDir copy lands assets at icons/*; Chrome's
@@ -118,13 +95,15 @@ function openFullPage(): void {
 }
 
 export function App(): ReactElement {
-  const [tab, setTab] = useState<TabKey>('data');
+  const [tab, setTab] = useState<PanelTabKey>('data');
   const [recorderSeed, setRecorderSeed] = useState<RecorderSeed | null>(null);
   // Kept here so an in-progress recorded flow survives switching side-panel tabs.
   const [recorderSteps, setRecorderSteps] = useState<WorkflowStep[]>([]);
   // Same reason: lazy tabs unmount on switch, so the open tool lives up here.
   const [tool, setTool] = useState<ToolKey | null>(null);
   const [scriptSeed, setScriptSeed] = useState<ScriptSeed | null>(null);
+  // Search / Guide → Settings handoff: the setting to open + highlight, consumed once.
+  const [settingsFocus, setSettingsFocus] = useState<SettingId | null>(null);
   // Lifted so the Locator tab survives switching away and back (picked
   // element, test query/results, highlight state) without losing progress.
   const [locatorState, setLocatorState] = useState<LocatorTabState>(INITIAL_LOCATOR_TAB_STATE);
@@ -208,6 +187,22 @@ export function App(): ReactElement {
     setTab('scripts');
   }, []);
   const clearScriptSeed = useCallback(() => setScriptSeed(null), []);
+
+  // Search / Guide → anywhere: switch tab, open a tool, or open + flash a setting.
+  const navigate = useCallback((target: SearchTarget) => {
+    if (target.kind === 'tool') {
+      setTool(target.tool);
+      setTab('tools');
+    } else if (target.kind === 'setting') {
+      setSettingsFocus(target.setting);
+      setTab('settings');
+    } else {
+      // Opening the Tools tab itself lands on the launcher, not a stale open tool.
+      if (target.tab === 'tools') setTool(null);
+      setTab(target.tab);
+    }
+  }, []);
+  const clearSettingsFocus = useCallback(() => setSettingsFocus(null), []);
 
   // Locator → Accounts handoff: "Add to account" merges a tested query+kind
   // into whichever account draft is already open (starting a new one if
@@ -459,7 +454,11 @@ export function App(): ReactElement {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
       if (!(e.metaKey || e.ctrlKey)) return;
-      if (e.key === '+' || e.key === '=') {
+      if (e.key === 'k' || e.key === 'K') {
+        // Ctrl/⌘ + K — global search, from any tab.
+        e.preventDefault();
+        setTab('search');
+      } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
         const base = fontScale ?? FONT_PRESET_ZOOM[fontSize];
         const next = Math.round((base + FONT_SCALE_STEP) * 100) / 100;
@@ -514,6 +513,15 @@ export function App(): ReactElement {
           <div className="header-actions">
             <button
               type="button"
+              className={tab === 'search' ? 'icon-btn active' : 'icon-btn'}
+              onClick={() => setTab('search')}
+              title="Search tabs, tools and settings (Ctrl/⌘ + K)"
+              aria-label="Search"
+            >
+              🔍
+            </button>
+            <button
+              type="button"
               className="icon-btn"
               onClick={() => setReloadNonce((n) => n + 1)}
               title="Refresh data from storage"
@@ -533,7 +541,7 @@ export function App(): ReactElement {
           </div>
         </div>
         <nav className="tabs">
-          {TABS.map((t) => (
+          {PANEL_TABS.map((t) => (
             <button
               key={t.key}
               type="button"
@@ -576,6 +584,8 @@ export function App(): ReactElement {
               reloadNonce={reloadNonce}
               seed={scriptSeed}
               onSeedConsumed={clearScriptSeed}
+              hudSeconds={hudSeconds}
+              findTimeoutSeconds={findTimeoutSeconds}
             />
           )}
           {tab === 'accounts' && (
@@ -651,9 +661,13 @@ export function App(): ReactElement {
               onLoginPrefillDelaySecondsChange={changeLoginPrefillDelaySeconds}
               locatorAddedConfirmSeconds={locatorAddedConfirmSeconds}
               onLocatorAddedConfirmSecondsChange={changeLocatorAddedConfirmSeconds}
+              focusSetting={settingsFocus}
+              onFocusConsumed={clearSettingsFocus}
             />
           )}
           {tab === 'dataio' && <DataIOTab reloadNonce={reloadNonce} />}
+          {tab === 'search' && <SearchTab onNavigate={navigate} />}
+          {tab === 'guide' && <GuideTab onNavigate={navigate} />}
         </Suspense>
       </main>
     </div>

@@ -20,6 +20,7 @@ import {
   isWorkflowScript,
   parseWorkflowScript,
   toAwaitableScript,
+  withFlowTimings,
 } from '@/shared/workflow';
 import type { RecorderSeed } from '@/shared/workflow';
 import type { Result, SavedScript, ScriptSeed } from '@/shared/types';
@@ -34,6 +35,10 @@ interface Props {
   /** A script handed over from another tool (e.g. Tools → Bypass), loaded once. */
   seed: ScriptSeed | null;
   onSeedConsumed: () => void;
+  /** Current Flow timing settings — applied to a saved flow at run time, since
+   *  the values baked in when it was saved may be stale. */
+  hudSeconds: number;
+  findTimeoutSeconds: number;
 }
 
 function customizable(code: string): boolean {
@@ -45,6 +50,8 @@ export function ScriptsTab({
   reloadNonce,
   seed,
   onSeedConsumed,
+  hudSeconds,
+  findTimeoutSeconds,
 }: Props): ReactElement {
   const [scripts, setScripts] = useState<SavedScript[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -210,7 +217,9 @@ export function ScriptsTab({
     setRunningId(script.id); // toggle this row's Run → Stop
     const res = await sendRuntimeMessage<Result<void>>({
       type: MESSAGE_TYPES.RUN_SCRIPT,
-      payload: { code: toAwaitableScript(script.code) },
+      payload: {
+        code: toAwaitableScript(withFlowTimings(script.code, { hudSeconds, findTimeoutSeconds })),
+      },
     });
     if (regionApplied) {
       await sendRuntimeMessage({ type: MESSAGE_TYPES.RESTORE_REGION });

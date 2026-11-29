@@ -2111,3 +2111,116 @@ input[type='checkbox'] {
   color: var(--muted);
   flex: 0 0 auto;
 }
+
+/* Settings — one setting's anchor (Search / Guide scroll to it and flash it).
+   Same 10px rhythm as .tab so wrapping a row + hint changes no spacing. */
+.setting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 6px;
+}
+@keyframes setting-flash {
+  from {
+    background: rgba(45, 127, 249, 0.28);
+    box-shadow: 0 0 0 4px rgba(45, 127, 249, 0.28);
+  }
+  to {
+    background: transparent;
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+.setting-block.flash {
+  animation: setting-flash 1.6s ease-out;
+}
+
+/* Search tab — results reuse .tool-list / .tool-row; the active row (↑/↓) and
+   the "where it lives" badge are the only additions. */
+.search-input {
+  width: 100%;
+}
+.tool-row.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.search-context {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.search-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Guide tab */
+.guide-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.guide-card > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+.guide-card[open] > summary {
+  margin-bottom: 6px;
+}
+.guide-summary {
+  color: var(--muted);
+  margin: 0 0 6px;
+  line-height: 1.45;
+}
+.guide-items {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+.guide-items li + li {
+  margin-top: 2px;
+}
+.guide-setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.guide-setting:first-of-type {
+  border-top: none;
+}
+.guide-setting-text {
+  flex: 1;
+  min-width: 0;
+}
+.guide-setting-label {
+  display: block;
+  font-weight: 600;
+}
+.guide-open {
+  flex: none;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+kbd {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel);
+}
+.icon-btn.active {
+  color: var(--accent);
+}

@@ -72,16 +72,16 @@ describe('generateTestData', () => {
     expect(withoutCode.phoneAlt.startsWith('+44')).toBe(true);
   });
 
-  it('honours randomNumberLength and defaults to 5 digits', () => {
-    expect(generateTestData('en_GB').randomNumber).toHaveLength(5);
+  it('honours randomNumberLength and defaults to 10 digits', () => {
+    expect(generateTestData('en_GB').randomNumber).toHaveLength(10);
     expect(generateTestData('en_GB', { randomNumberLength: 8 }).randomNumber).toHaveLength(8);
     expect(generateTestData('en_GB', { randomNumberLength: 1 }).randomNumber).toHaveLength(1);
   });
 });
 
 describe('generateRandomNumber', () => {
-  it('defaults to 5 digits', () => {
-    expect(generateRandomNumber('en_GB')).toMatch(/^\d{5}$/);
+  it('defaults to 10 digits', () => {
+    expect(generateRandomNumber('en_GB')).toMatch(/^\d{10}$/);
   });
 
   it('honours a custom length, including a single digit', () => {

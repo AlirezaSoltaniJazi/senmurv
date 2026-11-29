@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { ChangeEvent, ReactElement } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import {
   ACCOUNT_APPLY_RESULT_DISPLAY_SECONDS_MAX,
   ACCOUNT_APPLY_RESULT_DISPLAY_SECONDS_MIN,
@@ -35,6 +35,8 @@ import {
   TAB_ORDER_MAX_STOPS_MIN,
 } from '@/shared/constants';
 import { RANDOM_NUMBER_LENGTH_MAX, RANDOM_NUMBER_LENGTH_MIN } from '@/shared/faker-data';
+import { SETTINGS, SETTINGS_SECTIONS } from '@/shared/settings-index';
+import type { SettingId, SettingsSection } from '@/shared/settings-index';
 import type { FontSize } from '@/shared/types';
 import { TagManager } from './TagManager';
 
@@ -92,6 +94,9 @@ interface Props {
   /** Seconds the Locator tab's "Added!" confirmation stays visible. */
   locatorAddedConfirmSeconds: number;
   onLocatorAddedConfirmSecondsChange: (n: number) => void;
+  /** A setting to open and highlight on mount (from Search / Guide), or null. */
+  focusSetting: SettingId | null;
+  onFocusConsumed: () => void;
 }
 
 const FONT_SIZES: { value: FontSize; label: string }[] = [
@@ -101,40 +106,35 @@ const FONT_SIZES: { value: FontSize; label: string }[] = [
   { value: 'xlarge', label: 'X-Large' },
 ];
 
-type SettingsSection =
-  'appearance' | 'flow' | 'accounts' | 'tools' | 'locator' | 'data' | 'notes' | 'tags';
-
-const SECTIONS: { key: SettingsSection; label: string }[] = [
-  { key: 'appearance', label: 'Appearance' },
-  { key: 'flow', label: 'Flow' },
-  { key: 'accounts', label: 'Accounts' },
-  { key: 'tools', label: 'Tools' },
-  { key: 'locator', label: 'Locator' },
-  { key: 'data', label: 'Data' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'tags', label: 'Track Tags' },
-];
+/**
+ * One setting's anchor: Search / Guide scroll to `[data-setting="<id>"]` and
+ * flash it. Keeps the tab's 10px rhythm between its row and its hint.
+ */
+function SettingBlock({ id, children }: { id: SettingId; children: ReactNode }): ReactElement {
+  return (
+    <div className="setting-block" data-setting={id}>
+      {children}
+    </div>
+  );
+}
 
 /** A labelled, bounded number input — clamped and rounded to whole numbers on change. */
 function NumberSetting({
   id,
-  label,
-  hint,
   min,
   max,
   value,
   onChange,
 }: {
-  id: string;
-  label: string;
-  hint: string;
+  id: SettingId;
   min: number;
   max: number;
   value: number;
   onChange: (n: number) => void;
 }): ReactElement {
+  const { label, hint } = SETTINGS[id];
   return (
-    <>
+    <SettingBlock id={id}>
       <div className="setting-row">
         <label className="setting-label" htmlFor={id}>
           {label}
@@ -155,7 +155,7 @@ function NumberSetting({
         />
       </div>
       <p className="hint">{hint}</p>
-    </>
+    </SettingBlock>
   );
 }
 
@@ -197,15 +197,46 @@ export function SettingsTab({
   onLoginPrefillDelaySecondsChange,
   locatorAddedConfirmSeconds,
   onLocatorAddedConfirmSecondsChange,
+  focusSetting,
+  onFocusConsumed,
 }: Props): ReactElement {
   // The slider sits at the manual scale when set, else the active preset's zoom.
   const sliderValue = fontScale ?? FONT_PRESET_ZOOM[fontSize];
-  const [section, setSection] = useState<SettingsSection>('appearance');
+  const [section, setSection] = useState<SettingsSection>(
+    focusSetting ? SETTINGS[focusSetting].section : 'appearance'
+  );
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Arriving from Search / Guide: open the setting's section (render-time
+  // adjust, so a focus change while mounted also switches section), then
+  // scroll to it, flash it and focus its input once it has rendered.
+  const [prevFocus, setPrevFocus] = useState<SettingId | null>(focusSetting);
+  if (focusSetting !== prevFocus) {
+    setPrevFocus(focusSetting);
+    if (focusSetting) setSection(SETTINGS[focusSetting].section);
+  }
+  useEffect(() => {
+    if (!focusSetting) return undefined;
+    // Next frame: App's scroll-to-top on a tab switch is a PARENT effect, so it
+    // runs after this one and would otherwise undo the scroll.
+    const raf = requestAnimationFrame(() => {
+      const block = rootRef.current?.querySelector<HTMLElement>(`[data-setting="${focusSetting}"]`);
+      if (block) {
+        block.scrollIntoView({ block: 'center' });
+        block.classList.remove('flash');
+        void block.offsetWidth; // restart the animation on a repeat visit
+        block.classList.add('flash');
+        block.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
+      }
+      onFocusConsumed();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [focusSetting, section, onFocusConsumed]);
 
   return (
-    <div className="tab">
+    <div className="tab" ref={rootRef}>
       <div className="chips">
-        {SECTIONS.map((s) => (
+        {SETTINGS_SECTIONS.map((s) => (
           <button
             key={s.key}
             type="button"
@@ -220,43 +251,44 @@ export function SettingsTab({
       {section === 'appearance' && (
         <>
           <h3 className="section-title">Appearance</h3>
-          <div className="setting-row">
-            <span className="setting-label">Font size</span>
-            <div className="chips">
-              {FONT_SIZES.map((size) => (
-                <button
-                  key={size.value}
-                  type="button"
-                  className={
-                    fontScale === undefined && fontSize === size.value ? 'chip active' : 'chip'
-                  }
-                  onClick={() => onFontSizeChange(size.value)}
-                >
-                  {size.label}
-                </button>
-              ))}
+          <SettingBlock id="font-size">
+            <div className="setting-row">
+              <span className="setting-label">{SETTINGS['font-size'].label}</span>
+              <div className="chips">
+                {FONT_SIZES.map((size) => (
+                  <button
+                    key={size.value}
+                    type="button"
+                    className={
+                      fontScale === undefined && fontSize === size.value ? 'chip active' : 'chip'
+                    }
+                    onClick={() => onFontSizeChange(size.value)}
+                  >
+                    {size.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="setting-row">
-            <span className="setting-label">Fine-tune</span>
-            <input
-              className="font-scale"
-              type="range"
-              min={FONT_SCALE_MIN}
-              max={FONT_SCALE_MAX}
-              step={FONT_SCALE_STEP}
-              value={sliderValue}
-              aria-label="Fine-tune font scale"
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                onFontScaleChange(Number(e.target.value))
-              }
-            />
-            <span className="font-scale-value">{Math.round(sliderValue * 100)}%</span>
-          </div>
-          <p className="hint">
-            Presets are one click; the slider fine-tunes exact scale. Applies here and in the
-            full-page view.
-          </p>
+          </SettingBlock>
+          <SettingBlock id="font-scale">
+            <div className="setting-row">
+              <span className="setting-label">{SETTINGS['font-scale'].label}</span>
+              <input
+                className="font-scale"
+                type="range"
+                min={FONT_SCALE_MIN}
+                max={FONT_SCALE_MAX}
+                step={FONT_SCALE_STEP}
+                value={sliderValue}
+                aria-label="Fine-tune font scale"
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  onFontScaleChange(Number(e.target.value))
+                }
+              />
+              <span className="font-scale-value">{Math.round(sliderValue * 100)}%</span>
+            </div>
+            <p className="hint">{SETTINGS['font-scale'].hint}</p>
+          </SettingBlock>
         </>
       )}
 
@@ -265,10 +297,6 @@ export function SettingsTab({
           <h3 className="section-title">Flow</h3>
           <NumberSetting
             id="hud-seconds"
-            label="Run popup auto-close (seconds)"
-            hint={
-              'How long the on-page "Senmurv flow" popup stays after a flow finishes, before it disappears.'
-            }
             min={HUD_SECONDS_MIN}
             max={HUD_SECONDS_MAX}
             value={hudSeconds}
@@ -276,10 +304,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="find-timeout"
-            label="Element find timeout (seconds)"
-            hint={
-              'How long each flow step waits for its element before giving up (a "Wait for element" step with its own timeout still wins).'
-            }
             min={FIND_TIMEOUT_SECONDS_MIN}
             max={FIND_TIMEOUT_SECONDS_MAX}
             value={findTimeoutSeconds}
@@ -293,8 +317,6 @@ export function SettingsTab({
           <h3 className="section-title">Accounts</h3>
           <NumberSetting
             id="account-tooltip-delay"
-            label="Description tooltip delay (seconds)"
-            hint="How long the mouse must hover a saved account before its description tooltip appears."
             min={ACCOUNT_TOOLTIP_DELAY_SECONDS_MIN}
             max={ACCOUNT_TOOLTIP_DELAY_SECONDS_MAX}
             value={accountTooltipDelaySeconds}
@@ -302,8 +324,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="navigate-timeout"
-            label="Login navigate timeout (seconds)"
-            hint="How long one-click login waits for the address to finish loading before giving up."
             min={NAVIGATE_TIMEOUT_SECONDS_MIN}
             max={NAVIGATE_TIMEOUT_SECONDS_MAX}
             value={navigateTimeoutSeconds}
@@ -311,8 +331,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="login-prefill-delay"
-            label="Login pre-fill delay (seconds)"
-            hint="How long one-click login waits after the page loads before filling the form — some SPAs render the login form before it's actually interactive."
             min={LOGIN_PREFILL_DELAY_SECONDS_MIN}
             max={LOGIN_PREFILL_DELAY_SECONDS_MAX}
             value={loginPrefillDelaySeconds}
@@ -320,8 +338,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="login-error-display"
-            label="Login error banner (seconds)"
-            hint="How long a login-error message stays visible before it auto-dismisses."
             min={ACCOUNT_LOGIN_ERROR_DISPLAY_SECONDS_MIN}
             max={ACCOUNT_LOGIN_ERROR_DISPLAY_SECONDS_MAX}
             value={accountLoginErrorDisplaySeconds}
@@ -329,8 +345,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="apply-result-display"
-            label={'"Apply to group(s)" result banner (seconds)'}
-            hint="How long the Apply-to-group(s) outcome message stays visible before it clears."
             min={ACCOUNT_APPLY_RESULT_DISPLAY_SECONDS_MIN}
             max={ACCOUNT_APPLY_RESULT_DISPLAY_SECONDS_MAX}
             value={accountApplyResultDisplaySeconds}
@@ -344,8 +358,6 @@ export function SettingsTab({
           <h3 className="section-title">Tools</h3>
           <NumberSetting
             id="max-pinned-tools"
-            label="Max pinned tools"
-            hint="How many tools can be pinned to the top of the Tools launcher at once."
             min={MAX_PINNED_TOOLS_MIN}
             max={MAX_PINNED_TOOLS_MAX}
             value={maxPinnedTools}
@@ -353,8 +365,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="tab-order-max-stops"
-            label="Tab order scan cap"
-            hint="Safety cap on how many stops the Tab Order tool scans before giving up."
             min={TAB_ORDER_MAX_STOPS_MIN}
             max={TAB_ORDER_MAX_STOPS_MAX}
             value={tabOrderMaxStops}
@@ -362,8 +372,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="logical-names-max"
-            label="Logical names draw cap"
-            hint="Cap on how many Dynamics/Power Apps field labels the Logical Names tool draws."
             min={LOGICAL_NAMES_MAX_MIN}
             max={LOGICAL_NAMES_MAX_MAX}
             value={logicalNamesMax}
@@ -371,8 +379,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="site-data-confirm"
-            label="Clear Site Data confirm window (seconds)"
-            hint={'How long the "click again to confirm" window stays armed before it resets.'}
             min={SITE_DATA_CONFIRM_SECONDS_MIN}
             max={SITE_DATA_CONFIRM_SECONDS_MAX}
             value={siteDataConfirmSeconds}
@@ -386,8 +392,6 @@ export function SettingsTab({
           <h3 className="section-title">Locator</h3>
           <NumberSetting
             id="match-highlight-max"
-            label="Highlight-all-matches draw cap"
-            hint="Cap on how many matches the Locator tab draws when highlighting every match of a selector."
             min={MATCH_HIGHLIGHT_MAX_MIN}
             max={MATCH_HIGHLIGHT_MAX_MAX}
             value={matchHighlightMax}
@@ -395,8 +399,6 @@ export function SettingsTab({
           />
           <NumberSetting
             id="locator-added-confirm"
-            label={'"Added!" confirmation (seconds)'}
-            hint={'How long the Locator tab\'s "Added to account" confirmation stays visible.'}
             min={LOCATOR_ADDED_CONFIRM_SECONDS_MIN}
             max={LOCATOR_ADDED_CONFIRM_SECONDS_MAX}
             value={locatorAddedConfirmSeconds}
@@ -410,8 +412,6 @@ export function SettingsTab({
           <h3 className="section-title">Data</h3>
           <NumberSetting
             id="random-number-length-default"
-            label="Default random number length (digits)"
-            hint="Digit count the Data tab's random number field starts at on a fresh visit."
             min={RANDOM_NUMBER_LENGTH_MIN}
             max={RANDOM_NUMBER_LENGTH_MAX}
             value={randomNumberLengthDefault}
@@ -425,8 +425,6 @@ export function SettingsTab({
           <h3 className="section-title">Notes</h3>
           <NumberSetting
             id="notes-autosave-ms"
-            label="Draft autosave delay (ms)"
-            hint="How long a title/body field must sit idle before an in-progress draft autosaves."
             min={NOTES_AUTOSAVE_MS_MIN}
             max={NOTES_AUTOSAVE_MS_MAX}
             value={notesAutosaveMs}
@@ -438,7 +436,9 @@ export function SettingsTab({
       {section === 'tags' && (
         <>
           <h3 className="section-title">Track tags</h3>
-          <TagManager tagColors={tagColors} onTagColorsChange={onTagColorsChange} />
+          <SettingBlock id="track-tags">
+            <TagManager tagColors={tagColors} onTagColorsChange={onTagColorsChange} />
+          </SettingBlock>
         </>
       )}
     </div>
