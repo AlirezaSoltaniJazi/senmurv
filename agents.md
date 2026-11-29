@@ -207,12 +207,30 @@ Never use deep relative paths (`../../`) — always use `@/` aliases.
 
 ## Internationalization
 
-- **Every user-visible string in `src/sidepanel/` goes through `useT('<namespace>')`** (`src/sidepanel/i18n.tsx`) with its English text in `src/locales/en/<namespace>.json`. Never hard-code UI text; `node scripts/find-untranslated.mjs` flags leftovers. Conventions (placeholders, plurals, RTL, what stays untranslated) are in `src/locales/README.md`.
+- **Every user-visible string in `src/sidepanel/` goes through `useT('<namespace>')`** (`src/sidepanel/i18n.tsx`) with its English text in `src/locales/en/<namespace>.json`. Never hard-code UI text; `npm run i18n:check` flags leftovers. Conventions (placeholders, plurals, RTL, what stays untranslated) are in `src/locales/README.md`.
 - **English is the source of truth and the fallback.** A new key only needs English to ship; `tests/shared/i18n.test.ts` fails until every other language has the same keys and placeholders, so add translations in the same PR.
 - **Registries read their English from the catalogs** (`TOOLS`, `PANEL_TABS`, `SETTINGS`); the UI translates by key (`t.dyn(\`${key}.label\`)`), so `tool.label` etc. are English-only.
 - **RTL (Persian, Arabic):** `<html dir>` follows the language. Use logical CSS properties only (`margin-inline-start`, never `margin-left`); code/selectors stay LTR via the `[dir='rtl']` rules at the end of `styles.css`.
 - **Out of scope (English only):** service-worker error strings, the in-page overlay/HUD (`src/content/*`), generated scripts/specs, and export file contents.
 - **Store description** is localized separately in `public/_locales/<chrome-code>/messages.json` (Chrome picks it from the browser language; max 132 chars).
+
+## Pull Requests
+
+Every PR gets its labels and milestone **when it is opened**, not later. Pass them to `gh pr create --label … --milestone …`, or add them right away with `gh pr edit <n> --add-label … --milestone …`.
+
+| Change                                                                           | Labels                                       |
+| -------------------------------------------------------------------------------- | -------------------------------------------- |
+| `feat`: new user-facing feature                                                  | `release:minor` + `enhancement`              |
+| `fix`: bug fix in the shipped extension                                          | `release:patch` + `bug`                      |
+| Breaking change (feature removed, export/storage format changed, new permission) | `release:major` + `enhancement` or `bug`     |
+| `chore(deps)`: dependency bumps                                                  | `release:patch` + `dependencies`             |
+| Docs, tests, CI or tooling only (the shipped extension doesn't change)           | `documentation` for docs, and no `release:*` |
+
+- **Exactly one `release:*` label when the change ships.** When a PR with one merges, the Release workflow bumps the version, tags it, creates the GitHub Release and publishes to the Chrome Web Store. Without one, nothing is released, so a docs- or CI-only PR doesn't publish an identical build.
+- **Milestone: the current major version**, `v` plus the major part of `version` in `package.json` (currently `v1`). A `release:major` PR uses the next major's milestone; create it if it's missing: `gh api repos/AlirezaSoltaniJazi/senmurv/milestones -f title=v2`.
+- Labels that don't exist yet are created with `gh label create`, not skipped.
+- `.github/dependabot.yml` labels Dependabot PRs. Add a `release:*` label only if merging one should publish.
+- Merge a PR only when the maintainer asks, one release at a time: wait for the previous release run to finish, because it pushes a version-bump commit to `main`.
 
 ## Known Gotchas
 

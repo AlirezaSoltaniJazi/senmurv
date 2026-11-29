@@ -4,6 +4,16 @@ import { crx } from '@crxjs/vite-plugin';
 import path from 'node:path';
 import manifest from './manifest.json' with { type: 'json' };
 
+// Translation catalogs (src/locales/<lang>/<namespace>.json) are lazy chunks
+// too. Name them locale-<lang>-<namespace> so they never share a prefix with a
+// code chunk — e.g. the 13 `tools.json` catalogs would otherwise all be
+// `tools-<hash>.js`, indistinguishable from the in-page Tools chunk that
+// tests/build/bundle-placement.test.ts locates by its `tools-` prefix.
+function chunkFileName(chunk: { facadeModuleId: string | null }): string {
+  const m = chunk.facadeModuleId?.match(/\/src\/locales\/([^/]+)\/([^/]+)\.json$/);
+  return m ? `assets/locale-${m[1]}-${m[2]}-[hash].js` : 'assets/[name]-[hash].js';
+}
+
 export default defineConfig(({ mode }) => {
   const isLocal = mode === 'unpacked';
   const activeManifest = isLocal
@@ -43,6 +53,9 @@ export default defineConfig(({ mode }) => {
       // CRXJS discovers all entry points from manifest.json (service_worker,
       // content_scripts, and the side_panel.default_path HTML), so no explicit
       // rollupOptions.input is needed.
+      rollupOptions: {
+        output: { chunkFileNames: chunkFileName },
+      },
     },
     server: {
       port: 5173,
