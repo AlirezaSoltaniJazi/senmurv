@@ -6,6 +6,8 @@ All notable changes to Senmurv are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-29
+
 ## [1.1.1] - 2026-10-25
 
 ## [1.1.0] - 2026-09-19
@@ -646,7 +648,8 @@ Initial release. A Manifest V3 Chrome extension with a Side Panel QA toolkit.
   suite, and CI (lint / format / typecheck / test / build) plus a release
   workflow.
 
-[Unreleased]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v0.9.0...v1.0.0
