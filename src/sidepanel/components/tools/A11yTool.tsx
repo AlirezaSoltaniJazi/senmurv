@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
+import { A11Y_COVERAGE_NOTE } from '@/shared/tools/a11y-rules';
 import { a11yFilename, renderA11yReport, reportMimeType } from '@/shared/tools/findings-report';
 import type { ReportFormat } from '@/shared/tools/findings-report';
 import type { A11yFinding, A11yReport, LocatorSet, Result, WcagLevel } from '@/shared/types';
 import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/LocatorSuggestions';
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
+import { useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
 
 const LEVELS: WcagLevel[] = ['A', 'AA', 'AAA'];
 const FORMATS: ReportFormat[] = ['txt', 'csv', 'json'];
@@ -18,7 +21,22 @@ function pickSelector(loc: LocatorSet): string | null {
   return css?.value ?? rec?.value ?? null;
 }
 
+/**
+ * A finding's wording in the panel language, keyed by its stable code (or rule
+ * id). Falls back to the module's English text for a code the catalog lacks.
+ */
+function findingText(
+  t: TFunction<'tool-a11y'>,
+  finding: A11yFinding,
+  part: 'message' | 'howToFix'
+): string {
+  const key = `rule.${finding.code ?? finding.ruleId}.${part}`;
+  const text = t.dyn(key, finding.vars);
+  return text === key ? finding[part] : text;
+}
+
 function FindingCard({ finding }: { finding: A11yFinding }): ReactElement {
+  const t = useT('tool-a11y');
   const [open, setOpen] = useState(false);
   const [locators, setLocators] = useState<LocatorSet | null>(null);
   const [filter, setFilter] = useState<FrameworkFilter>('all');
@@ -56,17 +74,21 @@ function FindingCard({ finding }: { finding: A11yFinding }): ReactElement {
         <span className="swatch-row">
           <span className="badge">{finding.level}</span>
           <span className="dim">{finding.sc}</span>
-          <span className={review ? 'count many' : 'count none'}>{review ? 'review' : 'fail'}</span>
-          <span>{finding.message}</span>
+          <span className={review ? 'count many' : 'count none'}>
+            {review ? t('badge.review') : t('badge.fail')}
+          </span>
+          <span>{findingText(t, finding, 'message')}</span>
         </span>
-        <span className="dim">{finding.target}</span>
+        <span className="dim" dir="ltr">
+          {finding.target}
+        </span>
       </button>
       {open && (
         <>
           <p className="hint">
-            {finding.howToFix}{' '}
+            {findingText(t, finding, 'howToFix')}{' '}
             <a href={finding.helpUrl} target="_blank" rel="noreferrer">
-              Learn more
+              {t('learnMore')}
             </a>
           </p>
           {locators !== null && (
@@ -82,6 +104,7 @@ function FindingCard({ finding }: { finding: A11yFinding }): ReactElement {
 }
 
 export function A11yTool(): ReactElement {
+  const t = useT('tool-a11y');
   const [level, setLevel] = useState<WcagLevel>('AA');
   const [report, setReport] = useState<A11yReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +171,7 @@ export function A11yTool(): ReactElement {
           </button>
         ))}
         <button type="button" className="chip" disabled={busy} onClick={() => void scan(level)}>
-          ↻ Rescan
+          {t('rescan')}
         </button>
       </div>
 
@@ -158,14 +181,15 @@ export function A11yTool(): ReactElement {
         <>
           <div className="row">
             <span className="dim">
-              {violations.length} failures · {reviews.length} to review ·{' '}
-              {report.passedRules.length} checks passed
+              {t('summary.failures', { count: violations.length })} ·{' '}
+              {t('summary.reviews', { count: reviews.length })} ·{' '}
+              {t('summary.passed', { count: report.passedRules.length })}
             </span>
           </div>
 
           {violations.length > 0 && (
             <>
-              <h3 className="section-title">Failures</h3>
+              <h3 className="section-title">{t('failures')}</h3>
               <ul className="locator-list">
                 {violations.map((f, i) => (
                   <FindingCard key={`${f.ruleId}-${f.index}-${i}`} finding={f} />
@@ -176,7 +200,7 @@ export function A11yTool(): ReactElement {
 
           {reviews.length > 0 && (
             <>
-              <h3 className="section-title">Needs review</h3>
+              <h3 className="section-title">{t('needsReview')}</h3>
               <ul className="locator-list">
                 {reviews.map((f, i) => (
                   <FindingCard key={`${f.ruleId}-${f.index}-${i}`} finding={f} />
@@ -186,10 +210,10 @@ export function A11yTool(): ReactElement {
           )}
 
           {violations.length === 0 && reviews.length === 0 && (
-            <p className="status">No machine-detectable issues found at level {level}.</p>
+            <p className="status">{t('noIssues', { level })}</p>
           )}
 
-          <h3 className="section-title">Export</h3>
+          <h3 className="section-title">{t('export')}</h3>
           <div className="row">
             {FORMATS.map((f) => (
               <button key={f} type="button" onClick={() => download(f)}>
@@ -200,7 +224,7 @@ export function A11yTool(): ReactElement {
 
           {report.warnings.map((w) => (
             <p className="hint" key={w}>
-              {w}
+              {w === A11Y_COVERAGE_NOTE ? t('coverageNote') : w}
             </p>
           ))}
         </>

@@ -1,0 +1,26 @@
+{
+  "intro": "Fai clic su un punto per vedere tutti gli elementi sovrapposti lì sotto, dall’alto verso il basso, e quale riceve davvero il clic: così trovi l’overlay che intercetta un clic che il tuo test si aspetta altrove.",
+  "empty": "Nessun punto ancora ispezionato.",
+  "intercepted": "Il clic finisce su un overlay non interattivo che sta {blocking} un elemento cliccabile sottostante: la causa abituale di un errore “element click intercepted / not clickable at point”. L’elemento che intercetta è contrassegnato con {hit}.",
+  "blocking": "bloccando",
+  "layerCount": {
+    "one": "{count} elemento in ({x}, {y}), dall’alto.",
+    "other": "{count} elementi in ({x}, {y}), dall’alto."
+  },
+  "rel.hit": "colpito",
+  "rel.clickThrough": "lascia passare il clic",
+  "rel.blocked": "bloccato ✕",
+  "rel.below": "sotto",
+  "clickable": "cliccabile",
+  "quality.high": "alta",
+  "quality.medium": "media",
+  "quality.low": "bassa",
+  "strategy.formControl": "controllo del modulo",
+  "strategy.attr": "valore",
+  "strategy.text": "testo",
+  "strategy.linkText": "testo del link",
+  "strategy.partialLinkText": "testo parziale del link",
+  "strategy.css": "Selettore CSS",
+  "strategy.xpath": "XPath (relativo)",
+  "strategy.xpathAbsolute": "XPath (assoluto)"
+}

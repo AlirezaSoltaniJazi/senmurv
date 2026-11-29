@@ -1,0 +1,63 @@
+{
+  "intro": "Napsauta lomakekenttää (input, select, textarea) lukeaksesi kaikki sen valvomat validointisäännöt — ja ehdotetun raja-arvotestien tarkistuslistan. Vain asiakaspuolen määritetyt rajoitteet; palvelin voi silti valvoa enemmän.",
+  "empty": "Kenttää ei ole vielä valittu.",
+  "notFormField": "Tämä ei ole lomakekenttä, joten se ei määritä rajoitteita — valitse input, select tai textarea.",
+  "row.field": "kenttä",
+  "row.validityNow": "kelpoisuus nyt",
+  "valid": "kelvollinen ✓",
+  "invalid": "virheellinen — {flags}",
+  "unknownFlag": "tuntematon",
+  "pattern.exactDigits": {
+    "one": "tasan {count} numero",
+    "other": "tasan {count} numeroa"
+  },
+  "pattern.digitRange": {
+    "one": "{min}–{count} numero",
+    "other": "{min}–{count} numeroa"
+  },
+  "pattern.minDigits": {
+    "one": "vähintään {count} numero",
+    "other": "vähintään {count} numeroa"
+  },
+  "pattern.digitsOnly": "vain numeroita",
+  "pattern.digitsOnlyOptional": "vain numeroita (voi olla tyhjä)",
+  "pattern.lettersOnly": "vain kirjaimia",
+  "pattern.lettersDigits": "vain kirjaimia ja numeroita",
+  "pattern.lettersDigitsSpaces": "kirjaimia, numeroita ja välilyöntejä",
+  "pattern.minChars": {
+    "one": "vähintään {count} merkki",
+    "other": "vähintään {count} merkkiä"
+  },
+  "pattern.charRange": {
+    "one": "{min}–{count} merkki",
+    "other": "{min}–{count} merkkiä"
+  },
+  "pattern.emailLike": "sähköpostimainen arvo",
+  "pattern.wholeMatch": "koko arvon on vastattava lauseketta /{regex}/",
+  "pattern.containsMatch": "arvon on sisällettävä osuma lausekkeelle /{regex}/",
+  "checklist": "Raja-arvojen tarkistuslista",
+  "copyChecklist": "Kopioi tarkistuslista",
+  "copyValue": "Kopioi arvo",
+  "checklistTitle": "Validoinnin tarkistuslista — {field}",
+  "expect.reject": "hylkää",
+  "expect.accept": "hyväksy",
+  "expect.review": "tarkista",
+  "case.empty": "Tyhjä",
+  "case.whitespaceOnly": "Pelkkiä välilyöntejä",
+  "case.exactMaxlength": "Tasan maxlength ({n})",
+  "case.overMaxlength": "Yli maxlength ({n}, liittämällä)",
+  "case.underMinlength": "Alle minlength ({n})",
+  "case.exactMinlength": "Tasan minlength ({n})",
+  "case.belowMin": "Alle min ({n})",
+  "case.atMin": "Tasan min ({n})",
+  "case.atMax": "Tasan max ({n})",
+  "case.aboveMax": "Yli max ({n})",
+  "case.offStep": "Step-välin ulkopuolella ({n})",
+  "case.patternMismatch": "Ei vastaa patternia",
+  "case.invalidEmail": "Puuttuva @ (virheellinen sähköposti)",
+  "case.validEmail": "Kelvollinen sähköposti",
+  "case.nonNumeric": "Ei-numeerinen",
+  "case.notUrl": "Ei URL-osoite",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Lokaattorit"
+}

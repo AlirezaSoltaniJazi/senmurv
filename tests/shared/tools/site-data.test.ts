@@ -6,8 +6,10 @@ import {
   formatBytes,
   isSessionDestroying,
   normalizeOrigin,
+  planNotices,
   PRESET_BUST_CACHE,
   PRESET_FRESH_VISITOR,
+  scaleBytes,
 } from '@/shared/tools/site-data';
 import type { ClearTypeId } from '@/shared/types';
 
@@ -50,6 +52,10 @@ describe('buildClearPlan', () => {
     const plan = buildClearPlan(ORIGIN, ['passwords' as ClearTypeId]);
     expect(plan.ok).toBe(false);
     expect(plan.ok === false && plan.error).toMatch(/passwords/);
+    expect(plan).toMatchObject({
+      code: 'errors:siteData.unknownTypes',
+      vars: { types: 'passwords' },
+    });
   });
 
   it('refuses a page the tool must never act on', () => {
@@ -109,6 +115,38 @@ describe('describePlan — the last line of defence', () => {
     for (const types of [['cacheStorage'], ['cookies'], [...CLEAR_TYPES]] as ClearTypeId[][]) {
       expect(describe_(types)).toContain('HTTP cache is not touched');
     }
+  });
+});
+
+describe('planNotices — the ids the UI translates', () => {
+  const notices = (types: ClearTypeId[]): string[] => {
+    const plan = buildClearPlan(ORIGIN, types);
+    if (!plan.ok) throw new Error(plan.error);
+    return planNotices(plan.value);
+  };
+
+  it('mirrors describePlan: clear first, HTTP-cache caveat last, surprises only when true', () => {
+    expect(notices(['cacheStorage'])).toEqual(['clear', 'httpCacheUntouched']);
+    expect(notices(['localStorage'])).toEqual(['clear', 'signsOut', 'httpCacheUntouched']);
+    expect(notices(['cookies'])).toEqual([
+      'clear',
+      'httpOnlyCookies',
+      'signsOut',
+      'httpCacheUntouched',
+    ]);
+  });
+});
+
+describe('scaleBytes', () => {
+  it('scales to the unit formatBytes shows, with its decimal places', () => {
+    expect(scaleBytes(512)).toEqual({ value: 512, unit: 'byte', fractionDigits: 0 });
+    expect(scaleBytes(1536)).toEqual({ value: 1.5, unit: 'kilobyte', fractionDigits: 1 });
+    expect(scaleBytes(1024 * 1024 * 15)).toEqual({
+      value: 15,
+      unit: 'megabyte',
+      fractionDigits: 0,
+    });
+    expect(scaleBytes(null)).toBeNull();
   });
 });
 

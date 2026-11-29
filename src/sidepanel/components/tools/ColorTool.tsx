@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { browser } from '@/shared/browser-api';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
+import { COLOR_PAGE_KEYS } from '@/shared/page-text';
 import { parseColor, toFormats } from '@/shared/tools/color';
 import type {
   ColorFormats,
@@ -14,8 +15,27 @@ import type {
 import { CopyButton } from '@/sidepanel/components/CopyButton';
 import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/LocatorSuggestions';
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
+import { useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 
 type ColorPick = Extract<ToolPickData, { tool: 'color' }>;
+
+/** Catalog keys for the swatch roles the content script reports. */
+const ROLE_KEYS: Readonly<Record<string, string>> = {
+  text: 'role.text',
+  background: 'role.background',
+  border: 'role.border',
+  outline: 'role.outline',
+  'effective background': 'role.effectiveBackground',
+  pixel: 'role.pixel',
+};
+
+/** A swatch role in the panel language; an unknown role is shown as-is. */
+function roleLabel(t: TFunction<'tool-color'>, role: string): string {
+  const key = ROLE_KEYS[role];
+  return key !== undefined ? t.dyn(key) : role;
+}
 
 /** The little colour square. `rgba()` inline so it shows real alpha over the panel. */
 function Chip({ css }: { css: string }): ReactElement {
@@ -35,7 +55,9 @@ function Formats({ f }: { f: ColorFormats }): ReactElement {
       {rows.map(([k, v]) => (
         <div className="data-row" key={k}>
           <span className="data-key">{k}</span>
-          <span className="data-value">{v}</span>
+          <span className="data-value" dir="ltr">
+            {v}
+          </span>
           <CopyButton text={v} />
         </div>
       ))}
@@ -44,11 +66,14 @@ function Formats({ f }: { f: ColorFormats }): ReactElement {
 }
 
 function SwatchRow({ swatch }: { swatch: ColorSwatch }): ReactElement {
+  const t = useT('tool-color');
   return (
     <div className="swatch-row">
       <Chip css={swatch.rgba ? swatch.raw : 'transparent'} />
-      <span className="swatch-role">{swatch.role}</span>
-      <code className="snippet-code">{swatch.formats?.hex ?? swatch.raw}</code>
+      <span className="swatch-role">{roleLabel(t, swatch.role)}</span>
+      <code className="snippet-code" dir="ltr">
+        {swatch.formats?.hex ?? swatch.raw}
+      </code>
       {swatch.formats && <CopyButton text={swatch.formats.hex} />}
     </div>
   );
@@ -59,24 +84,29 @@ function Verdict({ label, ok }: { label: string; ok: boolean }): ReactElement {
 }
 
 function ContrastView({ c }: { c: ContrastVerdict }): ReactElement {
+  const t = useT('tool-color');
+  const mark = (ok: boolean): string => (ok ? '✓' : '✗');
   // Grade for the ACTUAL text size, but show both thresholds so it is auditable.
   return (
     <>
       <div className="row">
-        <span className="contrast-ratio">{c.ratio}:1</span>
-        <span className="dim">{c.isLargeText ? 'large text' : 'normal text'}</span>
+        <span className="contrast-ratio" dir="ltr">
+          {c.ratio}:1
+        </span>
+        <span className="dim">{c.isLargeText ? t('largeText') : t('normalText')}</span>
       </div>
       <div className="chips">
-        <Verdict label={`AA ${c.aaNormal ? '✓' : '✗'}`} ok={c.aaNormal} />
-        <Verdict label={`AA large ${c.aaLarge ? '✓' : '✗'}`} ok={c.aaLarge} />
-        <Verdict label={`AAA ${c.aaaNormal ? '✓' : '✗'}`} ok={c.aaaNormal} />
-        <Verdict label={`AAA large ${c.aaaLarge ? '✓' : '✗'}`} ok={c.aaaLarge} />
+        <Verdict label={t('verdict.aa', { mark: mark(c.aaNormal) })} ok={c.aaNormal} />
+        <Verdict label={t('verdict.aaLarge', { mark: mark(c.aaLarge) })} ok={c.aaLarge} />
+        <Verdict label={t('verdict.aaa', { mark: mark(c.aaaNormal) })} ok={c.aaaNormal} />
+        <Verdict label={t('verdict.aaaLarge', { mark: mark(c.aaaLarge) })} ok={c.aaaLarge} />
       </div>
     </>
   );
 }
 
 function ReportView({ report }: { report: ColorReport }): ReactElement {
+  const t = useT('tool-color');
   const primary = report.swatches.filter(
     (s) => s.role === 'text' || s.role === 'effective background'
   );
@@ -87,20 +117,20 @@ function ReportView({ report }: { report: ColorReport }): ReactElement {
     <>
       {report.contrast !== null && (
         <>
-          <h3 className="section-title">Contrast</h3>
+          <h3 className="section-title">{t('contrast')}</h3>
           <ContrastView c={report.contrast} />
         </>
       )}
       {primary.map((s) => (
         <div key={s.role}>
-          <h3 className="section-title">{s.role}</h3>
+          <h3 className="section-title">{roleLabel(t, s.role)}</h3>
           <SwatchRow swatch={s} />
           {s.formats && <Formats f={s.formats} />}
         </div>
       ))}
       {others.length > 0 && (
         <>
-          <h3 className="section-title">Other colours</h3>
+          <h3 className="section-title">{t('otherColours')}</h3>
           {others.map((s) => (
             <SwatchRow key={s.role} swatch={s} />
           ))}
@@ -116,19 +146,21 @@ function ReportView({ report }: { report: ColorReport }): ReactElement {
 }
 
 export function ColorTool(): ReactElement {
+  const t = useT('tool-color');
   const [live, setLive] = useState<ColorReport | null>(null);
   const [picked, setPicked] = useState<ColorPick | null>(null);
   const [eyedrop, setEyedrop] = useState<ColorFormats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FrameworkFilter>('all');
   const abortRef = useRef<AbortController | null>(null);
+  const pageText = usePageText(COLOR_PAGE_KEYS);
 
   useEffect(() => {
     void sendRuntimeMessage({
       type: MESSAGE_TYPES.START_TOOL_MODE,
-      payload: { mode: 'color' },
+      payload: { mode: 'color', text: pageText },
     });
-  }, []);
+  }, [pageText]);
 
   useEffect(() => {
     function onMessage(message: unknown): void {
@@ -173,20 +205,17 @@ export function ColorTool(): ReactElement {
       <div className="row">
         {hasEyeDropper ? (
           <button type="button" className="primary" onClick={pickScreen}>
-            Pick a screen colour
+            {t('pickScreen')}
           </button>
         ) : (
-          <p className="hint">
-            The screen eyedropper is unavailable in this browser (not on Linux Wayland, Android, or
-            older Chrome). Hover the page to read element colours instead.
-          </p>
+          <p className="hint">{t('noEyedropper')}</p>
         )}
       </div>
       {error !== null && <p className="error">{error}</p>}
 
       {eyedrop !== null && (
         <div>
-          <h3 className="section-title">Picked pixel</h3>
+          <h3 className="section-title">{t('pickedPixel')}</h3>
           <SwatchRow
             swatch={{
               role: 'pixel',
@@ -199,16 +228,16 @@ export function ColorTool(): ReactElement {
         </div>
       )}
 
-      <p className="hint">Hover an element for its colours and WCAG contrast; click to pin it.</p>
+      <p className="hint">{t('hoverHint')}</p>
       {reading === null ? (
-        <p className="hint dim">No element inspected yet.</p>
+        <p className="hint dim">{t('nothingInspected')}</p>
       ) : (
         <ReportView report={reading} />
       )}
 
       {picked?.locators && (
         <>
-          <h3 className="section-title">Locators</h3>
+          <h3 className="section-title">{t('locators')}</h3>
           <FrameworkChips filter={filter} onChange={setFilter} />
           <LocatorSuggestions suggestions={picked.locators.suggestions} filter={filter} />
         </>

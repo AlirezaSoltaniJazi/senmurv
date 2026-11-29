@@ -1,0 +1,63 @@
+{
+  "intro": "Klik op een formulierveld (input, select, textarea) om elke validatieregel te lezen die het afdwingt — plus een voorgestelde checklist voor grenswaardetests. Alleen gedeclareerde beperkingen aan de clientzijde; de server kan nog meer afdwingen.",
+  "empty": "Nog geen veld gekozen.",
+  "notFormField": "Dit is geen formulierveld en declareert dus geen beperkingen — kies een input, select of textarea.",
+  "row.field": "veld",
+  "row.validityNow": "geldigheid nu",
+  "valid": "geldig ✓",
+  "invalid": "ongeldig — {flags}",
+  "unknownFlag": "onbekend",
+  "pattern.exactDigits": {
+    "one": "precies {count} cijfer",
+    "other": "precies {count} cijfers"
+  },
+  "pattern.digitRange": {
+    "one": "{min} tot {count} cijfer",
+    "other": "{min} tot {count} cijfers"
+  },
+  "pattern.minDigits": {
+    "one": "minstens {count} cijfer",
+    "other": "minstens {count} cijfers"
+  },
+  "pattern.digitsOnly": "alleen cijfers",
+  "pattern.digitsOnlyOptional": "alleen cijfers (mag leeg zijn)",
+  "pattern.lettersOnly": "alleen letters",
+  "pattern.lettersDigits": "alleen letters en cijfers",
+  "pattern.lettersDigitsSpaces": "letters, cijfers en spaties",
+  "pattern.minChars": {
+    "one": "minstens {count} teken",
+    "other": "minstens {count} tekens"
+  },
+  "pattern.charRange": {
+    "one": "{min} tot {count} teken",
+    "other": "{min} tot {count} tekens"
+  },
+  "pattern.emailLike": "een waarde in e-mailstijl",
+  "pattern.wholeMatch": "de hele waarde moet overeenkomen met /{regex}/",
+  "pattern.containsMatch": "de waarde moet een overeenkomst met /{regex}/ bevatten",
+  "checklist": "Checklist grenswaarden",
+  "copyChecklist": "Checklist kopiëren",
+  "copyValue": "Waarde kopiëren",
+  "checklistTitle": "Validatiechecklist — {field}",
+  "expect.reject": "weigeren",
+  "expect.accept": "accepteren",
+  "expect.review": "controleren",
+  "case.empty": "Leeg",
+  "case.whitespaceOnly": "Alleen witruimte",
+  "case.exactMaxlength": "Precies maxlength ({n})",
+  "case.overMaxlength": "Boven maxlength ({n}, via plakken)",
+  "case.underMinlength": "Onder minlength ({n})",
+  "case.exactMinlength": "Precies minlength ({n})",
+  "case.belowMin": "Onder min ({n})",
+  "case.atMin": "Gelijk aan min ({n})",
+  "case.atMax": "Gelijk aan max ({n})",
+  "case.aboveMax": "Boven max ({n})",
+  "case.offStep": "Buiten step ({n})",
+  "case.patternMismatch": "Komt niet overeen met pattern",
+  "case.invalidEmail": "Ontbrekende @ (ongeldig e-mailadres)",
+  "case.validEmail": "Geldig e-mailadres",
+  "case.nonNumeric": "Niet-numeriek",
+  "case.notUrl": "Geen URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Locators"
+}

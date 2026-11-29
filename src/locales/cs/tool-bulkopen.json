@@ -1,0 +1,34 @@
+{
+  "confirmOpen": {
+    "one": "Otevřít {count} novou kartu?",
+    "few": "Otevřít {count} nové karty?",
+    "many": "Otevřít {count} nové karty?",
+    "other": "Otevřít {count} nových karet?"
+  },
+  "opened": {
+    "one": "Otevřena {count} karta.",
+    "few": "Otevřeny {count} karty.",
+    "many": "Otevřeno {count} karty.",
+    "other": "Otevřeno {count} karet."
+  },
+  "openedWithFailures": {
+    "one": "Otevřena {count} karta; selhalo {failed}: {urls}",
+    "few": "Otevřeny {count} karty; selhalo {failed}: {urls}",
+    "many": "Otevřeno {count} karty; selhalo {failed}: {urls}",
+    "other": "Otevřeno {count} karet; selhalo {failed}: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} řádek vypadá neplatně a bude přeskočen: {lines}",
+    "few": "{count} řádky vypadají neplatně a budou přeskočeny: {lines}",
+    "many": "{count} řádku vypadá neplatně a bude přeskočeno: {lines}",
+    "other": "{count} řádků vypadá neplatně a bude přeskočeno: {lines}"
+  },
+  "opening": "Otevírání…",
+  "open": {
+    "one": "Otevřít {count} kartu",
+    "few": "Otevřít {count} karty",
+    "many": "Otevřít {count} karty",
+    "other": "Otevřít {count} karet"
+  },
+  "sample": "Ukázka"
+}

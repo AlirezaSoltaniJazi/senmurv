@@ -1,0 +1,22 @@
+{
+  "intro": "نشانگر را روی متنی ببرید تا تایپوگرافی آن و قلمی که واقعاً رندر می‌شود را بخوانید؛ برای سنجاق کردن کلیک کنید.",
+  "nothingInspected": "هنوز متنی بررسی نشده است.",
+  "locators": "لوکیتورها",
+  "source.web": "قلم وب",
+  "source.local": "محلی / سیستمی",
+  "source.generic": "جایگزین عمومی",
+  "source.unknown": "جایگزین (در دسترس نیست)",
+  "copyName": "کپی نام",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "پشته‌ی قلم",
+  "row.size": "اندازه",
+  "row.weight": "وزن",
+  "row.style": "سبک",
+  "row.lineHeight": "ارتفاع خط",
+  "row.letterSpacing": "فاصله‌ی حروف",
+  "row.wordSpacing": "فاصله‌ی واژه‌ها",
+  "row.textTransform": "تبدیل متن",
+  "row.fontVariant": "گونه‌ی قلم",
+  "row.colour": "رنگ",
+  "cssShorthand": "CSS خلاصه"
+}

@@ -1,0 +1,114 @@
+{
+  "data.label": "Data",
+  "data.summary": "Realistista, kieliasetuksen mukaista testidataa, jonka voit kopioida suoraan lomakkeeseen.",
+  "data.items": [
+    "Etu- ja sukunimi, sähköposti, puhelin, osoite, postinumero, alue/maakunta ja syntymäaika.",
+    "Vaihda maata tai kieliasetusta; data noudattaa sen muotoja (puhelin, postinumero, alue).",
+    "Ota puhelimen maatunnus käyttöön tai pois.",
+    "Satunnaisluku, jonka numeroiden määrän voi säätää (oletus kohdassa Asetukset › Data).",
+    "Kopioi mikä tahansa yksittäinen kenttä tai luo uusi henkilö Luo uudelleen -painikkeella."
+  ],
+  "locator.label": "Lokaattori",
+  "locator.summary": "Valitse sivulta elementti ja saat järjestetyt, kopiointivalmiit lokaattorit.",
+  "locator.items": [
+    "Valitse elementti: osoittaminen korostaa sen, napsautus kaappaa sen.",
+    "Lokaattorit järjestyksessä data-testid › id › rooli + nimi › CSS › XPath, kukin reaaliaikaisella osumamäärällä.",
+    "Kopiointivalmiit koodikatkelmat: Playwright, WebdriverIO, Cypress, Selenium ja Robot Framework.",
+    "Testaa lokaattoria: liitä mikä tahansa CSS/XPath, niin osumat lasketaan ja jokainen korostetaan.",
+    "Lisää testattu lokaattori Tilit-luonnokseen tai käytä sitä tallennetussa tilissä."
+  ],
+  "recorder.label": "Tallennin",
+  "recorder.summary": "Tallenna tai rakenna vaiheista koostuva työnkulku ja toista se sivulla.",
+  "recorder.items": [
+    "Tallenna napsautukset, syötteet ja valinnat muokattavaksi vaiheluetteloksi tai lisää vaiheita käsin.",
+    "Vaiheet: napsautus (teksti tai valitsin), täyttö, valinta, valintaruutu, valintanappi, odotus, elementin odotus, näppäinpainallus, JS-suoritus.",
+    "Suorita, suorita mistä tahansa vaiheesta tai pysäytä; sivulle avautuva ikkuna merkitsee jokaisen vaiheen onnistuneeksi tai epäonnistuneeksi.",
+    "Tallenna työnkulku Skripteihin, kopioi se skriptinä tai vie se kehyksen testitiedostona.",
+    "Pikalisäys: valitse useita lomakekenttiä kerralla täytettäväksi heti tai lisättäväksi vaiheina."
+  ],
+  "scripts.label": "Skriptit",
+  "scripts.summary": "Kirjanmerkkiskriptien hallinta: tallenna, järjestä ja suorita omaa JavaScriptiä sivulla.",
+  "scripts.items": [
+    "Tallenna, muokkaa ja muotoile skriptejä; ryhmittele ne kansioihin vetämällä ja pudottamalla.",
+    "Tuo javascript:-kirjanmerkkejä ja pura ne takaisin luettavaksi koodiksi.",
+    "Suorita skripti sivulla (MAIN world), halutessasi emuloidulla alueella.",
+    "Tallennetut Tallennin-työnkulut suoritetaan nykyisillä työnkulun ajoitusasetuksilla.",
+    "Muokkaa tallennettua työnkulkua tai täyttöskriptiä takaisin Tallentimessa."
+  ],
+  "accounts.label": "Tilit",
+  "accounts.summary": "Tallennetut sivustojen kirjautumistiedot ja kirjautuminen yhdellä napsautuksella; salasanat salataan PIN-koodillasi.",
+  "accounts.items": [
+    "Tallenna osoite, käyttäjätunnus, salasana sekä lokaattorit jokaiselle kirjautumiskentälle ja -painikkeelle.",
+    "Kirjaudu yhdellä napsautuksella: siirtyminen, täyttö ja lähetys puolestasi.",
+    "Salasanat salataan 6–15-numeroisella PIN-koodilla, jota ei koskaan tallenneta; pysy lukitsemattomana valitun ajan.",
+    "Oletussalasana, ryhmät (uudelleennimeäminen / järjestäminen), monistus ja osoittaessa näkyvä kuvaus.",
+    "Vaihda PIN-koodi milloin tahansa."
+  ],
+  "tools.label": "Työkalut",
+  "tools.summary": "Sivun tarkastelu- ja aputyökalut ohituksesta JWT-dekooderiin.",
+  "tools.items": [
+    "Valitse työkalu käynnistimestä tai hae sitä nimellä.",
+    "Kiinnitä suosikkityökalusi ylös (enimmäismäärä kohdassa Asetukset › Työkalut).",
+    "Jokainen työkalu kertoo omat rajoituksensa otsikkonsa alla.",
+    "Katso koko luettelo tämän oppaan Työkalut-osiosta."
+  ],
+  "cookies.label": "Evästeet",
+  "cookies.summary": "Tarkastele ja muokkaa nykyisen sivuston evästeitä, myös HttpOnly-evästeitä.",
+  "cookies.items": [
+    "Listaa, muokkaa, lisää ja poista nykyisen sivuston evästeitä.",
+    "Tallenna arvoprofiileja usein vaihtamillesi arvoille ja ota yksi käyttöön yhdellä napsautuksella.",
+    "Lataa halutessasi sivu uudelleen muutoksen jälkeen, jotta sivusto huomaa sen."
+  ],
+  "storage.label": "Tallennustila",
+  "storage.summary": "Tarkastele ja muokkaa sivuston localStorage- ja sessionStorage-tietoja.",
+  "storage.items": [
+    "Listaa, muokkaa, lisää ja poista localStorage- / sessionStorage-merkintöjä.",
+    "Arvoprofiilit, samoin kuin Evästeissä.",
+    "Lataa halutessasi sivu uudelleen muutoksen jälkeen."
+  ],
+  "track.label": "Ajanseuranta",
+  "track.summary": "Tunnisteellinen sekuntikello QA-työhön käytetyn ajan kirjaamiseen.",
+  "track.items": [
+    "Aloita tehtävä otsikolla ja tunnisteella; keskeytä, jatka tai pysäytä. Useita ajastimia voi olla käynnissä yhtä aikaa.",
+    "Historia luettelona (päivittäin ryhmiteltynä yhteissummineen) tai kalenterina.",
+    "Muokkaa tai poista merkintöjä ja käynnistä pysäytetty tehtävä uudelleen.",
+    "Tunnisteiden värejä ja nimiä hallitaan kohdassa Asetukset › Ajanseurannan tunnisteet."
+  ],
+  "mytasks.label": "Omat tehtävät",
+  "mytasks.summary": "Tarkistuslistatehtävät alitehtävineen, valmiusasteineen (%) ja määräaikoineen.",
+  "mytasks.items": [
+    "Tehtävät alitehtävien tarkistuslistalla sekä tehtäväkohtainen ja kokonaisvalmiusaste (%).",
+    "Tarkka määräaika ja jäljellä olevien päivien merkki.",
+    "Käynnistä tehtävä tai alitehtävä aloittaaksesi sen ajanoton Ajanseurannassa."
+  ],
+  "notes.label": "Muistiinpanot",
+  "notes.summary": "Nopeat vapaamuotoiset muistiinpanot, uusin ensin.",
+  "notes.items": [
+    "Valinnainen otsikko ja leipäteksti.",
+    "Luonnokset tallentuvat automaattisesti lyhyen tauon jälkeen (Asetukset › Muistiinpanot)."
+  ],
+  "settings.label": "Asetukset",
+  "settings.summary": "Paneelin ulkoasu, ajoitukset ja rajat kaikille toiminnoille.",
+  "settings.items": [
+    "Fonttikoon valmiit asetukset ja hienosäätöliukusäädin.",
+    "Työnkulun ajoitukset, Tilit-kirjautumisen ajoitukset, Työkalujen ja Lokaattorin rajat, Datan oletukset.",
+    "Katso kaikki vaihtoehdot tämän oppaan Asetukset-osiosta."
+  ],
+  "dataio.label": "Vienti/tuonti",
+  "dataio.summary": "Varmuuskopioi tai siirrä tietosi selainten välillä JSON-muodossa.",
+  "dataio.items": [
+    "Vie tai tuo skriptejä (kansioineen), arvoprofiileja, kyselyparametrijoukkoja, muistiinpanoja, Omat tehtävät -tehtäviä ja tilejä.",
+    "Valitse yksittäisiä kohteita ja ristiriidassa Korvaa tai Säilytä molemmat.",
+    "Tilien vienti kysyy PIN-koodia uudelleen; tilien tuonti edellyttää, että PIN-koodi on asetettu."
+  ],
+  "search.label": "Haku",
+  "search.summary": "Löydä mikä tahansa välilehti, työkalu tai asetus ja siirry suoraan siihen.",
+  "search.items": [
+    "Kirjoita nimi tai mitä haluat tehdä, esim. ”bypass”, ”jwt”, ”timeout”.",
+    "Avaa tulos napsauttamalla sitä (tai käytä ↑ ↓ ja Enter).",
+    "Avaa haku mistä tahansa otsikkopalkin 🔍-painikkeella tai Ctrl/⌘ + K."
+  ],
+  "guide.label": "Opas",
+  "guide.summary": "Mitä jokainen välilehti, työkalu ja asetus tekee.",
+  "guide.items": ["Tämä sivu. Jokaisessa kohdassa on Avaa-painike, joka vie sinut sinne."]
+}

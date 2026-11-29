@@ -1,0 +1,15 @@
+{
+  "intro": "Incolla del testo, scegli un formato, poi codificalo o decodificalo sul posto. Tutto viene eseguito in locale: nulla viene inviato altrove.",
+  "placeholder": "Incolla o digita del testo…",
+  "format.html": "Entità HTML",
+  "encode": "Codifica →",
+  "decode": "← Decodifica",
+  "sample": "Esempio",
+  "error.emptyBase64": "Niente da decodificare: incolla del Base64.",
+  "error.invalidBase64": "Input Base64 non valido.",
+  "error.urlEncodeSurrogate": "Impossibile codificare questo testo come URL: contiene un surrogato non accoppiato.",
+  "error.invalidPercent": "Codifica percentuale non valida: un \"%\" non è seguito da due cifre esadecimali.",
+  "error.emptyHex": "Niente da decodificare: incolla del testo esadecimale.",
+  "error.invalidHex": "Esadecimale non valido: sono ammessi solo 0-9 e a-f.",
+  "error.oddHex": "L’input esadecimale deve avere un numero pari di cifre."
+}

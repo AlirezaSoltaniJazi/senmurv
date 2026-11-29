@@ -1,0 +1,18 @@
+{
+  "confirmOpen": {
+    "one": "Ouvrir {count} nouvel onglet ?",
+    "other": "Ouvrir {count} nouveaux onglets ?"
+  },
+  "opened": { "one": "{count} onglet ouvert.", "other": "{count} onglets ouverts." },
+  "openedWithFailures": {
+    "one": "{count} onglet ouvert ; {failed} en échec : {urls}",
+    "other": "{count} onglets ouverts ; {failed} en échec : {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} ligne semble non valide et sera ignorée : {lines}",
+    "other": "{count} lignes semblent non valides et seront ignorées : {lines}"
+  },
+  "opening": "Ouverture…",
+  "open": { "one": "Ouvrir {count} onglet", "other": "Ouvrir {count} onglets" },
+  "sample": "Exemple"
+}

@@ -1,0 +1,16 @@
+{
+  "intro": "Fahre über ein Element und klicke darauf, um seinen Zustand festzuhalten – Text, Wert, angehakt, aktiviert, sichtbar – und erhalte kopierfertige Assertions für dein Framework, adressiert über den empfohlenen Locator. Ein Element mit nativem {disabled} lässt sich nicht per Klick auswählen (der Browser unterdrückt seine Events) – wähle seine Beschriftung oder nutze zuerst Bypass.",
+  "nothingPicked": "Noch kein Element ausgewählt.",
+  "assertions": "Assertions",
+  "locators": "Locators",
+  "row.element": "Element",
+  "row.visible": "sichtbar",
+  "row.text": "Text",
+  "row.value": "Wert",
+  "row.checked": "angehakt",
+  "row.enabled": "aktiviert",
+  "row.readonly": "schreibgeschützt",
+  "yes": "ja",
+  "no": "nein",
+  "disabledNo": "nein (deaktiviert)"
+}

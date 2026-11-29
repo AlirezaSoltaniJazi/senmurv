@@ -1,0 +1,15 @@
+{
+  "intro": "Pega texto, elige un formato y codifícalo o descodifícalo en el sitio. Todo se ejecuta localmente: no se envía nada a ningún sitio.",
+  "placeholder": "Pega o escribe algo de texto…",
+  "format.html": "Entidades HTML",
+  "encode": "Codificar →",
+  "decode": "← Descodificar",
+  "sample": "Ejemplo",
+  "error.emptyBase64": "No hay nada que descodificar: pega algo de Base64.",
+  "error.invalidBase64": "Entrada Base64 no válida.",
+  "error.urlEncodeSurrogate": "No se ha podido codificar este texto como URL: tiene un sustituto (surrogate) sin pareja.",
+  "error.invalidPercent": "Codificación porcentual no válida: un \"%\" no va seguido de dos dígitos hexadecimales.",
+  "error.emptyHex": "No hay nada que descodificar: pega algo de Hex.",
+  "error.invalidHex": "Hex no válido: solo se permiten 0-9 y a-f.",
+  "error.oddHex": "La entrada Hex debe tener un número par de dígitos."
+}

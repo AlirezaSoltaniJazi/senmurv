@@ -1,0 +1,17 @@
+{
+  "scan": "Skann Tab-rekkefølge",
+  "rescan": "Skann på nytt",
+  "clearOverlay": "Fjern overlegg",
+  "summary": {
+    "one": "{count} stopp · {issues} med problemer",
+    "other": "{count} stopp · {issues} med problemer"
+  },
+  "stale": "Siden har endret seg siden forrige skanning.",
+  "quotedName": "«{name}»",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "positiv tabindex",
+  "issue.noName": "mangler navn",
+  "issue.offscreen": "utenfor skjermen",
+  "issue.orderMismatch": "rekkefølge ≠ visuell",
+  "export": "Eksporter"
+}

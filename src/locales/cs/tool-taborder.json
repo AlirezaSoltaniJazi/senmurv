@@ -1,0 +1,19 @@
+{
+  "scan": "Prohledat pořadí tabulátoru",
+  "rescan": "Znovu prohledat",
+  "clearOverlay": "Vymazat překryv",
+  "summary": {
+    "one": "{count} zastávka · s problémy: {issues}",
+    "few": "{count} zastávky · s problémy: {issues}",
+    "many": "{count} zastávky · s problémy: {issues}",
+    "other": "{count} zastávek · s problémy: {issues}"
+  },
+  "stale": "Stránka se od posledního prohledání změnila.",
+  "quotedName": "„{name}“",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "kladný tabindex",
+  "issue.noName": "bez názvu",
+  "issue.offscreen": "mimo obrazovku",
+  "issue.orderMismatch": "pořadí ≠ vizuální",
+  "export": "Exportovat"
+}

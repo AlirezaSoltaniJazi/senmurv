@@ -1,0 +1,26 @@
+{
+  "intro": "Click a point to see every element stacked under it, top to bottom, and which one actually receives the click — so you can find the overlay intercepting a click your test expects to land elsewhere.",
+  "empty": "No point inspected yet.",
+  "intercepted": "The click lands on a non-interactive overlay that is {blocking} a clickable element below it — the usual cause of an “element click intercepted / not clickable at point” failure. The interceptor is marked {hit}.",
+  "blocking": "blocking",
+  "layerCount": {
+    "one": "{count} element at ({x}, {y}), top first.",
+    "other": "{count} elements at ({x}, {y}), top first."
+  },
+  "rel.hit": "hit",
+  "rel.clickThrough": "click-through",
+  "rel.blocked": "blocked ✕",
+  "rel.below": "below",
+  "clickable": "clickable",
+  "quality.high": "high",
+  "quality.medium": "medium",
+  "quality.low": "low",
+  "strategy.formControl": "form control",
+  "strategy.attr": "value",
+  "strategy.text": "text",
+  "strategy.linkText": "link text",
+  "strategy.partialLinkText": "partial link text",
+  "strategy.css": "CSS selector",
+  "strategy.xpath": "XPath (relative)",
+  "strategy.xpathAbsolute": "XPath (absolute)"
+}

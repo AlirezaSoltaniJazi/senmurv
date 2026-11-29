@@ -1,0 +1,15 @@
+{
+  "intro": "Paste text, pick a format, then encode or decode it in place. Everything runs locally — nothing is sent anywhere.",
+  "placeholder": "Paste or type some text…",
+  "format.html": "HTML entities",
+  "encode": "Encode →",
+  "decode": "← Decode",
+  "sample": "Sample",
+  "error.emptyBase64": "Nothing to decode — paste some Base64.",
+  "error.invalidBase64": "Invalid Base64 input.",
+  "error.urlEncodeSurrogate": "Could not URL-encode this text — it has an unpaired surrogate.",
+  "error.invalidPercent": "Invalid percent-encoding — a \"%\" is not followed by two hex digits.",
+  "error.emptyHex": "Nothing to decode — paste some hex.",
+  "error.invalidHex": "Not valid hex — only 0-9 and a-f are allowed.",
+  "error.oddHex": "Hex input must have an even number of digits."
+}

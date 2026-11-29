@@ -16,16 +16,18 @@ import type {
   AccountStepDelay,
   Result,
 } from '@/shared/types';
+import type { MessageKey } from '@/shared/i18n/catalog';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 import { AutocompleteInput } from '../AutocompleteInput';
 import { LocatorKindToggle } from '../LocatorKindToggle';
 
-const STEP_DELAY_TARGETS: { value: AccountLoginStep; label: string }[] = [
-  { value: 'username', label: 'Username field' },
-  { value: 'password', label: 'Password field' },
-  { value: 'loginButton', label: 'Login button' },
-  { value: 'otp', label: 'OTP field' },
-  { value: 'confirmOtpButton', label: 'Confirm OTP button' },
+const STEP_DELAY_TARGETS: { value: AccountLoginStep; labelKey: MessageKey<'accounts'> }[] = [
+  { value: 'username', labelKey: 'delay.step.username' },
+  { value: 'password', labelKey: 'delay.step.password' },
+  { value: 'loginButton', labelKey: 'delay.step.loginButton' },
+  { value: 'otp', labelKey: 'delay.step.otp' },
+  { value: 'confirmOtpButton', labelKey: 'delay.step.confirmOtpButton' },
 ];
 
 interface Props {
@@ -82,6 +84,9 @@ function LocatorField({
   onGroupAccountsChanged,
   applyResultDisplaySeconds,
 }: LocatorFieldProps): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
+  const { intlLocale } = useI18n();
   const [result, setResult] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -117,10 +122,10 @@ function LocatorField({
     }
     setResult(
       res.value.count === 0
-        ? 'No elements match.'
+        ? t('locator.noMatch')
         : res.value.count === 1
-          ? '1 element — unique ✓'
-          : `${res.value.count} elements match — not unique`
+          ? t('locator.unique')
+          : t('locator.notUnique', { count: res.value.count })
     );
   }
 
@@ -149,7 +154,12 @@ function LocatorField({
     const count = groupAccounts(res.value)
       .filter((g) => targets.has(g.name))
       .reduce((sum, g) => sum + g.accounts.length, 0);
-    setResult(`Applied to ${count} account(s) across ${groups.length} group(s).`);
+    setResult(
+      t('locator.applied', {
+        count,
+        groups: t('locator.groupCount', { count: groups.length }),
+      })
+    );
     resultTimerRef.current = setTimeout(() => setResult(null), displayMs);
   }
 
@@ -160,7 +170,8 @@ function LocatorField({
         <LocatorKindToggle value={value.kind} onChange={(kind) => onChange({ ...value, kind })} />
         <input
           className="name-input"
-          placeholder="CSS selector or XPath"
+          dir="ltr"
+          placeholder={t('locator.placeholder')}
           aria-label={ariaLabel}
           value={value.query}
           onChange={(e) => onChange({ ...value, query: e.target.value })}
@@ -170,26 +181,30 @@ function LocatorField({
           disabled={checking || value.query.trim() === ''}
           onClick={() => void validate()}
         >
-          {checking ? 'Validating…' : 'Validate'}
+          {checking ? t('locator.validating') : t('locator.validate')}
         </button>
         <button type="button" disabled={value.query === ''} onClick={clearValue}>
-          Clear
+          {tc('clear')}
         </button>
         <button
           type="button"
           disabled={applying || groups.length === 0}
           title={
             groups.length > 0
-              ? `Apply this locator (including a cleared one) to every account in: ${groups.join(', ')}`
-              : 'Check at least one group above'
+              ? t('locator.applyTitle', {
+                  groups: new Intl.ListFormat(intlLocale, { style: 'short', type: 'unit' }).format(
+                    groups
+                  ),
+                })
+              : t('locator.applyNoGroups')
           }
           onClick={() => void applyToGroups()}
         >
           {applying
-            ? 'Applying…'
+            ? t('locator.applying')
             : groups.length > 0
-              ? `Apply to ${groups.length} group(s)`
-              : 'Apply to group(s)'}
+              ? t('locator.applyToCount', { count: groups.length })
+              : t('locator.applyToGroups')}
         </button>
       </div>
       {result && <p className="hint locator-field-result">{result}</p>}
@@ -208,26 +223,28 @@ interface StepDelayRowProps {
  *  Settings-level "Login pre-fill delay" (a single delay before the whole
  *  sequence starts, set once for every account). */
 function StepDelayRow({ delay, onChange, onRemove }: StepDelayRowProps): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
   return (
     <div className="step-target">
       <select
-        aria-label="Delay position"
+        aria-label={t('delay.positionAria')}
         value={delay.position}
         onChange={(e) =>
           onChange({ ...delay, position: e.target.value as AccountStepDelay['position'] })
         }
       >
-        <option value="before">Before</option>
-        <option value="after">After</option>
+        <option value="before">{t('delay.before')}</option>
+        <option value="after">{t('delay.after')}</option>
       </select>
       <select
-        aria-label="Delay step"
+        aria-label={t('delay.stepAria')}
         value={delay.step}
         onChange={(e) => onChange({ ...delay, step: e.target.value as AccountLoginStep })}
       >
-        {STEP_DELAY_TARGETS.map((t) => (
-          <option key={t.value} value={t.value}>
-            {t.label}
+        {STEP_DELAY_TARGETS.map((target) => (
+          <option key={target.value} value={target.value}>
+            {t(target.labelKey)}
           </option>
         ))}
       </select>
@@ -237,13 +254,13 @@ function StepDelayRow({ delay, onChange, onRemove }: StepDelayRowProps): ReactEl
         min={ACCOUNT_STEP_DELAY_SECONDS_MIN}
         max={ACCOUNT_STEP_DELAY_SECONDS_MAX}
         step={0.1}
-        aria-label="Delay seconds"
+        aria-label={t('delay.secondsAria')}
         value={delay.seconds}
         onChange={(e) => onChange({ ...delay, seconds: Number(e.target.value) })}
       />
-      <span className="hint">seconds</span>
+      <span className="hint">{t('delay.seconds')}</span>
       <button type="button" className="danger" onClick={onRemove}>
-        Remove
+        {tc('remove')}
       </button>
     </div>
   );
@@ -265,6 +282,8 @@ export function AccountEditor({
   onSave,
   onCancel,
 }: Props): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
   const [name, setName] = useState(initial.name);
   const [address, setAddress] = useState(initial.address);
   const [username, setUsername] = useState(initial.username);
@@ -353,22 +372,23 @@ export function AccountEditor({
     <div className="account-editor">
       <input
         className="name-input"
-        placeholder="Name, e.g. My Site"
-        aria-label="Account name"
+        dir="auto"
+        placeholder={t('editor.namePlaceholder')}
+        aria-label={t('editor.nameAria')}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <AutocompleteInput
         className="name-input"
-        placeholder="Group (optional), e.g. Group A"
-        ariaLabel="Group"
+        placeholder={t('editor.groupPlaceholder')}
+        ariaLabel={t('editor.groupAria')}
         value={group}
         onChange={setGroup}
         options={existingGroups}
       />
       {groupChoices.length > 0 && (
         <div className="locator-field">
-          <p className="hint">Apply locator changes below to:</p>
+          <p className="hint">{t('editor.applyTargets')}</p>
           <div className="chips">
             {groupChoices.map((name) => (
               <label key={name} className="checkbox-inline">
@@ -377,7 +397,7 @@ export function AccountEditor({
                   checked={applyTargets.has(name)}
                   onChange={() => toggleApplyTarget(name)}
                 />
-                {name}
+                <span dir="auto">{name}</span>
               </label>
             ))}
           </div>
@@ -385,22 +405,25 @@ export function AccountEditor({
       )}
       <input
         className="name-input"
-        placeholder="Address, e.g. app.example.com/login"
-        aria-label="Address"
+        dir="ltr"
+        placeholder={t('editor.addressPlaceholder')}
+        aria-label={t('editor.addressAria')}
         value={address}
         onChange={(e) => setAddress(e.target.value)}
       />
       <input
         className="name-input"
-        placeholder="Account / email"
-        aria-label="Account or email"
+        dir="auto"
+        placeholder={t('editor.usernamePlaceholder')}
+        aria-label={t('editor.usernameAria')}
         value={username}
         onChange={(e) => setUsername(e.target.value)}
       />
       <textarea
         className="description-input"
-        placeholder="Description (optional) — shown as a tooltip on hover"
-        aria-label="Description"
+        dir="auto"
+        placeholder={t('editor.descriptionPlaceholder')}
+        aria-label={t('editor.descriptionAria')}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
@@ -412,25 +435,28 @@ export function AccountEditor({
           disabled={!isDefaultPasswordSet && !useDefaultPassword}
           onChange={(e) => setUseDefaultPassword(e.target.checked)}
         />
-        Use default password
+        {t('editor.useDefaultPassword')}
       </label>
       {!isDefaultPasswordSet && !useDefaultPassword && (
-        <p className="hint">Set a default password below to enable this.</p>
+        <p className="hint">{t('editor.defaultPasswordHint')}</p>
       )}
       {!useDefaultPassword && (
         <input
           className="name-input"
           type="password"
-          placeholder={isNew ? 'Password' : 'Leave blank to keep the current password'}
-          aria-label="Password"
+          dir="ltr"
+          placeholder={
+            isNew ? t('editor.passwordPlaceholder') : t('editor.passwordKeepPlaceholder')
+          }
+          aria-label={t('editor.passwordAria')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
       )}
 
       <LocatorField
-        label="Username field locator"
-        ariaLabel="Username field locator"
+        label={t('editor.usernameLocator')}
+        ariaLabel={t('editor.usernameLocator')}
         value={usernameField}
         onChange={setUsernameField}
         field="username"
@@ -439,8 +465,8 @@ export function AccountEditor({
         applyResultDisplaySeconds={applyResultDisplaySeconds}
       />
       <LocatorField
-        label="Password field locator"
-        ariaLabel="Password field locator"
+        label={t('editor.passwordLocator')}
+        ariaLabel={t('editor.passwordLocator')}
         value={passwordField}
         onChange={setPasswordField}
         field="password"
@@ -449,8 +475,8 @@ export function AccountEditor({
         applyResultDisplaySeconds={applyResultDisplaySeconds}
       />
       <LocatorField
-        label="Login button locator"
-        ariaLabel="Login button locator"
+        label={t('editor.loginButtonLocator')}
+        ariaLabel={t('editor.loginButtonLocator')}
         value={loginButton}
         onChange={setLoginButton}
         field="loginButton"
@@ -459,9 +485,7 @@ export function AccountEditor({
         applyResultDisplaySeconds={applyResultDisplaySeconds}
       />
 
-      <p className="hint">
-        OTP (optional) — leave every field below blank if this login has no 2FA step.
-      </p>
+      <p className="hint">{t('editor.otpHint')}</p>
 
       <label className="checkbox-inline">
         <input
@@ -470,25 +494,24 @@ export function AccountEditor({
           disabled={!isDefaultOtpSet && !useDefaultOtp}
           onChange={(e) => setUseDefaultOtp(e.target.checked)}
         />
-        Use default OTP code
+        {t('editor.useDefaultOtp')}
       </label>
-      {!isDefaultOtpSet && !useDefaultOtp && (
-        <p className="hint">Set a default OTP code below to enable this.</p>
-      )}
+      {!isDefaultOtpSet && !useDefaultOtp && <p className="hint">{t('editor.defaultOtpHint')}</p>}
       {!useDefaultOtp && (
         <input
           className="name-input"
           type="password"
-          placeholder={isNew ? 'OTP code' : 'Leave blank to keep the current OTP code'}
-          aria-label="OTP code"
+          dir="ltr"
+          placeholder={isNew ? t('editor.otpPlaceholder') : t('editor.otpKeepPlaceholder')}
+          aria-label={t('editor.otpAria')}
           value={otp}
           onChange={(e) => setOtp(e.target.value)}
         />
       )}
 
       <LocatorField
-        label="OTP field locator"
-        ariaLabel="OTP field locator"
+        label={t('editor.otpLocator')}
+        ariaLabel={t('editor.otpLocator')}
         value={otpField}
         onChange={setOtpField}
         field="otp"
@@ -497,8 +520,8 @@ export function AccountEditor({
         applyResultDisplaySeconds={applyResultDisplaySeconds}
       />
       <LocatorField
-        label="Confirm OTP button locator"
-        ariaLabel="Confirm OTP button locator"
+        label={t('editor.confirmOtpLocator')}
+        ariaLabel={t('editor.confirmOtpLocator')}
         value={confirmOtpButton}
         onChange={setConfirmOtpButton}
         field="confirmOtpButton"
@@ -507,10 +530,7 @@ export function AccountEditor({
         applyResultDisplaySeconds={applyResultDisplaySeconds}
       />
 
-      <p className="hint">
-        Delays — pause the one-click login at a specific step (e.g. wait 1.5s after the Login button
-        click before the OTP field is expected to exist).
-      </p>
+      <p className="hint">{t('editor.delaysHint')}</p>
       {delays.map((d) => (
         <StepDelayRow
           key={d.id}
@@ -521,16 +541,16 @@ export function AccountEditor({
       ))}
       <div className="row">
         <button type="button" onClick={addDelay}>
-          + Add delay
+          {t('editor.addDelay')}
         </button>
       </div>
 
       <div className="row">
         <button type="button" className="primary" onClick={save}>
-          Save account
+          {t('editor.saveAccount')}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {tc('cancel')}
         </button>
       </div>
     </div>

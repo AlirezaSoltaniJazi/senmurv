@@ -1,0 +1,19 @@
+{
+  "locale": "Locale",
+  "regenerate": "Opnieuw genereren",
+  "phoneWithCode": "Telefoon met landcode ({code})",
+  "randomNumberLength": "Lengte willekeurig getal",
+  "field.firstName": "Voornaam",
+  "field.lastName": "Achternaam",
+  "field.phone": "Telefoon",
+  "field.address": "Adres",
+  "field.city": "Plaats",
+  "field.postalCode": "Postcode",
+  "field.region": "Regio / provincie",
+  "field.email": "E-mail",
+  "field.dateOfBirth": "Geboortedatum",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Willekeurig getal",
+  "phoneNoCode": "Zonder code",
+  "phoneWithCodeShort": "+Code"
+}

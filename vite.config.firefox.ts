@@ -18,6 +18,16 @@ import path from 'node:path';
 // dynamically imports it) — see picker-loader.js for why that split exists —
 // so its own relative `import('./tools')` code-splits normally under 'es'
 // output, the same way CRXJS's Chrome bundle does.
+// Translation catalogs (src/locales/<lang>/<namespace>.json) are lazy chunks
+// too. Name them locale-<lang>-<namespace> so they never share a prefix with a
+// code chunk — e.g. the 13 `tools.json` catalogs would otherwise all be
+// `tools-<hash>.js`, indistinguishable from the in-page Tools chunk that
+// tests/build/bundle-placement.test.ts locates by its `tools-` prefix.
+function chunkFileName(chunk: { facadeModuleId: string | null }): string {
+  const m = chunk.facadeModuleId?.match(/\/src\/locales\/([^/]+)\/([^/]+)\.json$/);
+  return m ? `assets/locale-${m[1]}-${m[2]}-[hash].js` : 'assets/[name]-[hash].js';
+}
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -49,7 +59,7 @@ export default defineConfig({
           if (chunk.name === 'picker') return 'picker.js';
           return 'assets/[name]-[hash].js';
         },
-        chunkFileNames: 'assets/[name]-[hash].js',
+        chunkFileNames: chunkFileName,
         assetFileNames: 'assets/[name]-[hash][extname]',
       },
     },

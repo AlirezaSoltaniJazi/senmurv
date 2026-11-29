@@ -52,6 +52,7 @@ import {
   RANDOM_NUMBER_LENGTH_MAX,
   RANDOM_NUMBER_LENGTH_MIN,
 } from '@/shared/faker-data';
+import { isUiLanguage } from '@/shared/i18n/languages';
 import { TAG_COLOR_COUNT } from '@/shared/tasks';
 import type { ToolKey } from '@/shared/tools';
 import type {
@@ -623,8 +624,23 @@ export const DEFAULT_PREFS: Prefs = {
 };
 
 function isFontSize(value: unknown): value is FontSize {
-  return value === 'small' || value === 'medium' || value === 'large' || value === 'xlarge';
+  return (
+    value === 'xsmall' ||
+    value === 'small' ||
+    value === 'medium' ||
+    value === 'large' ||
+    value === 'xlarge'
+  );
 }
+
+/**
+ * Current stored-prefs format. v2: the random-number length default moved
+ * 5 → 10. Because every save writes the WHOLE prefs object, v1 data carries
+ * the old default 5 even for users who never touched the setting — so a v1
+ * value of exactly 5 is read as "never chosen" and gets the new default.
+ */
+export const PREFS_VERSION = 2;
+const LEGACY_RANDOM_NUMBER_LENGTH_DEFAULT = 5;
 
 /** A stored value, clamped+rounded to [min,max]; `fallback` when absent/non-numeric. */
 function clampedInt(value: unknown, min: number, max: number, fallback: number): number {
@@ -720,7 +736,10 @@ export async function getPrefs(): Promise<Prefs> {
       NAVIGATE_TIMEOUT_SECONDS_DEFAULT
     ),
     randomNumberLengthDefault: clampedInt(
-      v.randomNumberLengthDefault,
+      (typeof v.prefsVersion === 'number' ? v.prefsVersion : 1) < 2 &&
+        v.randomNumberLengthDefault === LEGACY_RANDOM_NUMBER_LENGTH_DEFAULT
+        ? undefined
+        : v.randomNumberLengthDefault,
       RANDOM_NUMBER_LENGTH_MIN,
       RANDOM_NUMBER_LENGTH_MAX,
       RANDOM_NUMBER_LENGTH_DEFAULT
@@ -770,13 +789,14 @@ export async function getPrefs(): Promise<Prefs> {
   if (typeof v.autoReloadOnChange === 'boolean') prefs.autoReloadOnChange = v.autoReloadOnChange;
   const pinnedTools = readPinnedTools(v.pinnedTools, maxPinnedTools);
   if (pinnedTools) prefs.pinnedTools = pinnedTools;
+  if (isUiLanguage(v.language) && v.language !== 'en') prefs.language = v.language;
   return prefs;
 }
 
 /** Overwrite the stored prefs object. */
 export async function savePrefs(prefs: Prefs): Promise<void> {
   await withKeyLock(STORAGE_KEYS.PREFS, () =>
-    browser.storage.local.set({ [STORAGE_KEYS.PREFS]: prefs })
+    browser.storage.local.set({ [STORAGE_KEYS.PREFS]: { ...prefs, prefsVersion: PREFS_VERSION } })
   );
 }
 

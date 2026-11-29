@@ -1,0 +1,15 @@
+{
+  "intro": "Collez du texte, choisissez un format, puis encodez-le ou décodez-le sur place. Tout s’exécute localement — rien n’est envoyé nulle part.",
+  "placeholder": "Collez ou saisissez du texte…",
+  "format.html": "Entités HTML",
+  "encode": "Encoder →",
+  "decode": "← Décoder",
+  "sample": "Exemple",
+  "error.emptyBase64": "Rien à décoder — collez du Base64.",
+  "error.invalidBase64": "Entrée Base64 non valide.",
+  "error.urlEncodeSurrogate": "Impossible d’encoder ce texte en URL — il contient un demi-codet (surrogate) non apparié.",
+  "error.invalidPercent": "Encodage-pourcent non valide — un « % » n’est pas suivi de deux chiffres hexadécimaux.",
+  "error.emptyHex": "Rien à décoder — collez de l’hexadécimal.",
+  "error.invalidHex": "Hexadécimal non valide — seuls 0-9 et a-f sont autorisés.",
+  "error.oddHex": "L’entrée hexadécimale doit comporter un nombre pair de chiffres."
+}

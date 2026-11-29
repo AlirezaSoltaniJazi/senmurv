@@ -1,0 +1,22 @@
+{
+  "intro": "Hovra över text för att läsa dess typografi och vilket typsnitt som faktiskt renderas; klicka för att fästa det.",
+  "nothingInspected": "Ingen text inspekterad ännu.",
+  "locators": "Lokaliserare",
+  "source.web": "webbtypsnitt",
+  "source.local": "lokalt/system",
+  "source.generic": "generisk reserv",
+  "source.unknown": "reserv (ej tillgängligt)",
+  "copyName": "Kopiera namn",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "stack",
+  "row.size": "storlek",
+  "row.weight": "vikt",
+  "row.style": "stil",
+  "row.lineHeight": "radhöjd",
+  "row.letterSpacing": "teckenavstånd",
+  "row.wordSpacing": "ordavstånd",
+  "row.textTransform": "texttransformering",
+  "row.fontVariant": "typsnittsvariant",
+  "row.colour": "färg",
+  "cssShorthand": "CSS-kortform"
+}

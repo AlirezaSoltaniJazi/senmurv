@@ -1,4 +1,6 @@
+import EN_ERRORS from '@/locales/en/errors.json';
 import { browser } from '@/shared/browser-api';
+import { failureFactory } from '@/shared/errors';
 import { getAccountsSecurityConfig, setAccountsSecurityConfig } from '@/shared/storage';
 import type {
   AccountsLockState,
@@ -28,8 +30,15 @@ const DEFAULT_SESSION_MINUTES = 30;
 const MIN_SESSION_MINUTES = 1;
 const MAX_SESSION_MINUTES = 360;
 
-const LOCKED_ERROR = 'Accounts are locked. Enter your PIN to continue.';
-const INCORRECT_PIN_ERROR = 'Incorrect PIN.';
+/** Coded, translatable failures (see src/locales/en/errors.json). */
+const fail = failureFactory('errors', EN_ERRORS);
+
+/**
+ * Thrown (not returned) from {@link getActiveKey}. The service worker's
+ * `failFrom` maps this exact English text back to `errors:crypto.locked`, so
+ * the panel still shows it in the UI language.
+ */
+const LOCKED_ERROR = EN_ERRORS['crypto.locked'];
 
 interface CachedSession {
   rawKeyBase64: string;
@@ -177,17 +186,17 @@ export async function setUpPin(
 /** Verify `pin` against the stored canary; on success, cache the derived key. */
 export async function unlockWithPin(pin: string): Promise<Result<void>> {
   const config = await getAccountsSecurityConfig();
-  if (!config) return { ok: false, error: 'No PIN has been set up yet.' };
+  if (!config) return fail('crypto.noPin');
   try {
     const key = await deriveKey(pin, fromBase64(config.salt), true);
     const checked = await decryptWithKey(key, config.pinCheck);
-    if (checked !== PIN_CHECK_PLAINTEXT) return { ok: false, error: INCORRECT_PIN_ERROR };
+    if (checked !== PIN_CHECK_PLAINTEXT) return fail('crypto.incorrectPin');
     const rawKey = await crypto.subtle.exportKey('raw', key);
     await cacheSession(rawKey, config.sessionMinutes);
     return { ok: true, value: undefined };
   } catch {
     // AES-GCM's auth tag makes a wrong key throw during decrypt.
-    return { ok: false, error: INCORRECT_PIN_ERROR };
+    return fail('crypto.incorrectPin');
   }
 }
 
@@ -205,15 +214,15 @@ export async function decryptSecretsWithPin(
   secrets: EncryptedSecret[]
 ): Promise<Result<string[]>> {
   const config = await getAccountsSecurityConfig();
-  if (!config) return { ok: false, error: 'No PIN has been set up yet.' };
+  if (!config) return fail('crypto.noPin');
   try {
     const key = await deriveKey(pin, fromBase64(config.salt), true);
     const checked = await decryptWithKey(key, config.pinCheck);
-    if (checked !== PIN_CHECK_PLAINTEXT) return { ok: false, error: INCORRECT_PIN_ERROR };
+    if (checked !== PIN_CHECK_PLAINTEXT) return fail('crypto.incorrectPin');
     const plaintexts = await Promise.all(secrets.map((s) => decryptWithKey(key, s)));
     return { ok: true, value: plaintexts };
   } catch {
-    return { ok: false, error: INCORRECT_PIN_ERROR };
+    return fail('crypto.incorrectPin');
   }
 }
 
@@ -230,14 +239,14 @@ export async function changePin(
   secretsToReencrypt: EncryptedSecret[]
 ): Promise<Result<{ config: AccountsSecurityConfig; reencrypted: EncryptedSecret[] }>> {
   const config = await getAccountsSecurityConfig();
-  if (!config) return { ok: false, error: 'No PIN has been set up yet.' };
+  if (!config) return fail('crypto.noPin');
   let oldKey: CryptoKey;
   try {
     oldKey = await deriveKey(currentPin, fromBase64(config.salt), true);
     const checked = await decryptWithKey(oldKey, config.pinCheck);
-    if (checked !== PIN_CHECK_PLAINTEXT) return { ok: false, error: INCORRECT_PIN_ERROR };
+    if (checked !== PIN_CHECK_PLAINTEXT) return fail('crypto.incorrectPin');
   } catch {
-    return { ok: false, error: INCORRECT_PIN_ERROR };
+    return fail('crypto.incorrectPin');
   }
 
   const plaintexts = await Promise.all(secretsToReencrypt.map((s) => decryptWithKey(oldKey, s)));
@@ -263,7 +272,7 @@ export async function changePin(
 /** Change how long an unlocked session lasts before the PIN is required again. */
 export async function setSessionMinutes(minutes: number): Promise<Result<void>> {
   const config = await getAccountsSecurityConfig();
-  if (!config) return { ok: false, error: 'No PIN has been set up yet.' };
+  if (!config) return fail('crypto.noPin');
   await setAccountsSecurityConfig({
     ...config,
     sessionMinutes: clampSessionMinutes(minutes),

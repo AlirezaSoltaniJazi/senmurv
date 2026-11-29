@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Diese Seite ist kein Dynamics-Formular – {xrm} ist nicht vorhanden, daher gibt es keine logischen Namen zu lesen. Öffne ein modellgesteuertes Formular und versuche es erneut.",
+  "intro": "Beschriftet jedes Steuerelement mit seinem {logicalName} – dem Namen, den die Web API, Xrm-Skripte und {dataId}-Selektoren verwenden. Anzeigenamen sind lokalisiert und können von Admins umbenannt werden; logische Namen bleiben stabil.",
+  "logicalName": "logischen Namen",
+  "show": "Namen anzeigen",
+  "reading": "Wird gelesen …",
+  "fields": "Felder",
+  "tabs": "Tabs",
+  "sections": "Abschnitte",
+  "labelled": "{labelled} von {total} beschriftet.",
+  "labelledPartial": "{labelled} von {total} beschriftet. Die übrigen liegen auf einem nicht geöffneten Tab und haben daher keine Box zum Beschriften."
+}

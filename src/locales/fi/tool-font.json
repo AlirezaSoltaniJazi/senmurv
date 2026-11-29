@@ -1,0 +1,22 @@
+{
+  "intro": "Osoita tekstiä lukeaksesi sen typografian ja todella piirrettävän fontin; kiinnitä napsauttamalla.",
+  "nothingInspected": "Tekstiä ei ole vielä tarkasteltu.",
+  "locators": "Lokaattorit",
+  "source.web": "web-fontti",
+  "source.local": "paikallinen / järjestelmä",
+  "source.generic": "yleinen varafontti",
+  "source.unknown": "varafontti (ei saatavilla)",
+  "copyName": "Kopioi nimi",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "fonttipino",
+  "row.size": "koko",
+  "row.weight": "paksuus",
+  "row.style": "tyyli",
+  "row.lineHeight": "riviväli",
+  "row.letterSpacing": "merkkiväli",
+  "row.wordSpacing": "sanaväli",
+  "row.textTransform": "tekstin muunnos",
+  "row.fontVariant": "fonttimuunnelma",
+  "row.colour": "väri",
+  "cssShorthand": "CSS-lyhennemuoto"
+}

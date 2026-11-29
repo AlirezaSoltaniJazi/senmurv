@@ -1,0 +1,15 @@
+{
+  "placeholder": "Hledat karty, nástroje a nastavení…",
+  "intro": "Najděte libovolnou kartu, nástroj nebo nastavení a rovnou na ně přejděte. Použijte {up} {down} a {enter} nebo klikněte na výsledek. Hledání otevřete odkudkoli pomocí {shortcut}.",
+  "noMatch": "Hledání „{query}“ nic neodpovídá.",
+  "results": {
+    "one": "{count} výsledek",
+    "few": "{count} výsledky",
+    "many": "{count} výsledku",
+    "other": "{count} výsledků"
+  },
+  "kind.tab": "Karta",
+  "kind.tool": "Nástroj",
+  "kind.setting": "Nastavení › {section}",
+  "examples": ["obejití", "jwt", "časový limit", "cookie", "export", "náhodné číslo"]
+}

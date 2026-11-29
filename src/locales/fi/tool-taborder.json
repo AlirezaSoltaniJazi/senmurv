@@ -1,0 +1,17 @@
+{
+  "scan": "Skannaa sarkainjärjestys",
+  "rescan": "Skannaa uudelleen",
+  "clearOverlay": "Tyhjennä peitto",
+  "summary": {
+    "one": "{count} pysähdys · {issues} ongelmallista",
+    "other": "{count} pysähdystä · {issues} ongelmallista"
+  },
+  "stale": "Sivu on muuttunut edellisen skannauksen jälkeen.",
+  "quotedName": "”{name}”",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "positiivinen tabindex",
+  "issue.noName": "ei nimeä",
+  "issue.offscreen": "näytön ulkopuolella",
+  "issue.orderMismatch": "järjestys ≠ visuaalinen",
+  "export": "Vie"
+}

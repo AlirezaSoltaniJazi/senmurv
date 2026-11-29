@@ -1,0 +1,14 @@
+{
+  "intro": "Plak JSON om het netjes op te maken of te minificeren, en verken het als inklapbare boom. Alles gebeurt lokaal — er wordt niets verzonden.",
+  "format": "Opmaken",
+  "minify": "Minificeren",
+  "sample": "Voorbeeld",
+  "view.formatted": "Opgemaakt",
+  "view.tree": "Boom",
+  "summary.items": { "one": "{count} item", "other": "{count} items" },
+  "summary.keys": { "one": "{count} sleutel", "other": "{count} sleutels" },
+  "emptyArray": "(lege array)",
+  "emptyObject": "(leeg object)",
+  "error.empty": "Niets om te parsen — plak wat JSON.",
+  "error.invalid": "Ongeldige JSON."
+}

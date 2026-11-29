@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Cette page n’est pas un formulaire Dynamics — {xrm} est absent, il n’y a donc aucun nom logique à lire. Ouvrez un formulaire piloté par modèle et réessayez.",
+  "intro": "Étiquette chaque contrôle avec son {logicalName} — celui qu’utilisent la Web API, les scripts Xrm et les sélecteurs {dataId}. Les noms d’affichage sont localisés et un administrateur peut les renommer ; les noms logiques, eux, ne changent pas.",
+  "logicalName": "nom logique",
+  "show": "Afficher les noms",
+  "reading": "Lecture…",
+  "fields": "Champs",
+  "tabs": "Onglets",
+  "sections": "Sections",
+  "labelled": "{labelled} sur {total} étiquetés.",
+  "labelledPartial": "{labelled} sur {total} étiquetés. Les autres se trouvent sur un onglet non ouvert : ils n’ont donc aucune zone à étiqueter."
+}

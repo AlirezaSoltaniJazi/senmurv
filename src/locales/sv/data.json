@@ -1,0 +1,19 @@
+{
+  "locale": "Språkområde",
+  "regenerate": "Generera ny",
+  "phoneWithCode": "Telefon med landsnummer ({code})",
+  "randomNumberLength": "Slumptalets längd",
+  "field.firstName": "Förnamn",
+  "field.lastName": "Efternamn",
+  "field.phone": "Telefon",
+  "field.address": "Adress",
+  "field.city": "Ort",
+  "field.postalCode": "Postnummer",
+  "field.region": "Region/län",
+  "field.email": "E-post",
+  "field.dateOfBirth": "Födelsedatum",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Slumptal",
+  "phoneNoCode": "Utan nummer",
+  "phoneWithCodeShort": "+Nummer"
+}

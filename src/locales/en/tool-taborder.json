@@ -1,0 +1,17 @@
+{
+  "scan": "Scan tab order",
+  "rescan": "Rescan",
+  "clearOverlay": "Clear overlay",
+  "summary": {
+    "one": "{count} stop · {issues} with issues",
+    "other": "{count} stops · {issues} with issues"
+  },
+  "stale": "The page changed since the last scan.",
+  "quotedName": "“{name}”",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "positive tabindex",
+  "issue.noName": "no name",
+  "issue.offscreen": "offscreen",
+  "issue.orderMismatch": "order ≠ visual",
+  "export": "Export"
+}

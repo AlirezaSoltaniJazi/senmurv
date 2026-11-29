@@ -1,0 +1,16 @@
+{
+  "intro": "Passe o rato sobre um elemento e clique nele para captar o seu estado — texto, valor, marcado, ativado, visível — e obter asserções prontas a copiar para a sua framework, direcionadas pelo localizador recomendado. Um controlo nativamente {disabled} não pode ser clicado para ser escolhido (o navegador suprime os seus eventos) — escolha o respetivo rótulo, ou use primeiro o Bypass.",
+  "nothingPicked": "Ainda não foi escolhido nenhum elemento.",
+  "assertions": "Asserções",
+  "locators": "Localizadores",
+  "row.element": "elemento",
+  "row.visible": "visível",
+  "row.text": "texto",
+  "row.value": "valor",
+  "row.checked": "marcado",
+  "row.enabled": "ativado",
+  "row.readonly": "só de leitura",
+  "yes": "sim",
+  "no": "não",
+  "disabledNo": "não (desativado)"
+}

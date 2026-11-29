@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Pick a screen colour",
+  "noEyedropper": "The screen eyedropper is unavailable in this browser (not on Linux Wayland, Android, or older Chrome). Hover the page to read element colours instead.",
+  "pickedPixel": "Picked pixel",
+  "hoverHint": "Hover an element for its colours and WCAG contrast; click to pin it.",
+  "nothingInspected": "No element inspected yet.",
+  "locators": "Locators",
+  "contrast": "Contrast",
+  "largeText": "large text",
+  "normalText": "normal text",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA large {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA large {mark}",
+  "otherColours": "Other colours",
+  "role.text": "text",
+  "role.background": "background",
+  "role.border": "border",
+  "role.outline": "outline",
+  "role.effectiveBackground": "effective background",
+  "role.pixel": "pixel"
+}

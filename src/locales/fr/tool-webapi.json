@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Cette page n’est pas un formulaire Dynamics — {xrm} est absent, il n’y a donc aucun enregistrement à résoudre. Ouvrez un formulaire piloté par modèle et réessayez.",
+  "intro": "Résout l’enregistrement actuel en son {webApiUrl} — p. ex. {example} — à l’aide du nom de l’ensemble d’entités issu de {metadata}, et non d’une mise au pluriel naïve.",
+  "webApiUrlStrong": "URL de la Dataverse Web API",
+  "resolve": "Résoudre l’enregistrement",
+  "resolving": "Résolution…",
+  "entity": "Entité",
+  "recordId": "ID de l’enregistrement",
+  "webApiUrl": "URL de la Web API",
+  "openNewTab": "Ouvrir dans un nouvel onglet",
+  "refusedUrl": "Le navigateur a refusé cette URL."
+}

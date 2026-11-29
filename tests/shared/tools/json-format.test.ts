@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatJson, jsonKind, minifyJson, parseJson } from '@/shared/tools/json-format';
+import enJson from '@/locales/en/tool-json.json';
+import {
+  formatJson,
+  JSON_FORMAT_ERRORS,
+  jsonKind,
+  minifyJson,
+  parseJson,
+} from '@/shared/tools/json-format';
 
 describe('parseJson', () => {
   it('parses valid JSON', () => {
@@ -64,5 +71,16 @@ describe('jsonKind', () => {
     expect(jsonKind('s')).toBe('string');
     expect(jsonKind(7)).toBe('number');
     expect(jsonKind(true)).toBe('boolean');
+  });
+});
+
+describe('JSON_FORMAT_ERRORS (stable codes the panel translates by)', () => {
+  it('returns the empty-input error verbatim from the exported table', () => {
+    expect(parseJson('  ')).toEqual({ ok: false, error: JSON_FORMAT_ERRORS.empty });
+  });
+
+  it('matches the English catalog wording', () => {
+    expect(enJson['error.empty']).toBe(JSON_FORMAT_ERRORS.empty);
+    expect(enJson['error.invalid']).toBe(JSON_FORMAT_ERRORS.invalid);
   });
 });

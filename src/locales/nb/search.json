@@ -1,0 +1,13 @@
+{
+  "placeholder": "Søk i faner, verktøy og innstillinger…",
+  "intro": "Finn en hvilken som helst fane, et verktøy eller en innstilling og gå rett dit. Bruk {up} {down} og {enter}, eller klikk på et resultat. Åpne søket fra hvor som helst med {shortcut}.",
+  "noMatch": "Ingenting samsvarer med «{query}».",
+  "results": {
+    "one": "{count} resultat",
+    "other": "{count} resultater"
+  },
+  "kind.tab": "Fane",
+  "kind.tool": "Verktøy",
+  "kind.setting": "Innstillinger › {section}",
+  "examples": ["omgå", "jwt", "tidsavbrudd", "informasjonskapsler", "eksporter", "tilfeldig tall"]
+}

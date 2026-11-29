@@ -1,0 +1,12 @@
+{
+  "intro": "الصق نصًا، ثم اختر نمط حالة الأحرف لتحويله في مكانه. كل شيء يعمل محليًا — لا يُرسل أي شيء إلى أي مكان.",
+  "placeholder": "الصق نصًا أو اكتبه…",
+  "case.upper": "أحرف كبيرة (UPPER CASE)",
+  "case.lower": "أحرف صغيرة (lower case)",
+  "case.capitalized": "أول حرف كبير (Capitalized Case)",
+  "case.title": "حالة العناوين (Title Case)",
+  "case.sentence": "حالة الجمل (Sentence case)",
+  "case.alternating": "متناوبة (aLtErNaTiNg cAsE)",
+  "case.inverse": "معكوسة (InVeRsE CaSe)",
+  "sample": "مثال"
+}

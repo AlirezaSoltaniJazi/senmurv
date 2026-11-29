@@ -1,0 +1,55 @@
+{
+  "preset.bustCache": "Obejít cache",
+  "preset.freshVisitor": "Nový návštěvník",
+  "row.origin": "původ",
+  "row.quotaUsed": "využitá kvóta",
+  "usageOfQuota": "{usage} z {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (bez HttpOnly)",
+  "count.store": {
+    "one": "{count} úložiště",
+    "few": "{count} úložiště",
+    "many": "{count} úložiště",
+    "other": "{count} úložišť"
+  },
+  "count.database": {
+    "one": "{count} databáze",
+    "few": "{count} databáze",
+    "many": "{count} databáze",
+    "other": "{count} databází"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "few": "{count} workery",
+    "many": "{count} workeru",
+    "other": "{count} workerů"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "few": "{count} cookies",
+    "many": "{count} cookie",
+    "other": "{count} cookies"
+  },
+  "unknown": "neznámé",
+  "insecureContext": "Tato stránka není zabezpečený kontext, takže Cache Storage, service workery a odhad úložiště nejsou k dispozici. ({localhost} se počítá jako zabezpečený — většina ostatních stránek s prostým http ne.)",
+  "whatToClear": "Co vymazat",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workery",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "Poté stránku tvrdě znovu načíst",
+  "plan.clear": "Vymaže se: {types} pro {origin}.",
+  "plan.httpOnlyCookies": "Cookies označené HttpOnly nelze ze stránky odstranit a zůstanou — žádný skript je nevidí.",
+  "plan.signsOut": "Pravděpodobně vás to z tohoto webu odhlásí.",
+  "plan.httpCacheUntouched": "HTTP cache prohlížeče zůstane nedotčena: Chrome rozšířením neumožňuje ji vymazat pro jeden původ. Místo toho ji obejděte pomocí {button}.",
+  "plan.empty": "Vyberte alespoň jeden druh dat k vymazání.",
+  "reallyClear": "Opravdu vymazat — klikněte znovu",
+  "clearAndReload": "Vymazat + tvrdé znovunačtení",
+  "clear": "Vymazat data webu",
+  "row.cleared": "vymazáno",
+  "nothing": "nic",
+  "row.page": "stránka",
+  "hardReloaded": "tvrdě znovu načtena",
+  "skipped": "{type} nelze vymazat: {reason}"
+}

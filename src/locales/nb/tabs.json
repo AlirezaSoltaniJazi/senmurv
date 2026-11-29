@@ -1,0 +1,114 @@
+{
+  "data.label": "Data",
+  "data.summary": "Realistiske, lokaltilpassede testdata du kan kopiere rett inn i et skjema.",
+  "data.items": [
+    "Fornavn/etternavn, e-post, telefon, adresse, postnummer, region/fylke og fødselsdato.",
+    "Bytt land/lokalitet; dataene følger formatene derfra (telefon, postnummer, region).",
+    "Slå landskoden for telefon av eller på.",
+    "Tilfeldig tall med valgfritt antall sifre (standard angis i Innstillinger › Data).",
+    "Kopier et enkelt felt, eller velg Generer på nytt for en ny person."
+  ],
+  "locator.label": "Lokator",
+  "locator.summary": "Velg et element på siden og få rangerte lokatorer klare til å kopieres.",
+  "locator.items": [
+    "Velg et element: når du holder musepekeren over, utheves det, og et klikk fanger det.",
+    "Lokatorer rangert data-testid › id › role + name › CSS › XPath, hver med et direkte antall treff.",
+    "Kodebiter klare til å kopieres for Playwright, WebdriverIO, Cypress, Selenium og Robot Framework.",
+    "Test en lokator: lim inn hvilken som helst CSS/XPath for å telle treffene og utheve hvert av dem.",
+    "Legg en testet lokator til et kontoutkast, eller bruk den på en lagret konto."
+  ],
+  "recorder.label": "Opptaker",
+  "recorder.summary": "Ta opp eller bygg en flyt av steg, og spill den av på siden.",
+  "recorder.items": [
+    "Ta opp klikk, inndata og valg i en redigerbar stegliste, eller legg til steg for hånd.",
+    "Steg: klikk (tekst eller selektor), fyll ut, velg, avmerkingsboks, radioknapp, vent, vent på element, trykk tast, kjør JS.",
+    "Kjør, Kjør fra et hvilket som helst steg, eller Stopp; et popup-vindu på siden markerer hvert steg som ok / mislyktes.",
+    "Lagre flyten i Skript, kopier den som et skript, eller eksporter den som en rammeverksspesifikasjon.",
+    "Ad hoc-innsetting: velg mange skjemafelt samtidig for å fylle dem ut direkte eller legge dem til som steg."
+  ],
+  "scripts.label": "Skript",
+  "scripts.summary": "En bokmerkeskriptbehandler: lagre, organiser og kjør din egen JavaScript på siden.",
+  "scripts.items": [
+    "Lagre, rediger og formater skript; grupper dem i mapper ved å dra og slippe.",
+    "Importer javascript:-bokmerkeskript og dekod dem tilbake til lesbar kode.",
+    "Kjør et skript på siden (MAIN world), eventuelt med en emulert region.",
+    "Lagrede Opptaker-flyter kjøres med dine gjeldende tidsinnstillinger for Flyt.",
+    "Tilpass en lagret flyt eller et utfyllingsskript i Opptakeren igjen."
+  ],
+  "accounts.label": "Kontoer",
+  "accounts.summary": "Lagrede nettstedspålogginger med pålogging med ett klikk; passord kryptert med PIN-koden din.",
+  "accounts.items": [
+    "Lagre adresse, brukernavn, passord og lokatorene for hvert påloggingsfelt og hver knapp.",
+    "Logg inn med ett klikk: navigerer, fyller ut og sender inn for deg.",
+    "Passord krypteres med en PIN-kode på 6–15 sifre som aldri lagres; hold deg opplåst i en bestemt tid.",
+    "Standardpassord, grupper (gi nytt navn / endre rekkefølge), duplisering og en beskrivelse ved peking.",
+    "Endre PIN-kode når som helst."
+  ],
+  "tools.label": "Verktøy",
+  "tools.summary": "Verktøy for sideinspeksjon og nyttefunksjoner, fra Omgå til en JWT-dekoder.",
+  "tools.items": [
+    "Velg et verktøy i oversikten, eller søk etter det med navn.",
+    "Fest favorittverktøyene dine øverst (maks antall angis i Innstillinger › Verktøy).",
+    "Hvert verktøy oppgir sine egne begrensninger under tittelen.",
+    "Se Verktøy-delen av denne veiledningen for hele listen."
+  ],
+  "cookies.label": "Informasjonskapsler",
+  "cookies.summary": "Vis og rediger informasjonskapslene (cookies) til gjeldende nettsted, også HttpOnly-kapsler.",
+  "cookies.items": [
+    "List opp, rediger, legg til og slett informasjonskapsler for gjeldende nettsted.",
+    "Lagre verdiprofiler for verdier du ofte bytter mellom, og bruk én med ett klikk.",
+    "Last eventuelt inn siden på nytt etter en endring, slik at nettstedet fanger den opp."
+  ],
+  "storage.label": "Lagring",
+  "storage.summary": "Vis og rediger nettstedets localStorage og sessionStorage.",
+  "storage.items": [
+    "List opp, rediger, legg til og slett oppføringer i localStorage / sessionStorage.",
+    "Verdiprofiler, akkurat som i Informasjonskapsler.",
+    "Last eventuelt inn siden på nytt etter en endring."
+  ],
+  "track.label": "Tidsføring",
+  "track.summary": "En stoppeklokke med tagger for å føre tid på QA-arbeid.",
+  "track.items": [
+    "Start en oppgave med tittel og tagg; sett på pause, fortsett eller stopp. Flere tidtakere kan gå samtidig.",
+    "Historikk som Liste (gruppert per dag med totaler) eller Kalender.",
+    "Rediger eller slett oppføringer, og kjør en stoppet oppgave på nytt.",
+    "Taggfarger og -navn administreres i Innstillinger › Tidsføringstagger."
+  ],
+  "mytasks.label": "Mine oppgaver",
+  "mytasks.summary": "Sjekklisteoppgaver med deloppgaver, fullføringsgrad i % og frister.",
+  "mytasks.items": [
+    "Oppgaver med en sjekkliste over deloppgaver og fullføringsgrad i % per oppgave / totalt.",
+    "En eksakt frist med et merke som viser dager igjen.",
+    "Start en oppgave eller deloppgave for å begynne tidtaking i Tidsføring."
+  ],
+  "notes.label": "Notater",
+  "notes.summary": "Raske frie notater, nyeste først.",
+  "notes.items": [
+    "Valgfri tittel pluss brødtekst.",
+    "Utkast lagres automatisk etter en kort pause uten aktivitet (Innstillinger › Notater)."
+  ],
+  "settings.label": "Innstillinger",
+  "settings.summary": "Panelets utseende, tidsinnstillinger og grenser for hver funksjon.",
+  "settings.items": [
+    "Forhåndsvalg for skriftstørrelse og en glidebryter for finjustering.",
+    "Tidsinnstillinger for Flyt, påloggingstider for Kontoer, grenser for Verktøy og Lokator, standarder for Data.",
+    "Se Innstillinger-delen av denne veiledningen for alle alternativer."
+  ],
+  "dataio.label": "Eksport/import",
+  "dataio.summary": "Ta sikkerhetskopi av eller flytt dataene dine mellom nettlesere som JSON.",
+  "dataio.items": [
+    "Eksporter eller importer Skript (med mapper), verdiprofiler, sett med spørreparametere, Notater, Mine oppgaver og Kontoer.",
+    "Velg enkeltelementer, og Overskriv eller Behold begge ved konflikt.",
+    "Eksport av kontoer ber om PIN-koden din på nytt; import av kontoer krever at en PIN-kode er angitt."
+  ],
+  "search.label": "Søk",
+  "search.summary": "Finn en hvilken som helst fane, et verktøy eller en innstilling og gå rett dit.",
+  "search.items": [
+    "Skriv inn et navn eller det du vil gjøre, f.eks. «omgå», «jwt», «tidsavbrudd».",
+    "Klikk på et resultat (eller bruk ↑ ↓ og Enter) for å åpne det.",
+    "Åpne det fra hvor som helst med 🔍-knappen i toppen eller Ctrl/⌘ + K."
+  ],
+  "guide.label": "Veiledning",
+  "guide.summary": "Hva hver fane, hvert verktøy og hver innstilling gjør.",
+  "guide.items": ["Denne siden. Hver oppføring har en Åpne-knapp som tar deg dit."]
+}

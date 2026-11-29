@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Esta página no es un formulario de Dynamics: no existe {xrm}, así que no hay nombres lógicos que leer. Abre un formulario basado en modelos y vuelve a intentarlo.",
+  "intro": "Etiqueta cada control con su {logicalName}: el que usan la Web API, los scripts de Xrm y los selectores {dataId}. Los nombres para mostrar están localizados y un administrador puede renombrarlos; los nombres lógicos no cambian.",
+  "logicalName": "nombre lógico",
+  "show": "Mostrar nombres",
+  "reading": "Leyendo…",
+  "fields": "Campos",
+  "tabs": "Pestañas",
+  "sections": "Secciones",
+  "labelled": "Etiquetados {labelled} de {total}.",
+  "labelledPartial": "Etiquetados {labelled} de {total}. El resto están en una pestaña que no está abierta, así que no tienen un recuadro que etiquetar."
+}

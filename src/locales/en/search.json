@@ -1,0 +1,10 @@
+{
+  "placeholder": "Search tabs, tools and settings…",
+  "intro": "Find any tab, tool or setting and jump straight to it. Use {up} {down} and {enter}, or click a result. Open search from anywhere with {shortcut}.",
+  "noMatch": "Nothing matches “{query}”.",
+  "results": { "one": "{count} result", "other": "{count} results" },
+  "kind.tab": "Tab",
+  "kind.tool": "Tool",
+  "kind.setting": "Settings › {section}",
+  "examples": ["bypass", "jwt", "timeout", "cookie", "export", "random number"]
+}

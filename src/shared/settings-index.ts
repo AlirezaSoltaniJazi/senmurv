@@ -1,19 +1,22 @@
+import EN from '@/locales/en/settings.json';
+
 /** The Settings tab's sections (one shown at a time, picked via its chip row). */
 export type SettingsSection =
   'appearance' | 'flow' | 'accounts' | 'tools' | 'locator' | 'data' | 'notes' | 'tags';
 
 export const SETTINGS_SECTIONS: readonly { key: SettingsSection; label: string }[] = [
-  { key: 'appearance', label: 'Appearance' },
-  { key: 'flow', label: 'Flow' },
-  { key: 'accounts', label: 'Accounts' },
-  { key: 'tools', label: 'Tools' },
-  { key: 'locator', label: 'Locator' },
-  { key: 'data', label: 'Data' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'tags', label: 'Track Tags' },
+  { key: 'appearance', label: EN['section.appearance'] },
+  { key: 'flow', label: EN['section.flow'] },
+  { key: 'accounts', label: EN['section.accounts'] },
+  { key: 'tools', label: EN['section.tools'] },
+  { key: 'locator', label: EN['section.locator'] },
+  { key: 'data', label: EN['section.data'] },
+  { key: 'notes', label: EN['section.notes'] },
+  { key: 'tags', label: EN['section.tags'] },
 ];
 
 export type SettingId =
+  | 'language'
   | 'font-size'
   | 'font-scale'
   | 'hud-seconds'
@@ -46,113 +49,119 @@ export interface SettingEntry {
  * its copy from here and the global Search indexes it, so the two never drift.
  */
 export const SETTINGS: Readonly<Record<SettingId, SettingEntry>> = {
+  language: {
+    id: 'language',
+    section: 'appearance',
+    label: EN['language.label'],
+    hint: EN['language.hint'],
+  },
   'font-size': {
     id: 'font-size',
     section: 'appearance',
-    label: 'Font size',
-    hint: 'Small / Medium / Large / X-Large presets for the whole panel.',
+    label: EN['font-size.label'],
+    hint: EN['font-size.hint'],
   },
   'font-scale': {
     id: 'font-scale',
     section: 'appearance',
-    label: 'Fine-tune',
-    hint: 'Presets are one click; the slider fine-tunes exact scale. Applies here and in the full-page view.',
+    label: EN['font-scale.label'],
+    hint: EN['font-scale.hint'],
   },
   'hud-seconds': {
     id: 'hud-seconds',
     section: 'flow',
-    label: 'Run popup auto-close (seconds)',
-    hint: 'How long the on-page "Senmurv flow" popup stays after a flow finishes, before it disappears.',
+    label: EN['hud-seconds.label'],
+    hint: EN['hud-seconds.hint'],
   },
   'find-timeout': {
     id: 'find-timeout',
     section: 'flow',
-    label: 'Element find timeout (seconds)',
-    hint: 'How long each flow step waits for its element before giving up (a "Wait for element" step with its own timeout still wins). Applies to Recorder runs and to flows saved in Scripts.',
+    label: EN['find-timeout.label'],
+    hint: EN['find-timeout.hint'],
   },
   'account-tooltip-delay': {
     id: 'account-tooltip-delay',
     section: 'accounts',
-    label: 'Description tooltip delay (seconds)',
-    hint: 'How long the mouse must hover a saved account before its description tooltip appears.',
+    label: EN['account-tooltip-delay.label'],
+    hint: EN['account-tooltip-delay.hint'],
   },
   'navigate-timeout': {
     id: 'navigate-timeout',
     section: 'accounts',
-    label: 'Login navigate timeout (seconds)',
-    hint: 'How long one-click login waits for the address to finish loading before giving up.',
+    label: EN['navigate-timeout.label'],
+    hint: EN['navigate-timeout.hint'],
   },
   'login-prefill-delay': {
     id: 'login-prefill-delay',
     section: 'accounts',
-    label: 'Login pre-fill delay (seconds)',
-    hint: "How long one-click login waits after the page loads before filling the form — some SPAs render the login form before it's actually interactive.",
+    label: EN['login-prefill-delay.label'],
+    hint: EN['login-prefill-delay.hint'],
   },
   'login-error-display': {
     id: 'login-error-display',
     section: 'accounts',
-    label: 'Login error banner (seconds)',
-    hint: 'How long a login-error message stays visible before it auto-dismisses.',
+    label: EN['login-error-display.label'],
+    hint: EN['login-error-display.hint'],
   },
   'apply-result-display': {
     id: 'apply-result-display',
     section: 'accounts',
-    label: '"Apply to group(s)" result banner (seconds)',
-    hint: 'How long the Apply-to-group(s) outcome message stays visible before it clears.',
+    label: EN['apply-result-display.label'],
+    hint: EN['apply-result-display.hint'],
   },
   'max-pinned-tools': {
     id: 'max-pinned-tools',
     section: 'tools',
-    label: 'Max pinned tools',
-    hint: 'How many tools can be pinned to the top of the Tools launcher at once.',
+    label: EN['max-pinned-tools.label'],
+    hint: EN['max-pinned-tools.hint'],
   },
   'tab-order-max-stops': {
     id: 'tab-order-max-stops',
     section: 'tools',
-    label: 'Tab order scan cap',
-    hint: 'Safety cap on how many stops the Tab Order tool scans before giving up.',
+    label: EN['tab-order-max-stops.label'],
+    hint: EN['tab-order-max-stops.hint'],
   },
   'logical-names-max': {
     id: 'logical-names-max',
     section: 'tools',
-    label: 'Logical names draw cap',
-    hint: 'Cap on how many Dynamics/Power Apps field labels the Logical Names tool draws.',
+    label: EN['logical-names-max.label'],
+    hint: EN['logical-names-max.hint'],
   },
   'site-data-confirm': {
     id: 'site-data-confirm',
     section: 'tools',
-    label: 'Clear Site Data confirm window (seconds)',
-    hint: 'How long the "click again to confirm" window stays armed before it resets.',
+    label: EN['site-data-confirm.label'],
+    hint: EN['site-data-confirm.hint'],
   },
   'match-highlight-max': {
     id: 'match-highlight-max',
     section: 'locator',
-    label: 'Highlight-all-matches draw cap',
-    hint: 'Cap on how many matches the Locator tab draws when highlighting every match of a selector.',
+    label: EN['match-highlight-max.label'],
+    hint: EN['match-highlight-max.hint'],
   },
   'locator-added-confirm': {
     id: 'locator-added-confirm',
     section: 'locator',
-    label: '"Added!" confirmation (seconds)',
-    hint: 'How long the Locator tab\'s "Added to account" confirmation stays visible.',
+    label: EN['locator-added-confirm.label'],
+    hint: EN['locator-added-confirm.hint'],
   },
   'random-number-length-default': {
     id: 'random-number-length-default',
     section: 'data',
-    label: 'Default random number length (digits)',
-    hint: "Digit count the Data tab's random number field starts at on a fresh visit.",
+    label: EN['random-number-length-default.label'],
+    hint: EN['random-number-length-default.hint'],
   },
   'notes-autosave-ms': {
     id: 'notes-autosave-ms',
     section: 'notes',
-    label: 'Draft autosave delay (ms)',
-    hint: 'How long a title/body field must sit idle before an in-progress draft autosaves.',
+    label: EN['notes-autosave-ms.label'],
+    hint: EN['notes-autosave-ms.hint'],
   },
   'track-tags': {
     id: 'track-tags',
     section: 'tags',
-    label: 'Track tags',
-    hint: 'Rename, recolour or delete the tags used by the Track tab.',
+    label: EN['track-tags.label'],
+    hint: EN['track-tags.hint'],
   },
 };
 

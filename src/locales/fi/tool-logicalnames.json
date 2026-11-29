@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Tämä sivu ei ole Dynamics-lomake — {xrm} puuttuu, joten luettavia loogisia nimiä ei ole. Avaa mallipohjainen lomake ja yritä uudelleen.",
+  "intro": "Merkitsee jokaisen ohjaimen sen nimellä: {logicalName} — sitä käyttävät Web API, Xrm-skriptit ja {dataId}-valitsimet. Näyttönimet on lokalisoitu, ja ylläpitäjä voi nimetä ne uudelleen; loogiset nimet eivät muutu.",
+  "logicalName": "looginen nimi",
+  "show": "Näytä nimet",
+  "reading": "Luetaan…",
+  "fields": "Kentät",
+  "tabs": "Välilehdet",
+  "sections": "Osiot",
+  "labelled": "Merkitty {labelled}/{total}.",
+  "labelledPartial": "Merkitty {labelled}/{total}. Loput ovat välilehdellä, joka ei ole auki, joten niillä ei ole merkittävää laatikkoa."
+}

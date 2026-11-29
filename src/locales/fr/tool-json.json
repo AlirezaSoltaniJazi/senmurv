@@ -1,0 +1,14 @@
+{
+  "intro": "Collez du JSON pour l’indenter ou le minifier, et explorez-le sous forme d’arborescence repliable. Tout s’exécute localement — rien n’est envoyé nulle part.",
+  "format": "Formater",
+  "minify": "Minifier",
+  "sample": "Exemple",
+  "view.formatted": "Formaté",
+  "view.tree": "Arborescence",
+  "summary.items": { "one": "{count} élément", "other": "{count} éléments" },
+  "summary.keys": { "one": "{count} clé", "other": "{count} clés" },
+  "emptyArray": "(tableau vide)",
+  "emptyObject": "(objet vide)",
+  "error.empty": "Rien à analyser — collez du JSON.",
+  "error.invalid": "JSON non valide."
+}

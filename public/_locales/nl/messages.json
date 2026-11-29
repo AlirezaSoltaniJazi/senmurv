@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "QA-toolkit in het zijpaneel: testgegevens, elementlocators, paginascripts opnemen en uitvoeren, en tijd en taken bijhouden.",
+    "description": "Store listing / chrome://extensions description (max 132 chars)."
+  }
+}

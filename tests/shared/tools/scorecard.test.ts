@@ -111,6 +111,14 @@ describe('formatScorecardText', () => {
     expect(text).toBe('Alpha: 7/10\nBeta: 2/5\nTotal: 9/15');
   });
 
+  it('renders the Template and Total lines through injected labels', () => {
+    const text = formatScorecardText(cats, { [alpha!.id]: 7, [beta!.id]: 2 }, '', 'QA', {
+      template: (n) => `Vorlage: ${n}`,
+      total: (score, max) => `Summe: ${score}/${max}`,
+    });
+    expect(text).toBe('Vorlage: QA\nAlpha: 7/10\nBeta: 2/5\nSumme: 9/15');
+  });
+
   it('prefixes an optional name as its own leading line', () => {
     const text = formatScorecardText(cats, { [alpha!.id]: 7, [beta!.id]: 2 }, 'Jane Doe');
     expect(text).toBe('Jane Doe\nAlpha: 7/10\nBeta: 2/5\nTotal: 9/15');

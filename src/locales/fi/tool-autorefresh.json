@@ -1,0 +1,9 @@
+{
+  "intro": "Lataa uudelleen välilehden, joka on aktiivinen, kun painat Aloita, N sekunnin välein. Se jatkuu, kun käytät paneelin muita työkaluja, ja pysähtyy, kun painat Pysäytä tai suljet paneelin.",
+  "interval": "Väli (sekuntia)",
+  "preset": "{seconds} s",
+  "intervalAria": "Automaattisen päivityksen väli sekunteina",
+  "stop": "■ Pysäytä",
+  "start": "▶ Aloita",
+  "running": "Käynnistettyä välilehteä päivitetään {seconds} s välein."
+}

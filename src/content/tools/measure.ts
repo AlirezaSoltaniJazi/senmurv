@@ -10,6 +10,7 @@ import {
   flashOverlay,
   targetAt,
 } from '@/content/overlay';
+import { toolText } from '@/content/tools/page-text';
 import { rafThrottle } from '@/content/raf-throttle';
 import type { RafThrottled } from '@/content/raf-throttle';
 import {
@@ -171,7 +172,7 @@ function onDistanceHover(e: MouseEvent): void {
   if (!(el instanceof HTMLElement)) return;
   const rect = rectOf(el);
   if (distanceFirst === null) {
-    drawElement(rect, 'click to anchor');
+    drawElement(rect, toolText('measure.clickToAnchor'));
     return;
   }
   const d = computeDistance(distanceFirst, rect);
@@ -188,7 +189,7 @@ function onDistancePick(e: MouseEvent): void {
   const rect = rectOf(el);
   if (distanceFirst === null) {
     distanceFirst = rect;
-    drawElement(rect, 'anchored — pick a second element');
+    drawElement(rect, toolText('measure.anchored'));
     flashOverlay();
     return;
   }

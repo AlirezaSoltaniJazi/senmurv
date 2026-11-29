@@ -1,0 +1,19 @@
+{
+  "locale": "منطقه (Locale)",
+  "regenerate": "تولید دوباره",
+  "phoneWithCode": "تلفن با پیش‌شماره‌ی کشور ({code})",
+  "randomNumberLength": "طول عدد تصادفی",
+  "field.firstName": "نام",
+  "field.lastName": "نام خانوادگی",
+  "field.phone": "تلفن",
+  "field.address": "نشانی",
+  "field.city": "شهر",
+  "field.postalCode": "کد پستی",
+  "field.region": "استان / منطقه",
+  "field.email": "ایمیل",
+  "field.dateOfBirth": "تاریخ تولد",
+  "field.uuid": "UUID",
+  "field.randomNumber": "عدد تصادفی",
+  "phoneNoCode": "بدون پیش‌شماره",
+  "phoneWithCodeShort": "+پیش‌شماره"
+}

@@ -1,0 +1,89 @@
+{
+  "kind.scripts": "Skript",
+  "kind.profiles": "Profiler",
+  "kind.queryParams": "Frågeparametrar",
+  "kind.notes": "Anteckningar",
+  "kind.checklists": "Mina uppgifter",
+  "kind.accounts": "Konton",
+  "intro": "Välj en datatyp ovan och exportera sedan de markerade objekten (eller allt, om inget är markerat) som en JSON-fil — eller importera en fil och granska vad den innehåller innan du bekräftar.",
+  "exportCount": "Exportera ({count})",
+  "accountsNeedPin": "Ange först en PIN-kod på fliken Konton för att exportera eller importera konton.",
+  "pinPlaceholder": "Ange din PIN-kod för att exportera",
+  "pinAria": "PIN-kod för att exportera konton",
+  "confirmExport": "Bekräfta export",
+  "importHeading": { "one": "Importera {count} objekt", "other": "Importera {count} objekt" },
+  "importHint": "Allt som hittas i filen är markerat som standard — avmarkera det nedan som du inte vill importera.",
+  "someExist": "Vissa finns redan:",
+  "modeOption.overwrite": "Skriv över befintliga",
+  "modeOption.keepBoth": "Behåll båda",
+  "importDefaultPassword": "Importera även standardlösenordet (skriver över det nuvarande)",
+  "selectGroup": "Markera/avmarkera hela den här gruppen",
+  "exists": "finns",
+  "importCount": "Importera {count}",
+  "accountsHint": "Markera enskilda konton för att bara exportera dem, eller en grupps ruta för att markera allt i den — lämna allt omarkerat för att exportera alla.",
+  "selectForExport": "Markera för export",
+  "selectFolderForExport": "Markera mappen och dess skript för export",
+  "selectGroupForExport": "Markera/avmarkera hela den här gruppen för export",
+  "defaultGroup": "Standard",
+  "untitled": "(namnlös)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Kaka",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Inga sparade skript ännu.",
+  "empty.profiles": "Inga sparade profiler ännu.",
+  "empty.queryParams": "Inga sparade uppsättningar med frågeparametrar ännu.",
+  "empty.notes": "Inga sparade anteckningar ännu.",
+  "empty.checklists": "Inga sparade uppgifter ännu.",
+  "empty.accounts": "Inga sparade konton ännu.",
+  "exported.scripts": {
+    "one": "Exporterade {count} skript.",
+    "other": "Exporterade {count} skript."
+  },
+  "exported.profiles": {
+    "one": "Exporterade {count} profil.",
+    "other": "Exporterade {count} profiler."
+  },
+  "exported.queryParams": {
+    "one": "Exporterade {count} uppsättning med frågeparametrar.",
+    "other": "Exporterade {count} uppsättningar med frågeparametrar."
+  },
+  "exported.notes": {
+    "one": "Exporterade {count} anteckning.",
+    "other": "Exporterade {count} anteckningar."
+  },
+  "exported.checklists": {
+    "one": "Exporterade {count} checklista.",
+    "other": "Exporterade {count} checklistor."
+  },
+  "exported.accounts": {
+    "one": "Exporterade {count} konto.",
+    "other": "Exporterade {count} konton."
+  },
+  "mode.overwrite": "skriv över",
+  "mode.keepBoth": "behåll båda",
+  "imported.scripts": {
+    "one": "Importerade {count} skript ({mode}).",
+    "other": "Importerade {count} skript ({mode})."
+  },
+  "imported.profiles": {
+    "one": "Importerade {count} profil ({mode}).",
+    "other": "Importerade {count} profiler ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "Importerade {count} uppsättning med frågeparametrar ({mode}).",
+    "other": "Importerade {count} uppsättningar med frågeparametrar ({mode})."
+  },
+  "imported.notes": {
+    "one": "Importerade {count} anteckning ({mode}).",
+    "other": "Importerade {count} anteckningar ({mode})."
+  },
+  "imported.checklists": {
+    "one": "Importerade {count} checklista ({mode}).",
+    "other": "Importerade {count} checklistor ({mode})."
+  },
+  "imported.accounts": {
+    "one": "Importerade {count} konto.",
+    "other": "Importerade {count} konton."
+  }
+}

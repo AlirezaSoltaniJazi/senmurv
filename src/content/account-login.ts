@@ -1,3 +1,4 @@
+import { failPage } from '@/content/page-text';
 import { resolveFirstMatch } from '@/shared/locators';
 import type {
   AccountLocator,
@@ -105,10 +106,7 @@ export async function runAccountLoginFill(input: AccountLoginFillInput): Promise
       input.timeoutMs
     );
     if (!(userEl instanceof HTMLInputElement)) {
-      return {
-        ok: false,
-        error: `Could not find the username field ("${input.usernameField.query}").`,
-      };
+      return failPage('login.noUsernameField', { query: input.usernameField.query });
     }
     setNativeValue(userEl, input.username);
     await waitStep(input.stepDelays, 'username', 'after');
@@ -120,10 +118,7 @@ export async function runAccountLoginFill(input: AccountLoginFillInput): Promise
       input.timeoutMs
     );
     if (!(passEl instanceof HTMLInputElement)) {
-      return {
-        ok: false,
-        error: `Could not find the password field ("${input.passwordField.query}").`,
-      };
+      return failPage('login.noPasswordField', { query: input.passwordField.query });
     }
     setNativeValue(passEl, input.password);
     await waitStep(input.stepDelays, 'password', 'after');
@@ -135,10 +130,7 @@ export async function runAccountLoginFill(input: AccountLoginFillInput): Promise
       input.timeoutMs
     );
     if (!btnEl) {
-      return {
-        ok: false,
-        error: `Could not find the login button ("${input.loginButton.query}").`,
-      };
+      return failPage('login.noLoginButton', { query: input.loginButton.query });
     }
     (btnEl as HTMLElement).click();
     await waitStep(input.stepDelays, 'loginButton', 'after');
@@ -147,10 +139,7 @@ export async function runAccountLoginFill(input: AccountLoginFillInput): Promise
       await waitStep(input.stepDelays, 'otp', 'before');
       const otpEl = await waitForMatch(input.otpField.query, input.otpField.kind, input.timeoutMs);
       if (!(otpEl instanceof HTMLInputElement)) {
-        return {
-          ok: false,
-          error: `Login submitted, but could not find the OTP field ("${input.otpField.query}").`,
-        };
+        return failPage('login.noOtpField', { query: input.otpField.query });
       }
       setNativeValue(otpEl, input.otp);
       await waitStep(input.stepDelays, 'otp', 'after');
@@ -162,10 +151,7 @@ export async function runAccountLoginFill(input: AccountLoginFillInput): Promise
         input.timeoutMs
       );
       if (!confirmEl) {
-        return {
-          ok: false,
-          error: `OTP entered, but could not find the confirm button ("${input.confirmOtpButton.query}").`,
-        };
+        return failPage('login.noConfirmButton', { query: input.confirmOtpButton.query });
       }
       (confirmEl as HTMLElement).click();
       await waitStep(input.stepDelays, 'confirmOtpButton', 'after');

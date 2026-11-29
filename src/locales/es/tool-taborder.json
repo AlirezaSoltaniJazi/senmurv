@@ -1,0 +1,17 @@
+{
+  "scan": "Analizar orden de tabulación",
+  "rescan": "Volver a analizar",
+  "clearOverlay": "Borrar superposición",
+  "summary": {
+    "one": "{count} parada · {issues} con problemas",
+    "other": "{count} paradas · {issues} con problemas"
+  },
+  "stale": "La página ha cambiado desde el último análisis.",
+  "quotedName": "«{name}»",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "tabindex positivo",
+  "issue.noName": "sin nombre",
+  "issue.offscreen": "fuera de pantalla",
+  "issue.orderMismatch": "orden ≠ visual",
+  "export": "Exportar"
+}

@@ -91,7 +91,7 @@ describe('GET_ACCOUNTS_LOCK_STATE / SET_ACCOUNTS_PIN / UNLOCK_ACCOUNTS / LOCK_AC
     await send({ type: MESSAGE_TYPES.LOCK_ACCOUNTS });
 
     const wrong = await send({ type: MESSAGE_TYPES.UNLOCK_ACCOUNTS, payload: { pin: '000000' } });
-    expect(wrong).toEqual({ ok: false, error: 'Incorrect PIN.' });
+    expect(wrong).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
 
     const right = await send({ type: MESSAGE_TYPES.UNLOCK_ACCOUNTS, payload: { pin: '123456' } });
     expect(right).toEqual({ ok: true, value: undefined });
@@ -106,7 +106,7 @@ describe('GET_ACCOUNTS_LOCK_STATE / SET_ACCOUNTS_PIN / UNLOCK_ACCOUNTS / LOCK_AC
       type: MESSAGE_TYPES.SET_ACCOUNTS_PIN,
       payload: { pin: '654321', sessionMinutes: 30 },
     });
-    expect(again).toEqual({ ok: false, error: 'A PIN is already set — use Change PIN.' });
+    expect(again).toMatchObject({ ok: false, error: 'A PIN is already set — use Change PIN.' });
 
     await send({ type: MESSAGE_TYPES.LOCK_ACCOUNTS });
     const original = await send({
@@ -121,13 +121,18 @@ describe('GET_ACCOUNTS_LOCK_STATE / SET_ACCOUNTS_PIN / UNLOCK_ACCOUNTS / LOCK_AC
       type: MESSAGE_TYPES.SET_ACCOUNTS_PIN,
       payload: { pin: '12345', sessionMinutes: 30 },
     });
-    expect(tooShort).toEqual({ ok: false, error: 'PIN must be 6-15 digits.' });
+    expect(tooShort).toMatchObject({
+      ok: false,
+      error: 'PIN must be 6-15 digits.',
+      code: 'errors:accounts.pinLength',
+      vars: { min: 6, max: 15 },
+    });
 
     const tooLong = await send({
       type: MESSAGE_TYPES.SET_ACCOUNTS_PIN,
       payload: { pin: '1234567890123456', sessionMinutes: 30 },
     });
-    expect(tooLong).toEqual({ ok: false, error: 'PIN must be 6-15 digits.' });
+    expect(tooLong).toMatchObject({ ok: false, error: 'PIN must be 6-15 digits.' });
 
     const state = await send({ type: MESSAGE_TYPES.GET_ACCOUNTS_LOCK_STATE });
     expect(state).toMatchObject({ ok: true, value: { isPinSet: false } });
@@ -300,7 +305,10 @@ describe('DUPLICATE_ACCOUNT', () => {
 
   it('errors for an id that does not exist', async () => {
     const res = await send({ type: MESSAGE_TYPES.DUPLICATE_ACCOUNT, payload: { id: 'nope' } });
-    expect(res).toEqual({ ok: false, error: 'Account not found — it may have been deleted.' });
+    expect(res).toMatchObject({
+      ok: false,
+      error: 'Account not found — it may have been deleted.',
+    });
   });
 });
 
@@ -483,7 +491,7 @@ describe('CHANGE_ACCOUNTS_PIN', () => {
       type: MESSAGE_TYPES.UNLOCK_ACCOUNTS,
       payload: { pin: '111111' },
     });
-    expect(oldPinResult).toEqual({ ok: false, error: 'Incorrect PIN.' });
+    expect(oldPinResult).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
 
     // New PIN unlocks and decrypts the saved account's password correctly.
     const newPinResult = await send({
@@ -503,7 +511,7 @@ describe('CHANGE_ACCOUNTS_PIN', () => {
       type: MESSAGE_TYPES.CHANGE_ACCOUNTS_PIN,
       payload: { currentPin: '000000', newPin: '222222' },
     });
-    expect(res).toEqual({ ok: false, error: 'Incorrect PIN.' });
+    expect(res).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
   });
 
   it('rejects a new PIN outside the 6-15 digit range, even with the correct current PIN', async () => {
@@ -512,13 +520,13 @@ describe('CHANGE_ACCOUNTS_PIN', () => {
       type: MESSAGE_TYPES.CHANGE_ACCOUNTS_PIN,
       payload: { currentPin: '111111', newPin: '12345' },
     });
-    expect(tooShort).toEqual({ ok: false, error: 'PIN must be 6-15 digits.' });
+    expect(tooShort).toMatchObject({ ok: false, error: 'PIN must be 6-15 digits.' });
 
     const tooLong = await send({
       type: MESSAGE_TYPES.CHANGE_ACCOUNTS_PIN,
       payload: { currentPin: '111111', newPin: '1234567890123456' },
     });
-    expect(tooLong).toEqual({ ok: false, error: 'PIN must be 6-15 digits.' });
+    expect(tooLong).toMatchObject({ ok: false, error: 'PIN must be 6-15 digits.' });
 
     // The original PIN still works -- neither rejected attempt changed anything.
     await send({ type: MESSAGE_TYPES.LOCK_ACCOUNTS });
@@ -563,9 +571,10 @@ describe('RUN_ACCOUNT_LOGIN', () => {
     ];
 
     const res = await send({ type: MESSAGE_TYPES.RUN_ACCOUNT_LOGIN, payload: { id: 'acct_1' } });
-    expect(res).toEqual({
+    expect(res).toMatchObject({
       ok: false,
       error: 'This address is not allowed (chrome://, Web Store, or similar).',
+      code: 'errors:accounts.addressNotAllowed',
     });
     expect(chromeMock.tabs.update).not.toHaveBeenCalled();
   });
@@ -628,7 +637,7 @@ describe('EXPORT_ACCOUNTS', () => {
       makeAccount({ encryptedPassword: await encryptSecret('hunter2') }),
     ];
     const res = await send({ type: MESSAGE_TYPES.EXPORT_ACCOUNTS, payload: { pin: '000000' } });
-    expect(res).toEqual({ ok: false, error: 'Incorrect PIN.' });
+    expect(res).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
   });
 
   it('only exports the accounts whose ids are given', async () => {
@@ -724,9 +733,11 @@ describe('IMPORT_ACCOUNTS', () => {
       type: MESSAGE_TYPES.IMPORT_ACCOUNTS,
       payload: { accounts: [importDraft()] },
     });
-    expect(res).toEqual({
+    // Thrown inside crypto.ts, mapped back to its code by the worker's failFrom.
+    expect(res).toMatchObject({
       ok: false,
       error: 'Accounts are locked. Enter your PIN to continue.',
+      code: 'errors:crypto.locked',
     });
   });
 

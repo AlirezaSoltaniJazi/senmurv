@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Poimi väri näytöltä",
+  "noEyedropper": "Näytön pipetti ei ole käytettävissä tässä selaimessa (ei Linux Waylandissa, Androidissa eikä vanhemmissa Chrome-versioissa). Osoita sen sijaan sivua lukeaksesi elementtien värit.",
+  "pickedPixel": "Poimittu pikseli",
+  "hoverHint": "Osoita elementtiä nähdäksesi sen värit ja WCAG-kontrastin; kiinnitä napsauttamalla.",
+  "nothingInspected": "Elementtiä ei ole vielä tarkasteltu.",
+  "locators": "Lokaattorit",
+  "contrast": "Kontrasti",
+  "largeText": "suuri teksti",
+  "normalText": "normaali teksti",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA suuri {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA suuri {mark}",
+  "otherColours": "Muut värit",
+  "role.text": "teksti",
+  "role.background": "tausta",
+  "role.border": "reunus",
+  "role.outline": "ääriviiva",
+  "role.effectiveBackground": "todellinen tausta",
+  "role.pixel": "pikseli"
+}

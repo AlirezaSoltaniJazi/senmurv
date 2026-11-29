@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import type { DefaultPasswordState, Result } from '@/shared/types';
 
 interface Props {
@@ -21,6 +22,9 @@ export function DefaultPasswordSettings({
   onStateChange,
   accountsUsingDefaultCount,
 }: Props): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
+  const { intlLocale } = useI18n();
   const [state, setState] = useState<DefaultPasswordState | null>(null);
   const [editing, setEditing] = useState(false);
   const [password, setPassword] = useState('');
@@ -68,9 +72,7 @@ export function DefaultPasswordSettings({
   async function clear(): Promise<void> {
     if (accountsUsingDefaultCount > 0) {
       const ok = window.confirm(
-        `${accountsUsingDefaultCount} saved account(s) use the default password and won't be ` +
-          `able to log in until you set a new default or give them their own password. ` +
-          `Clear it anyway?`
+        t('defaultPassword.clearConfirm', { count: accountsUsingDefaultCount })
       );
       if (!ok) return;
     }
@@ -80,18 +82,22 @@ export function DefaultPasswordSettings({
 
   return (
     <div className="setting-row">
-      <span className="setting-label">Default password</span>
+      <span className="setting-label">{t('defaultPassword.label')}</span>
       {!editing && state && (
         <div className="row">
           <span className="hint">
-            {state.isSet ? `Set on ${new Date(state.updatedAt ?? 0).toLocaleString()}` : 'Not set'}
+            {state.isSet
+              ? t('defaults.setOn', {
+                  date: new Date(state.updatedAt ?? 0).toLocaleString(intlLocale),
+                })
+              : t('defaults.notSet')}
           </span>
           <button type="button" onClick={() => setEditing(true)}>
-            {state.isSet ? 'Change' : 'Set'}
+            {state.isSet ? t('defaults.change') : t('defaults.set')}
           </button>
           {state.isSet && (
             <button type="button" className="danger" onClick={() => void clear()}>
-              Clear
+              {tc('clear')}
             </button>
           )}
         </div>
@@ -101,13 +107,14 @@ export function DefaultPasswordSettings({
           <input
             className="name-input"
             type="password"
-            placeholder="Default password"
-            aria-label="Default password"
+            dir="ltr"
+            placeholder={t('defaultPassword.placeholder')}
+            aria-label={t('defaultPassword.placeholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <button type="button" className="primary" onClick={() => void save()}>
-            Save
+            {tc('save')}
           </button>
           <button
             type="button"
@@ -117,7 +124,7 @@ export function DefaultPasswordSettings({
               setError(null);
             }}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       )}

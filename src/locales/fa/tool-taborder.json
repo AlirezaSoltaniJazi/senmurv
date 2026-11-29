@@ -1,0 +1,17 @@
+{
+  "scan": "پیمایش ترتیب Tab",
+  "rescan": "پیمایش دوباره",
+  "clearOverlay": "پاک کردن لایه",
+  "summary": {
+    "one": "{count} توقف · {issues} دارای مشکل",
+    "other": "{count} توقف · {issues} دارای مشکل"
+  },
+  "stale": "صفحه از آخرین پیمایش تغییر کرده است.",
+  "quotedName": "«{name}»",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "tabindex مثبت",
+  "issue.noName": "بدون نام",
+  "issue.offscreen": "بیرون از صفحه",
+  "issue.orderMismatch": "ترتیب ≠ ظاهر",
+  "export": "خروجی"
+}

@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Den här sidan är inte ett Dynamics-formulär — {xrm} finns inte, så det finns ingen post att slå upp. Öppna ett modelldrivet formulär och försök igen.",
+  "intro": "Översätter den aktuella posten till dess {webApiUrl} — t.ex. {example} — med entitetsuppsättningens namn från {metadata}, inte en naiv pluralisering.",
+  "webApiUrlStrong": "Dataverse Web API-URL",
+  "resolve": "Slå upp post",
+  "resolving": "Slår upp…",
+  "entity": "Entitet",
+  "recordId": "Post-id",
+  "webApiUrl": "Web API-URL",
+  "openNewTab": "Öppna i ny flik",
+  "refusedUrl": "Webbläsaren nekade den URL:en."
+}

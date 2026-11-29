@@ -53,6 +53,14 @@ describe('parseUrl', () => {
     const bad = parseUrl('not a url');
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.error).toContain('not a url');
+    expect(bad).toMatchObject({
+      code: 'errors-import:url.invalidValue',
+      vars: { url: 'not a url' },
+    });
+    expect(parseUrl('   ')).toMatchObject({
+      error: 'Enter a URL first.',
+      code: 'errors-import:url.required',
+    });
   });
 
   it('handles a URL with no query string at all', () => {

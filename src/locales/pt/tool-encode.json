@@ -1,0 +1,15 @@
+{
+  "intro": "Cole o texto, escolha um formato e codifique-o ou descodifique-o no próprio local. Tudo é executado localmente — nada é enviado para lado nenhum.",
+  "placeholder": "Cole ou escreva algum texto…",
+  "format.html": "Entidades HTML",
+  "encode": "Codificar →",
+  "decode": "← Descodificar",
+  "sample": "Exemplo",
+  "error.emptyBase64": "Nada para descodificar — cole algum Base64.",
+  "error.invalidBase64": "Entrada Base64 inválida.",
+  "error.urlEncodeSurrogate": "Não foi possível codificar este texto como URL — contém um surrogate sem par.",
+  "error.invalidPercent": "Codificação percentual inválida — um \"%\" não é seguido de dois dígitos hexadecimais.",
+  "error.emptyHex": "Nada para descodificar — cole algum hex.",
+  "error.invalidHex": "Hex inválido — só são permitidos 0-9 e a-f.",
+  "error.oddHex": "A entrada hex tem de ter um número par de dígitos."
+}

@@ -1,0 +1,28 @@
+{
+  "intro": "الصق JSON لتنسيقه أو تصغيره، واستكشفه كشجرة قابلة للطي. كل شيء يعمل محليًا — لا يُرسل أي شيء إلى أي مكان.",
+  "format": "تنسيق",
+  "minify": "تصغير",
+  "sample": "مثال",
+  "view.formatted": "منسّق",
+  "view.tree": "شجرة",
+  "summary.items": {
+    "zero": "لا توجد عناصر",
+    "one": "عنصر واحد",
+    "two": "عنصران",
+    "few": "{count} عناصر",
+    "many": "{count} عنصرًا",
+    "other": "{count} عنصر"
+  },
+  "summary.keys": {
+    "zero": "لا توجد مفاتيح",
+    "one": "مفتاح واحد",
+    "two": "مفتاحان",
+    "few": "{count} مفاتيح",
+    "many": "{count} مفتاحًا",
+    "other": "{count} مفتاح"
+  },
+  "emptyArray": "(مصفوفة فارغة)",
+  "emptyObject": "(كائن فارغ)",
+  "error.empty": "لا شيء لتحليله — الصق JSON.",
+  "error.invalid": "JSON غير صالح."
+}

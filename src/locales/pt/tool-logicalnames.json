@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Esta página não é um formulário Dynamics — {xrm} não está presente, por isso não há nomes lógicos para ler. Abra um formulário model-driven e tente novamente.",
+  "intro": "Identifica cada controlo com o seu {logicalName} — o que a Web API, os scripts Xrm e os seletores {dataId} usam. Os nomes a apresentar são localizados e um administrador pode alterá-los; os nomes lógicos não mudam.",
+  "logicalName": "nome lógico",
+  "show": "Mostrar nomes",
+  "reading": "A ler…",
+  "fields": "Campos",
+  "tabs": "Separadores",
+  "sections": "Secções",
+  "labelled": "{labelled} de {total} identificados.",
+  "labelledPartial": "{labelled} de {total} identificados. Os restantes estão num separador que não está aberto, por isso não têm caixa para identificar."
+}

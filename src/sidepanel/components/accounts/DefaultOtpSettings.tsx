@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import type { DefaultOtpState, Result } from '@/shared/types';
 
 interface Props {
@@ -22,6 +23,9 @@ export function DefaultOtpSettings({
   onStateChange,
   accountsUsingDefaultCount,
 }: Props): ReactElement {
+  const t = useT('accounts');
+  const tc = useT('common');
+  const { intlLocale } = useI18n();
   const [state, setState] = useState<DefaultOtpState | null>(null);
   const [editing, setEditing] = useState(false);
   const [otp, setOtp] = useState('');
@@ -68,11 +72,7 @@ export function DefaultOtpSettings({
 
   async function clear(): Promise<void> {
     if (accountsUsingDefaultCount > 0) {
-      const ok = window.confirm(
-        `${accountsUsingDefaultCount} saved account(s) use the default OTP code and won't be ` +
-          `able to complete their OTP step until you set a new default or give them their own ` +
-          `code. Clear it anyway?`
-      );
+      const ok = window.confirm(t('defaultOtp.clearConfirm', { count: accountsUsingDefaultCount }));
       if (!ok) return;
     }
     await sendRuntimeMessage<Result<void>>({ type: MESSAGE_TYPES.CLEAR_DEFAULT_OTP });
@@ -81,18 +81,22 @@ export function DefaultOtpSettings({
 
   return (
     <div className="setting-row">
-      <span className="setting-label">Default OTP code</span>
+      <span className="setting-label">{t('defaultOtp.label')}</span>
       {!editing && state && (
         <div className="row">
           <span className="hint">
-            {state.isSet ? `Set on ${new Date(state.updatedAt ?? 0).toLocaleString()}` : 'Not set'}
+            {state.isSet
+              ? t('defaults.setOn', {
+                  date: new Date(state.updatedAt ?? 0).toLocaleString(intlLocale),
+                })
+              : t('defaults.notSet')}
           </span>
           <button type="button" onClick={() => setEditing(true)}>
-            {state.isSet ? 'Change' : 'Set'}
+            {state.isSet ? t('defaults.change') : t('defaults.set')}
           </button>
           {state.isSet && (
             <button type="button" className="danger" onClick={() => void clear()}>
-              Clear
+              {tc('clear')}
             </button>
           )}
         </div>
@@ -102,13 +106,14 @@ export function DefaultOtpSettings({
           <input
             className="name-input"
             type="password"
-            placeholder="Default OTP code"
-            aria-label="Default OTP code"
+            dir="ltr"
+            placeholder={t('defaultOtp.placeholder')}
+            aria-label={t('defaultOtp.placeholder')}
             value={otp}
             onChange={(e) => setOtp(e.target.value)}
           />
           <button type="button" className="primary" onClick={() => void save()}>
-            Save
+            {tc('save')}
           </button>
           <button
             type="button"
@@ -118,7 +123,7 @@ export function DefaultOtpSettings({
               setError(null);
             }}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       )}

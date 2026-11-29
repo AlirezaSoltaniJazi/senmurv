@@ -1,0 +1,15 @@
+{
+  "intro": "Plak tekst, kies een formaat en codeer of decodeer het ter plekke. Alles gebeurt lokaal — er wordt niets verzonden.",
+  "placeholder": "Plak of typ wat tekst…",
+  "format.html": "HTML-entiteiten",
+  "encode": "Coderen →",
+  "decode": "← Decoderen",
+  "sample": "Voorbeeld",
+  "error.emptyBase64": "Niets om te decoderen — plak wat Base64.",
+  "error.invalidBase64": "Ongeldige Base64-invoer.",
+  "error.urlEncodeSurrogate": "Kan deze tekst niet URL-coderen — er zit een ongepaard surrogaat in.",
+  "error.invalidPercent": "Ongeldige procentcodering — na een \"%\" volgen geen twee hexadecimale cijfers.",
+  "error.emptyHex": "Niets om te decoderen — plak wat hex.",
+  "error.invalidHex": "Geen geldige hex — alleen 0-9 en a-f zijn toegestaan.",
+  "error.oddHex": "Hex-invoer moet een even aantal cijfers hebben."
+}

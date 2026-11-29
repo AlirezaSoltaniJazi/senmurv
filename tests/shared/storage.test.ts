@@ -21,6 +21,7 @@ import {
   getDefaultPasswordRecord,
   getNotes,
   getPrefs,
+  PREFS_VERSION,
   getProfiles,
   getQueryParamSets,
   getScorecards,
@@ -769,7 +770,7 @@ describe('prefs storage', () => {
     expect((await getPrefs()).fontScale).toBe(1.7); // FONT_SCALE_MAX
 
     store[STORAGE_KEYS.PREFS] = { fontSize: 'medium', fontScale: 0.1 };
-    expect((await getPrefs()).fontScale).toBe(0.8); // FONT_SCALE_MIN
+    expect((await getPrefs()).fontScale).toBe(0.6); // FONT_SCALE_MIN
   });
 
   it('omits fontScale when absent or non-numeric', async () => {
@@ -990,5 +991,30 @@ describe('prefs storage', () => {
       store[STORAGE_KEYS.PREFS] = { fontSize: 'medium' };
       expect((await getPrefs())[field], field).toBe(def);
     }
+  });
+});
+
+describe('prefs format version (random-number default 5 → 10)', () => {
+  it('reads a v1 (unversioned) 5 as the old auto-saved default and upgrades it to 10', async () => {
+    store[STORAGE_KEYS.PREFS] = { fontSize: 'medium', randomNumberLengthDefault: 5 };
+    expect((await getPrefs()).randomNumberLengthDefault).toBe(10);
+  });
+
+  it('keeps any other v1 value the user picked', async () => {
+    store[STORAGE_KEYS.PREFS] = { fontSize: 'medium', randomNumberLengthDefault: 7 };
+    expect((await getPrefs()).randomNumberLengthDefault).toBe(7);
+  });
+
+  it('keeps a deliberate 5 once saved under the current version', async () => {
+    await savePrefs({ ...DEFAULT_PREFS, randomNumberLengthDefault: 5 });
+    expect((store[STORAGE_KEYS.PREFS] as { prefsVersion?: number }).prefsVersion).toBe(
+      PREFS_VERSION
+    );
+    expect((await getPrefs()).randomNumberLengthDefault).toBe(5);
+  });
+
+  it('accepts the X-Small font preset', async () => {
+    store[STORAGE_KEYS.PREFS] = { fontSize: 'xsmall' };
+    expect((await getPrefs()).fontSize).toBe('xsmall');
   });
 });

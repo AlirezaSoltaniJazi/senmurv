@@ -1,0 +1,86 @@
+{
+  "kind.scripts": "Scripts",
+  "kind.profiles": "Perfis",
+  "kind.queryParams": "Parâmetros de consulta",
+  "kind.notes": "Notas",
+  "kind.checklists": "As minhas tarefas",
+  "kind.accounts": "Contas",
+  "intro": "Escolha um tipo de dados acima e depois Exporte os itens marcados (ou tudo, se nenhum estiver marcado) como ficheiro JSON — ou Importe um de volta e reveja o que contém antes de confirmar.",
+  "exportCount": "Exportar ({count})",
+  "accountsNeedPin": "Defina primeiro um PIN no separador Contas para exportar ou importar contas.",
+  "pinPlaceholder": "Introduza o seu PIN para exportar",
+  "pinAria": "PIN para exportar contas",
+  "confirmExport": "Confirmar exportação",
+  "importHeading": { "one": "Importar {count} item", "other": "Importar {count} itens" },
+  "importHint": "Tudo o que for encontrado no ficheiro fica selecionado por predefinição — desmarque abaixo o que não pretende importar.",
+  "someExist": "Alguns já existem:",
+  "modeOption.overwrite": "Substituir existentes",
+  "modeOption.keepBoth": "Manter ambos",
+  "importDefaultPassword": "Importar também a palavra-passe predefinida (substitui a atual)",
+  "selectGroup": "Selecionar/desmarcar todo este grupo",
+  "exists": "existe",
+  "importCount": "Importar {count}",
+  "accountsHint": "Marque contas individuais para exportar apenas essas, ou a caixa de um grupo para selecionar tudo o que contém — deixe tudo desmarcado para exportar todas.",
+  "selectForExport": "Selecionar para exportação",
+  "selectFolderForExport": "Selecionar a pasta e os respetivos scripts para exportação",
+  "selectGroupForExport": "Selecionar/desmarcar todo este grupo para exportação",
+  "defaultGroup": "Predefinido",
+  "untitled": "(sem título)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Ainda não há scripts guardados.",
+  "empty.profiles": "Ainda não há perfis guardados.",
+  "empty.queryParams": "Ainda não há conjuntos de parâmetros de consulta guardados.",
+  "empty.notes": "Ainda não há notas guardadas.",
+  "empty.checklists": "Ainda não há tarefas guardadas.",
+  "empty.accounts": "Ainda não há contas guardadas.",
+  "exported.scripts": {
+    "one": "{count} script exportado.",
+    "other": "{count} scripts exportados."
+  },
+  "exported.profiles": {
+    "one": "{count} perfil exportado.",
+    "other": "{count} perfis exportados."
+  },
+  "exported.queryParams": {
+    "one": "{count} conjunto de parâmetros de consulta exportado.",
+    "other": "{count} conjuntos de parâmetros de consulta exportados."
+  },
+  "exported.notes": { "one": "{count} nota exportada.", "other": "{count} notas exportadas." },
+  "exported.checklists": {
+    "one": "{count} lista de verificação exportada.",
+    "other": "{count} listas de verificação exportadas."
+  },
+  "exported.accounts": {
+    "one": "{count} conta exportada.",
+    "other": "{count} contas exportadas."
+  },
+  "mode.overwrite": "substituir",
+  "mode.keepBoth": "manter ambos",
+  "imported.scripts": {
+    "one": "{count} script importado ({mode}).",
+    "other": "{count} scripts importados ({mode})."
+  },
+  "imported.profiles": {
+    "one": "{count} perfil importado ({mode}).",
+    "other": "{count} perfis importados ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "{count} conjunto de parâmetros de consulta importado ({mode}).",
+    "other": "{count} conjuntos de parâmetros de consulta importados ({mode})."
+  },
+  "imported.notes": {
+    "one": "{count} nota importada ({mode}).",
+    "other": "{count} notas importadas ({mode})."
+  },
+  "imported.checklists": {
+    "one": "{count} lista de verificação importada ({mode}).",
+    "other": "{count} listas de verificação importadas ({mode})."
+  },
+  "imported.accounts": {
+    "one": "{count} conta importada.",
+    "other": "{count} contas importadas."
+  }
+}

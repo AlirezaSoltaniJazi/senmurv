@@ -1,5 +1,10 @@
+import EN from '@/locales/en/errors-import.json';
+import { failureFactory } from '@/shared/errors';
 import type { Result, SavedScript } from '@/shared/types';
 import { newId } from '@/utils/id';
+
+/** Coded, translatable import failures (see src/locales/en/errors-import.json). */
+const fail = failureFactory('errors-import', EN);
 
 export const SCRIPTS_SCHEMA_VERSION = 1;
 
@@ -41,14 +46,14 @@ export function serializeScripts(scripts: SavedScript[]): string {
 
 function validateScript(value: unknown, index: number): Result<ImportedScript> {
   if (typeof value !== 'object' || value === null) {
-    return { ok: false, error: `scripts[${index}] must be an object` };
+    return fail('field.mustBeObject', { path: `scripts[${index}]` });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.name !== 'string' || v.name.trim().length === 0) {
-    return { ok: false, error: `scripts[${index}].name must be a non-empty string` };
+    return fail('field.mustBeNonEmptyString', { path: `scripts[${index}].name` });
   }
   if (typeof v.code !== 'string') {
-    return { ok: false, error: `scripts[${index}].code must be a string` };
+    return fail('field.mustBeString', { path: `scripts[${index}].code` });
   }
   const out: ImportedScript = { name: v.name, code: v.code };
   if (typeof v.id === 'string') out.id = v.id;
@@ -70,7 +75,7 @@ export function parseScriptsImport(text: string): Result<ImportedScript[]> {
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: `Not valid JSON: ${(err as Error).message}` };
+    return fail('json.invalid', { detail: (err as Error).message });
   }
 
   let rawList: unknown[];
@@ -79,17 +84,17 @@ export function parseScriptsImport(text: string): Result<ImportedScript[]> {
   } else if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.schemaVersion !== undefined && obj.schemaVersion !== SCRIPTS_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `Unsupported schemaVersion: expected ${SCRIPTS_SCHEMA_VERSION}, got ${String(obj.schemaVersion)}`,
-      };
+      return fail('schema.unsupported', {
+        expected: SCRIPTS_SCHEMA_VERSION,
+        got: String(obj.schemaVersion),
+      });
     }
     if (!Array.isArray(obj.scripts)) {
-      return { ok: false, error: 'No "scripts" array found in the file.' };
+      return fail('bundle.noArray', { field: 'scripts' });
     }
     rawList = obj.scripts;
   } else {
-    return { ok: false, error: 'Expected a scripts bundle or an array of scripts.' };
+    return fail('bundle.expected.scripts');
   }
 
   const scripts: ImportedScript[] = [];
@@ -99,7 +104,7 @@ export function parseScriptsImport(text: string): Result<ImportedScript[]> {
     scripts.push(r.value);
   }
   if (scripts.length === 0) {
-    return { ok: false, error: 'No scripts found to import.' };
+    return fail('empty.scripts');
   }
   return { ok: true, value: scripts };
 }

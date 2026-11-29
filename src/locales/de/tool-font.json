@@ -1,0 +1,22 @@
+{
+  "intro": "Fahre über Text, um seine Typografie und die tatsächlich gerenderte Schrift zu lesen; klicke, um ihn festzuhalten.",
+  "nothingInspected": "Noch kein Text untersucht.",
+  "locators": "Locators",
+  "source.web": "Webfont",
+  "source.local": "lokal / System",
+  "source.generic": "generischer Fallback",
+  "source.unknown": "Fallback (nicht verfügbar)",
+  "copyName": "Namen kopieren",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "Stack",
+  "row.size": "Größe",
+  "row.weight": "Stärke",
+  "row.style": "Stil",
+  "row.lineHeight": "Zeilenhöhe",
+  "row.letterSpacing": "Zeichenabstand",
+  "row.wordSpacing": "Wortabstand",
+  "row.textTransform": "Text-Transformation",
+  "row.fontVariant": "Schriftvariante",
+  "row.colour": "Farbe",
+  "cssShorthand": "CSS-Kurzschreibweise"
+}

@@ -3,11 +3,18 @@ import type { ReactElement } from 'react';
 import { browser } from '@/shared/browser-api';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
-import { buildBoundaryChecklist } from '@/shared/tools/validation-contract';
-import type { BoundaryCase, FieldContract, ToolPickData } from '@/shared/types';
+import { buildBoundaryChecklist, describePattern } from '@/shared/tools/validation-contract';
+import type { BoundaryCase, FieldConstraint, FieldContract, ToolPickData } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
 import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/LocatorSuggestions';
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
+import { useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
+
+type T = TFunction<'tool-validation'>;
+
+/** Constraints whose value is the module's literal 'yes' (a boolean attribute is present). */
+const FLAG_CONSTRAINTS = new Set(['required', 'multiple', 'readonly']);
 
 /** The validation arm of the pick union — the only one this tool handles. */
 type ValidationPick = Extract<ToolPickData, { tool: 'validation' }>;
@@ -18,38 +25,71 @@ const EXPECT_CLASS: Record<BoundaryCase['expect'], string> = {
   review: 'badge conflict',
 };
 
-function checklistText(contract: FieldContract, cases: BoundaryCase[]): string {
-  const lines = [`Validation checklist — ${contract.label}`, ''];
+/** A boundary case's label in the UI language, keyed on its stable `code`. */
+function caseLabel(c: BoundaryCase, t: T): string {
+  return t.dyn(`case.${c.code}`, c.vars);
+}
+
+function checklistText(contract: FieldContract, cases: BoundaryCase[], t: T): string {
+  const lines = [t('checklistTitle', { field: contract.label }), ''];
   for (const c of cases) {
     const ex = c.example ? `  →  ${JSON.stringify(c.example)}` : '';
-    lines.push(`[${c.expect}] ${c.label}${ex}`);
+    lines.push(`[${t.dyn(`expect.${c.expect}`)}] ${caseLabel(c, t)}${ex}`);
   }
   return lines.join('\n');
 }
 
+/** A constraint's value cell: booleans read as Yes, a pattern gets its translated gloss. */
+function ConstraintValue({ c, t }: { c: FieldConstraint; t: T }): ReactElement {
+  const tc = useT('common');
+  if (FLAG_CONSTRAINTS.has(c.name) && c.value === 'yes') return <>{tc('yes')}</>;
+  if (c.name === 'pattern') {
+    const gloss = describePattern(c.value);
+    return (
+      <>
+        <span dir="ltr">{c.value}</span>
+        <span className="dim"> — {t.dyn(`pattern.${gloss.code}`, gloss.vars)}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span dir="ltr">{c.value}</span>
+      {c.detail !== undefined && <span className="dim"> — {c.detail}</span>}
+    </>
+  );
+}
+
 function ContractView({ contract }: { contract: FieldContract }): ReactElement {
+  const t = useT('tool-validation');
   return (
     <div className="data-list">
       <div className="data-row">
-        <span className="data-key">field</span>
-        <span className="data-value">{contract.label}</span>
+        <span className="data-key">{t('row.field')}</span>
+        <span className="data-value" dir="ltr">
+          {contract.label}
+        </span>
       </div>
       {contract.validity && (
         <div className="data-row">
-          <span className="data-key">validity now</span>
+          <span className="data-key">{t('row.validityNow')}</span>
           <span className="data-value">
             {contract.validity.valid
-              ? 'valid ✓'
-              : `invalid — ${contract.validity.failing.join(', ') || 'unknown'}`}
+              ? t('valid')
+              : t('invalid', {
+                  // ValidityState flag names (valueMissing, tooLong…) are API names, kept verbatim.
+                  flags: contract.validity.failing.join(', ') || t('unknownFlag'),
+                })}
           </span>
         </div>
       )}
       {contract.constraints.map((c) => (
         <div className="data-row" key={c.name}>
-          <span className="data-key">{c.name}</span>
+          <span className="data-key" dir="ltr">
+            {c.name}
+          </span>
           <span className="data-value">
-            {c.value}
-            {c.detail !== undefined && <span className="dim"> — {c.detail}</span>}
+            <ConstraintValue c={c} t={t} />
           </span>
         </div>
       ))}
@@ -58,6 +98,7 @@ function ContractView({ contract }: { contract: FieldContract }): ReactElement {
 }
 
 export function ValidationTool(): ReactElement {
+  const t = useT('tool-validation');
   const [picked, setPicked] = useState<ValidationPick | null>(null);
   const [filter, setFilter] = useState<FrameworkFilter>('all');
 
@@ -84,40 +125,35 @@ export function ValidationTool(): ReactElement {
 
   return (
     <>
-      <p className="hint">
-        Click a form field (input, select, textarea) to read every validation rule it enforces — and
-        a suggested boundary-test checklist. Client-side, declared constraints only; the server can
-        still enforce more.
-      </p>
+      <p className="hint">{t('intro')}</p>
       {contract === null ? (
-        <p className="hint dim">No field picked yet.</p>
+        <p className="hint dim">{t('empty')}</p>
       ) : (
         <>
-          {!contract.isFormField && (
-            <p className="hint">
-              This isn’t a form field, so it declares no constraints — pick an input, select or
-              textarea.
-            </p>
-          )}
+          {!contract.isFormField && <p className="hint">{t('notFormField')}</p>}
           <ContractView contract={contract} />
 
           {cases.length > 0 && (
             <>
               <div className="row">
                 <h3 className="section-title" style={{ margin: 0 }}>
-                  Boundary checklist
+                  {t('checklist')}
                 </h3>
-                <CopyButton text={checklistText(contract, cases)} label="Copy checklist" />
+                <CopyButton text={checklistText(contract, cases, t)} label={t('copyChecklist')} />
               </div>
               <ul className="stack-list">
                 {cases.map((c, i) => (
                   <li key={i} className="stack-layer">
                     <div className="stack-head">
-                      <span className={EXPECT_CLASS[c.expect]}>{c.expect}</span>
-                      <span>{c.label}</span>
-                      {c.example ? <CopyButton text={c.example} label="Copy value" /> : null}
+                      <span className={EXPECT_CLASS[c.expect]}>{t.dyn(`expect.${c.expect}`)}</span>
+                      <span>{caseLabel(c, t)}</span>
+                      {c.example ? <CopyButton text={c.example} label={t('copyValue')} /> : null}
                     </div>
-                    {c.example ? <code className="stack-meta">{c.example}</code> : null}
+                    {c.example ? (
+                      <code className="stack-meta" dir="auto">
+                        {c.example}
+                      </code>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -126,7 +162,7 @@ export function ValidationTool(): ReactElement {
 
           {picked?.locators && (
             <>
-              <h3 className="section-title">Locators</h3>
+              <h3 className="section-title">{t('locators')}</h3>
               <FrameworkChips filter={filter} onChange={setFilter} />
               <LocatorSuggestions suggestions={picked.locators.suggestions} filter={filter} />
             </>

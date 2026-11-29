@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "Outils QA en panneau latéral : données de test, localisateurs d’éléments, scripts de page enregistrés, suivi du temps et des tâches.",
+    "description": "Store listing / chrome://extensions description (max 132 chars)."
+  }
+}

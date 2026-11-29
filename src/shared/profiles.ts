@@ -54,19 +54,30 @@ export function valuesToText(values: string[]): string {
  * Validate a draft profile. Returns the cleaned profile (trimmed name/key/path)
  * or the first problem, so the editor can block Save and say why.
  */
+/** Why a draft profile can't be saved — a stable code the UI translates. */
+export type ProfileProblem = 'name' | 'cookieName' | 'storageKey' | 'values';
+
+/** English text for each {@link ProfileProblem} (mirrored in src/locales/en/profiles.json). */
+export const PROFILE_PROBLEM_TEXT: Readonly<Record<ProfileProblem, string>> = {
+  name: 'Give the profile a name.',
+  cookieName: 'Enter a cookie name.',
+  storageKey: 'Enter a storage key.',
+  values: 'Add at least one candidate value (one per line).',
+};
+
+/** The first problem that blocks saving `draft`, or null when it is valid. */
+export function profileProblem(draft: ValueProfile): ProfileProblem | null {
+  if (draft.name.trim() === '') return 'name';
+  if (draft.key.trim() === '') return draft.target === 'cookie' ? 'cookieName' : 'storageKey';
+  if (draft.values.length === 0) return 'values';
+  return null;
+}
+
 export function validateProfile(draft: ValueProfile): Result<ValueProfile> {
+  const problem = profileProblem(draft);
+  if (problem !== null) return { ok: false, error: PROFILE_PROBLEM_TEXT[problem] };
   const name = draft.name.trim();
-  if (name === '') return { ok: false, error: 'Give the profile a name.' };
   const key = draft.key.trim();
-  if (key === '') {
-    return {
-      ok: false,
-      error: draft.target === 'cookie' ? 'Enter a cookie name.' : 'Enter a storage key.',
-    };
-  }
-  if (draft.values.length === 0) {
-    return { ok: false, error: 'Add at least one candidate value (one per line).' };
-  }
   const clean: ValueProfile = { ...draft, name, key, values: [...draft.values] };
   const path = draft.path?.trim();
   if (draft.target === 'cookie' && path) clean.path = path;

@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Esta página não é um formulário Dynamics — {xrm} não está presente, por isso não há nenhum registo para resolver. Abra um formulário model-driven e tente novamente.",
+  "intro": "Converte o registo atual no respetivo {webApiUrl} — p. ex. {example} — usando o nome do conjunto de entidades a partir de {metadata}, e não uma pluralização ingénua.",
+  "webApiUrlStrong": "URL da Dataverse Web API",
+  "resolve": "Resolver registo",
+  "resolving": "A resolver…",
+  "entity": "Entidade",
+  "recordId": "Id do registo",
+  "webApiUrl": "URL da Web API",
+  "openNewTab": "Abrir num novo separador",
+  "refusedUrl": "O navegador recusou esse URL."
+}

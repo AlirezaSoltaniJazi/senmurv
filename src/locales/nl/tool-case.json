@@ -1,0 +1,12 @@
+{
+  "intro": "Plak tekst en kies een notatie om die ter plekke om te zetten. Alles gebeurt lokaal — er wordt niets verzonden.",
+  "placeholder": "Plak of typ wat tekst…",
+  "case.upper": "HOOFDLETTERS",
+  "case.lower": "kleine letters",
+  "case.capitalized": "Elk Woord Met Hoofdletter",
+  "case.title": "Kop in Titelstijl",
+  "case.sentence": "Zin met hoofdletter",
+  "case.alternating": "aFwIsSeLeNdE lEtTeRs",
+  "case.inverse": "OmGeKeErDe LeTtErS",
+  "sample": "Voorbeeld"
+}

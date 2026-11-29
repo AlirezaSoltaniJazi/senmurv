@@ -43,6 +43,10 @@ interface RawFinding {
   confidence: FindingConfidence;
   message: string;
   howToFix: string;
+  /** Translation id when `ruleId` alone does not pin the wording (see A11yFinding.code). */
+  code?: string;
+  /** Values interpolated into the wording, for the panel's translation. */
+  vars?: Record<string, string>;
   helpUrl: string;
 }
 
@@ -371,6 +375,7 @@ const headingSkippedLevel: Rule = (root) => {
         impact: 'moderate',
         confidence: 'needs-review',
         message: `Heading level skipped (h${prev} → h${level}) — a best-practice outline check, not a strict 1.3.1 failure.`,
+        vars: { from: String(prev), to: String(level) },
         howToFix: 'Use heading levels sequentially without skipping (h2 after h1, not h3).',
         helpUrl: `${U}/info-and-relationships.html`,
       });
@@ -496,6 +501,7 @@ const nameEmptyOrGeneric: Rule = (root) => {
       impact: 'moderate' as const,
       confidence: 'needs-review' as const,
       message: `Empty or generic accessible name${name ? ` (“${name}”)` : ''} — review whether it is descriptive.`,
+      ...(name ? { code: 'name-generic', vars: { name } } : {}),
       howToFix: 'Give the element a specific, descriptive name.',
       helpUrl: `${U}/headings-and-labels.html`,
     }));
@@ -560,6 +566,7 @@ const linkGenericText: Rule = (root) =>
       impact: 'moderate' as const,
       confidence: 'needs-review' as const,
       message: `Link text is generic (“${textOf(el)}”) — its purpose may be unclear out of context.`,
+      vars: { text: textOf(el) },
       howToFix: 'Make the link text describe its destination, or add context via aria-label.',
       helpUrl: `${U}/link-purpose-in-context.html`,
     }));
@@ -758,6 +765,7 @@ const ariaRoleInvalid: Rule = (root) =>
       impact: 'serious' as const,
       confidence: 'violation' as const,
       message: `role="${el.getAttribute('role') ?? ''}" is not a valid ARIA role.`,
+      vars: { role: el.getAttribute('role') ?? '' },
       howToFix: "Use a valid ARIA role, or remove the role to keep the element's native semantics.",
       helpUrl: `${U}/name-role-value.html`,
     }));
@@ -803,6 +811,7 @@ const ariaRequiredAttr: Rule = (root) => {
         confidence: 'violation',
         message: `role="${role}" is missing required ARIA attribute(s): ${missing.join(', ')}.`,
         howToFix: `Add ${missing.join(' and ')} to the element.`,
+        vars: { role, attrs: missing.join(', ') },
         helpUrl: `${U}/name-role-value.html`,
       });
     }
@@ -829,6 +838,7 @@ const ariaRefBroken: Rule = (root) => {
         confidence,
         message: `${attr}="${el.getAttribute(attr) ?? ''}" points to id(s) that do not exist (${missing.join(', ')}).`,
         howToFix: `Point ${attr} at the id of an element that exists on the page.`,
+        vars: { attr, value: el.getAttribute(attr) ?? '', ids: missing.join(', ') },
         helpUrl: `${U}/name-role-value.html`,
       });
     }
@@ -876,6 +886,7 @@ const ariaRefDuplicateId: Rule = (root) => {
         impact: 'serious',
         confidence: 'violation',
         message: `id="${id}" appears more than once and is targeted by an ARIA/for reference — the reference is ambiguous.`,
+        vars: { id },
         howToFix: 'Make the referenced id unique on the page.',
         helpUrl: `${U}/name-role-value.html`,
       });
@@ -926,6 +937,7 @@ const htmlLangInvalid: Rule = (root) => {
       impact: 'moderate' as const,
       confidence: 'violation' as const,
       message: `<html lang="${lang}"> is not a valid language tag.`,
+      vars: { lang },
       howToFix: 'Use a valid BCP-47 tag, e.g. lang="en" or lang="en-GB".',
       helpUrl: `${U}/language-of-page.html`,
     },
@@ -943,6 +955,7 @@ const langPartInvalid: Rule = (root) =>
       impact: 'moderate' as const,
       confidence: 'needs-review' as const,
       message: `lang="${el.getAttribute('lang') ?? ''}" on this passage is not a valid BCP-47 tag. (Untagged foreign passages need manual review.)`,
+      vars: { lang: el.getAttribute('lang') ?? '' },
       howToFix: 'Use a valid BCP-47 language tag on the passage.',
       helpUrl: `${U}/language-of-parts.html`,
     }));
@@ -1027,7 +1040,8 @@ function contrastRule(level: 'AA' | 'AAA'): Rule {
             reviewContrast(
               el,
               level,
-              'Text colour is not sRGB-parseable — check contrast manually.'
+              'Text colour is not sRGB-parseable — check contrast manually.',
+              'contrast-unparseable'
             )
           );
         }
@@ -1063,6 +1077,8 @@ function contrastRule(level: 'AA' | 'AAA'): Rule {
         impact: level === 'AA' ? 'serious' : 'moderate',
         confidence,
         message: `Text contrast ${v.ratio}:1 is below the ${level} minimum of ${threshold}:1 for ${size} text.`,
+        code: v.isLargeText ? 'contrast-large' : 'contrast-normal',
+        vars: { ratio: String(v.ratio), level, threshold },
         howToFix: 'Darken the text or lighten the background until the ratio meets the threshold.',
         helpUrl: `${U}/${level === 'AA' ? 'contrast-minimum' : 'contrast-enhanced'}.html`,
       });
@@ -1071,7 +1087,12 @@ function contrastRule(level: 'AA' | 'AAA'): Rule {
   };
 }
 
-function reviewContrast(el: Element, level: 'AA' | 'AAA', message: string): RawFinding {
+function reviewContrast(
+  el: Element,
+  level: 'AA' | 'AAA',
+  message: string,
+  code: string
+): RawFinding {
   return {
     el,
     ruleId: level === 'AA' ? 'contrast-text-aa' : 'contrast-text-aaa',
@@ -1081,6 +1102,7 @@ function reviewContrast(el: Element, level: 'AA' | 'AAA', message: string): RawF
     confidence: 'needs-review',
     message,
     howToFix: 'Verify the text/background contrast manually.',
+    code,
     helpUrl: `${U}/${level === 'AA' ? 'contrast-minimum' : 'contrast-enhanced'}.html`,
   };
 }
@@ -1184,6 +1206,8 @@ export function runA11yRules(
         confidence: f.confidence,
         message: f.message,
         howToFix: f.howToFix,
+        ...(f.code !== undefined ? { code: f.code } : {}),
+        ...(f.vars !== undefined ? { vars: f.vars } : {}),
         helpUrl: f.helpUrl,
         target: describeTarget(f.el, root),
         index,

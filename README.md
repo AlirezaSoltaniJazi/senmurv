@@ -26,7 +26,7 @@ Writing browser tests means constantly answering the same questions: _what's a s
 
 ### 🎲 Generate Random Data
 
-Locale-aware test data via [`@faker-js/faker`](https://fakerjs.dev/) — first/last name, phone, address, postal code, region/county, email, date of birth. Switch **country/locale** (15 supported — UK, US, Portugal, Belgium, Netherlands, Switzerland, Germany, Italy, France, Spain, Norway, Sweden, Finland, Czech Republic, Austria), toggle **phone country code** on/off, copy any field, or regenerate.
+Locale-aware test data via [`@faker-js/faker`](https://fakerjs.dev/) — first/last name, phone, address, postal code, region/county, email, date of birth. Switch **country/locale** (16 supported — UK, US, Iran, Portugal, Belgium, Netherlands, Switzerland, Germany, Italy, France, Spain, Norway, Sweden, Finland, Czech Republic, Austria), toggle **phone country code** on/off, copy any field, or regenerate.
 
 ### 🎯 Find Element Locator
 
@@ -71,6 +71,10 @@ Plan work as **checklists** — a task with a subtask checkbox list, a per-task 
 ### 🗒️ Notes
 
 Jot down quick free-form notes (optional title + body), newest first.
+
+### 🌐 Languages
+
+The panel is available in **English, Persian (فارسی), Arabic (العربية), Portuguese, Dutch, German, Italian, French, Spanish, Norwegian, Swedish, Finnish and Czech** — pick one in **Settings › Appearance › Language**. Persian and Arabic switch the panel to right-to-left. Translations other than English are machine-generated and not yet reviewed by native speakers; corrections are welcome (see [src/locales/README.md](src/locales/README.md)).
 
 ### 🔍 Search & 📖 Guide
 

@@ -1,0 +1,19 @@
+{
+  "locale": "الإعدادات المحلية",
+  "regenerate": "إعادة التوليد",
+  "phoneWithCode": "الهاتف مع رمز البلد ({code})",
+  "randomNumberLength": "طول الرقم العشوائي",
+  "field.firstName": "الاسم الأول",
+  "field.lastName": "اسم العائلة",
+  "field.phone": "الهاتف",
+  "field.address": "العنوان",
+  "field.city": "المدينة",
+  "field.postalCode": "الرمز البريدي",
+  "field.region": "المنطقة / المقاطعة",
+  "field.email": "البريد الإلكتروني",
+  "field.dateOfBirth": "تاريخ الميلاد",
+  "field.uuid": "UUID",
+  "field.randomNumber": "رقم عشوائي",
+  "phoneNoCode": "بدون رمز",
+  "phoneWithCodeShort": "+الرمز"
+}

@@ -1,0 +1,12 @@
+{
+  "intro": "Text einfügen und dann eine Schreibweise wählen, um ihn direkt umzuwandeln. Alles läuft lokal – nichts wird irgendwohin gesendet.",
+  "placeholder": "Text einfügen oder eingeben …",
+  "case.upper": "GROSSBUCHSTABEN",
+  "case.lower": "kleinbuchstaben",
+  "case.capitalized": "Jedes Wort Groß",
+  "case.title": "Titel-Schreibweise",
+  "case.sentence": "Satzanfang groß",
+  "case.alternating": "aBwEcHsElNd",
+  "case.inverse": "InVeRtIeRt",
+  "sample": "Beispiel"
+}

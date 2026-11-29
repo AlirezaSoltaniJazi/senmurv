@@ -1,0 +1,19 @@
+{
+  "locale": "Locale",
+  "regenerate": "Neu generieren",
+  "phoneWithCode": "Telefon mit Ländervorwahl ({code})",
+  "randomNumberLength": "Länge der Zufallszahl",
+  "field.firstName": "Vorname",
+  "field.lastName": "Nachname",
+  "field.phone": "Telefon",
+  "field.address": "Adresse",
+  "field.city": "Stadt",
+  "field.postalCode": "Postleitzahl",
+  "field.region": "Region / Bezirk",
+  "field.email": "E-Mail",
+  "field.dateOfBirth": "Geburtsdatum",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Zufallszahl",
+  "phoneNoCode": "Ohne Vorwahl",
+  "phoneWithCodeShort": "+Vorwahl"
+}

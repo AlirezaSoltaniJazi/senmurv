@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
-import { groupAccounts } from '@/shared/accounts';
+import { DEFAULT_GROUP_NAME, groupAccounts } from '@/shared/accounts';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import {
@@ -30,7 +30,6 @@ import type {
   ImportedProfile,
   ImportedQueryParamSet,
 } from '@/shared/data-io';
-import { PROFILE_TARGET_LABELS } from '@/shared/profiles';
 import {
   applyScriptImport,
   buildScriptTree,
@@ -44,11 +43,14 @@ import type {
   AccountsLockState,
   Checklist,
   Note,
+  ProfileTarget,
   Result,
   SavedScript,
   ValueProfile,
 } from '@/shared/types';
 import type { QueryParamSet } from '@/shared/tools/query-params';
+import type { MessageKey } from '@/shared/i18n/catalog';
+import { useErrorText, useT } from '@/sidepanel/i18n';
 
 interface Props {
   /** Bumped by the header refresh button to re-pull data from storage. */
@@ -57,14 +59,21 @@ interface Props {
 
 type Kind = 'scripts' | 'profiles' | 'queryParams' | 'notes' | 'checklists' | 'accounts';
 
-const KINDS: { key: Kind; label: string }[] = [
-  { key: 'scripts', label: 'Scripts' },
-  { key: 'profiles', label: 'Profiles' },
-  { key: 'queryParams', label: 'Query params' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'checklists', label: 'My Tasks' },
-  { key: 'accounts', label: 'Accounts' },
+const KINDS: { key: Kind; label: MessageKey<'dataio'> }[] = [
+  { key: 'scripts', label: 'kind.scripts' },
+  { key: 'profiles', label: 'kind.profiles' },
+  { key: 'queryParams', label: 'kind.queryParams' },
+  { key: 'notes', label: 'kind.notes' },
+  { key: 'checklists', label: 'kind.checklists' },
+  { key: 'accounts', label: 'kind.accounts' },
 ];
+
+/** Catalog key for the store a value profile drives (shown next to its name). */
+const PROFILE_TARGET_KEYS: Record<ProfileTarget, MessageKey<'dataio'>> = {
+  cookie: 'target.cookie',
+  local: 'target.local',
+  session: 'target.session',
+};
 
 /** A staged import, tagged with the kind it was parsed as (so a kind switch can't mix them up). */
 type PendingImport =
@@ -74,6 +83,8 @@ type PendingImport =
   | { kind: 'notes'; items: ImportedNote[] }
   | { kind: 'checklists'; items: ImportedChecklist[] }
   | { kind: 'accounts'; items: ImportedAccount[]; defaultPassword?: string };
+
+type FileInputEvent = ChangeEvent<HTMLInputElement>;
 
 /** One row in the staged-import panel. */
 interface PendingRow {
@@ -99,6 +110,9 @@ function download(json: string, filename: string): void {
 }
 
 export function DataIOTab({ reloadNonce }: Props): ReactElement {
+  const t = useT('dataio');
+  const tc = useT('common');
+  const errorText = useErrorText();
   const [kind, setKind] = useState<Kind>('scripts');
   const [scripts, setScripts] = useState<SavedScript[]>([]);
   const [profiles, setProfiles] = useState<ValueProfile[]>([]);
@@ -252,35 +266,35 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
           )
         : scripts;
     download(serializeScripts(chosen), 'senmurv-scripts.json');
-    setStatus(`Exported ${chosen.length} script(s).`);
+    setStatus(t('exported.scripts', { count: chosen.length }));
   }
 
   function exportProfiles(): void {
     setError(null);
     const chosen = selected.size > 0 ? profiles.filter((p) => selected.has(p.id)) : profiles;
     download(serializeProfiles(chosen), 'senmurv-profiles.json');
-    setStatus(`Exported ${chosen.length} profile(s).`);
+    setStatus(t('exported.profiles', { count: chosen.length }));
   }
 
   function exportQueryParamSets(): void {
     setError(null);
     const chosen = selected.size > 0 ? sets.filter((s) => selected.has(s.id)) : sets;
     download(serializeQueryParamSets(chosen), 'senmurv-query-params.json');
-    setStatus(`Exported ${chosen.length} query-param set(s).`);
+    setStatus(t('exported.queryParams', { count: chosen.length }));
   }
 
   function exportNotes(): void {
     setError(null);
     const chosen = selected.size > 0 ? notes.filter((n) => selected.has(n.id)) : notes;
     download(serializeNotes(chosen), 'senmurv-notes.json');
-    setStatus(`Exported ${chosen.length} note(s).`);
+    setStatus(t('exported.notes', { count: chosen.length }));
   }
 
   function exportChecklists(): void {
     setError(null);
     const chosen = selected.size > 0 ? checklists.filter((c) => selected.has(c.id)) : checklists;
     download(serializeChecklists(chosen), 'senmurv-checklists.json');
-    setStatus(`Exported ${chosen.length} checklist(s).`);
+    setStatus(t('exported.checklists', { count: chosen.length }));
   }
 
   function exportCurrent(): void {
@@ -338,7 +352,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       serializeAccountsExport(res.value.accounts, res.value.defaultPassword),
       'senmurv-accounts.json'
     );
-    setStatus(`Exported ${res.value.accounts.length} account(s).`);
+    setStatus(t('exported.accounts', { count: res.value.accounts.length }));
   }
 
   function currentCount(): number {
@@ -360,7 +374,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
 
   // ── Import ──────────────────────────────────────────────────────────────────
 
-  async function onImportFile(e: ChangeEvent<HTMLInputElement>): Promise<void> {
+  async function onImportFile(e: FileInputEvent): Promise<void> {
     setError(null);
     setStatus(null);
     const file = e.target.files?.[0];
@@ -371,7 +385,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'scripts': {
         const parsed = parseScriptsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'scripts', items: parsed.value });
@@ -381,7 +395,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'profiles': {
         const parsed = parseProfilesImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'profiles', items: parsed.value });
@@ -391,7 +405,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'queryParams': {
         const parsed = parseQueryParamSetsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'queryParams', items: parsed.value });
@@ -401,7 +415,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'notes': {
         const parsed = parseNotesImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'notes', items: parsed.value });
@@ -411,7 +425,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'checklists': {
         const parsed = parseChecklistsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'checklists', items: parsed.value });
@@ -421,7 +435,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'accounts': {
         const parsed = parseAccountsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         const next: PendingImport = { kind: 'accounts', items: parsed.value.accounts };
@@ -447,7 +461,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'profiles':
         return p.items.map((imp, i) => ({
           key: `${imp.name}-${i}`,
-          label: `${imp.name} (${PROFILE_TARGET_LABELS[imp.target]})`,
+          label: profileLabel(imp.name, imp.target),
           conflict: profileImportConflicts(profiles, imp),
         }));
       case 'queryParams':
@@ -459,7 +473,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'notes':
         return p.items.map((imp, i) => ({
           key: `${imp.title}-${i}`,
-          label: imp.title.trim() === '' ? '(untitled)' : imp.title,
+          label: imp.title.trim() === '' ? t('untitled') : imp.title,
           conflict: noteImportConflicts(notes, imp),
         }));
       case 'checklists':
@@ -518,6 +532,16 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
     setPendingSel([]);
   }
 
+  /** The chosen conflict mode, as shown inside the "Imported …" status. */
+  function modeLabel(): string {
+    return importMode === 'overwrite' ? t('mode.overwrite') : t('mode.keepBoth');
+  }
+
+  /** "Name (Cookie)" — a profile's name with the store it drives. */
+  function profileLabel(name: string, target: ProfileTarget): string {
+    return t('profileLabel', { name, target: t(PROFILE_TARGET_KEYS[target]) });
+  }
+
   async function confirmImport(): Promise<void> {
     if (!pending) return;
     const now = Date.now();
@@ -540,7 +564,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         }
         setScripts(res.value);
         cancelImport();
-        setStatus(`Imported ${chosen.length} script(s) (${importMode}).`);
+        setStatus(t('imported.scripts', { count: chosen.length, mode: modeLabel() }));
         return;
       }
       case 'profiles': {
@@ -560,7 +584,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         }
         setProfiles(res.value);
         cancelImport();
-        setStatus(`Imported ${chosen.length} profile(s) (${importMode}).`);
+        setStatus(t('imported.profiles', { count: chosen.length, mode: modeLabel() }));
         return;
       }
       case 'queryParams': {
@@ -580,7 +604,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         }
         setSets(res.value);
         cancelImport();
-        setStatus(`Imported ${chosen.length} query-param set(s) (${importMode}).`);
+        setStatus(t('imported.queryParams', { count: chosen.length, mode: modeLabel() }));
         return;
       }
       case 'notes': {
@@ -600,7 +624,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         }
         setNotes(res.value);
         cancelImport();
-        setStatus(`Imported ${chosen.length} note(s) (${importMode}).`);
+        setStatus(t('imported.notes', { count: chosen.length, mode: modeLabel() }));
         return;
       }
       case 'checklists': {
@@ -620,7 +644,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         }
         setChecklists(res.value);
         cancelImport();
-        setStatus(`Imported ${chosen.length} checklist(s) (${importMode}).`);
+        setStatus(t('imported.checklists', { count: chosen.length, mode: modeLabel() }));
         return;
       }
       case 'accounts': {
@@ -645,7 +669,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         }
         setAccounts(res.value);
         cancelImport();
-        setStatus(`Imported ${chosen.length} account(s).`);
+        setStatus(t('imported.accounts', { count: chosen.length }));
         return;
       }
     }
@@ -664,9 +688,11 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
               type="checkbox"
               checked={selected.has(row.id)}
               onChange={() => toggleSelect(row.id)}
-              title="Select for export"
+              title={t('selectForExport')}
             />
-            <span className="script-name">{row.label}</span>
+            <span className="script-name" dir="auto">
+              {row.label}
+            </span>
           </li>
         ))}
       </ul>
@@ -678,7 +704,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
     const tree = buildScriptTree(scripts);
     return (
       <ul className="script-list">
-        {scripts.length === 0 && <li className="hint">No saved scripts yet.</li>}
+        {scripts.length === 0 && <li className="hint">{t('empty.scripts')}</li>}
         {tree.map((g) => (
           <Fragment key={g.parent.id}>
             <li className="script-row">
@@ -693,13 +719,9 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                       )
                     : toggleSelect(g.parent.id)
                 }
-                title={
-                  g.parent.isFolder
-                    ? 'Select folder and its scripts for export'
-                    : 'Select for export'
-                }
+                title={g.parent.isFolder ? t('selectFolderForExport') : t('selectForExport')}
               />
-              <span className="script-name">
+              <span className="script-name" dir="auto">
                 {g.parent.isFolder && (
                   <span className="folder-icon" aria-hidden="true">
                     📁
@@ -715,9 +737,11 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                   type="checkbox"
                   checked={selected.has(c.id)}
                   onChange={() => toggleSelect(c.id)}
-                  title="Select for export"
+                  title={t('selectForExport')}
                 />
-                <span className="script-name">{c.name}</span>
+                <span className="script-name" dir="auto">
+                  {c.name}
+                </span>
               </li>
             ))}
           </Fragment>
@@ -730,7 +754,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
    *  checkbox selects/deselects every account in it at once. */
   function renderAccountsList(): ReactElement {
     if (accounts.length === 0) {
-      return <p className="hint">No saved accounts yet.</p>;
+      return <p className="hint">{t('empty.accounts')}</p>;
     }
     return (
       <ul className="script-list">
@@ -744,9 +768,11 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                   type="checkbox"
                   checked={allSelected}
                   onChange={() => toggleSelectGroup(ids)}
-                  title="Select/deselect this whole group for export"
+                  title={t('selectGroupForExport')}
                 />
-                <span className="folder-name script-name">{group.name}</span>
+                <span className="folder-name script-name" dir="auto">
+                  {group.name === DEFAULT_GROUP_NAME ? t('defaultGroup') : group.name}
+                </span>
                 <span className="dim">{ids.length}</span>
               </li>
               {group.accounts.map((a) => (
@@ -755,9 +781,11 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                     type="checkbox"
                     checked={selected.has(a.id)}
                     onChange={() => toggleSelect(a.id)}
-                    title="Select for export"
+                    title={t('selectForExport')}
                   />
-                  <span className="script-name">{a.name || a.address}</span>
+                  <span className="script-name" dir="auto">
+                    {a.name || a.address}
+                  </span>
                 </li>
               ))}
             </Fragment>
@@ -775,24 +803,24 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
         return renderFlatList(
           profiles.map((p) => ({
             id: p.id,
-            label: `${p.name} (${PROFILE_TARGET_LABELS[p.target]})`,
+            label: profileLabel(p.name, p.target),
           })),
-          'No saved profiles yet.'
+          t('empty.profiles')
         );
       case 'queryParams':
         return renderFlatList(
           sets.map((s) => ({ id: s.id, label: s.name })),
-          'No saved query-param sets yet.'
+          t('empty.queryParams')
         );
       case 'notes':
         return renderFlatList(
-          notes.map((n) => ({ id: n.id, label: n.title.trim() === '' ? '(untitled)' : n.title })),
-          'No saved notes yet.'
+          notes.map((n) => ({ id: n.id, label: n.title.trim() === '' ? t('untitled') : n.title })),
+          t('empty.notes')
         );
       case 'checklists':
         return renderFlatList(
           checklists.map((c) => ({ id: c.id, label: c.title })),
-          'No saved tasks yet.'
+          t('empty.checklists')
         );
       case 'accounts':
         return renderAccountsList();
@@ -805,7 +833,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
   const rows = useMemo(
     () => (pending ? pendingRows(pending) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pending, scripts, profiles, sets, notes, checklists, accounts]
+    [pending, scripts, profiles, sets, notes, checklists, accounts, t]
   );
   const hasConflicts = rows.some((r) => r.conflict);
   const selectedInPending = pendingSel.filter(Boolean).length;
@@ -830,16 +858,13 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
               className={kind === k.key ? 'chip active' : 'chip'}
               onClick={() => setKind(k.key)}
             >
-              {k.label}
+              {t(k.label)}
             </button>
           ))}
         </div>
       </div>
 
-      <p className="hint">
-        Pick a data type above, then Export the checked items (or everything, if none are checked)
-        as a JSON file — or Import one back in and review what it contains before confirming.
-      </p>
+      <p className="hint">{t('intro')}</p>
 
       <div className="row">
         <button
@@ -847,14 +872,14 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
           onClick={handleExportClick}
           disabled={currentCount() === 0 || (kind === 'accounts' && !accountsLockState?.isPinSet)}
         >
-          Export{selected.size ? ` (${selected.size})` : ''}
+          {selected.size ? t('exportCount', { count: selected.size }) : tc('export')}
         </button>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={kind === 'accounts' && !accountsLockState?.isPinSet}
         >
-          Import
+          {tc('import')}
         </button>
         <input
           ref={fileInputRef}
@@ -866,7 +891,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       </div>
 
       {kind === 'accounts' && !accountsLockState?.isPinSet && (
-        <p className="hint">Set a PIN in the Accounts tab first to export or import accounts.</p>
+        <p className="hint">{t('accountsNeedPin')}</p>
       )}
 
       {showExportPin && (
@@ -875,8 +900,8 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
             className="name-input"
             type="password"
             inputMode="numeric"
-            placeholder="Enter your PIN to export"
-            aria-label="PIN to export accounts"
+            placeholder={t('pinPlaceholder')}
+            aria-label={t('pinAria')}
             value={exportPin}
             onChange={(e) => setExportPin(e.target.value)}
             onKeyDown={(e) => {
@@ -884,7 +909,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
             }}
           />
           <button type="button" className="primary" onClick={() => void confirmExportAccounts()}>
-            Confirm export
+            {t('confirmExport')}
           </button>
           <button
             type="button"
@@ -893,21 +918,18 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
               setExportPin('');
             }}
           >
-            Cancel
+            {tc('cancel')}
           </button>
         </div>
       )}
 
       {pending && (
         <div className="import-panel">
-          <h3 className="section-title">Import {pending.items.length} item(s)</h3>
-          <p className="hint">
-            Everything found in the file is selected by default — uncheck anything below you don't
-            want to import.
-          </p>
+          <h3 className="section-title">{t('importHeading', { count: pending.items.length })}</h3>
+          <p className="hint">{t('importHint')}</p>
           {hasConflicts && pending.kind !== 'accounts' && (
             <div className="row">
-              <span className="field-label">Some already exist:</span>
+              <span className="field-label">{t('someExist')}</span>
               <label className="checkbox-inline">
                 <input
                   type="radio"
@@ -915,7 +937,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                   checked={importMode === 'overwrite'}
                   onChange={() => setImportMode('overwrite')}
                 />
-                Overwrite existing
+                {t('modeOption.overwrite')}
               </label>
               <label className="checkbox-inline">
                 <input
@@ -924,7 +946,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                   checked={importMode === 'keep-both'}
                   onChange={() => setImportMode('keep-both')}
                 />
-                Keep both
+                {t('modeOption.keepBoth')}
               </label>
             </div>
           )}
@@ -935,7 +957,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                 checked={importDefaultPassword}
                 onChange={(e) => setImportDefaultPassword(e.target.checked)}
               />
-              Also import the default password (overwrites the current one)
+              {t('importDefaultPassword')}
             </label>
           )}
           {pending.kind === 'accounts' ? (
@@ -950,9 +972,11 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                         type="checkbox"
                         checked={allSelected}
                         onChange={() => toggleGroupSelection(indices)}
-                        title="Select/deselect this whole group"
+                        title={t('selectGroup')}
                       />
-                      <span className="folder-name script-name">{group.name}</span>
+                      <span className="folder-name script-name" dir="auto">
+                        {group.name === DEFAULT_GROUP_NAME ? t('defaultGroup') : group.name}
+                      </span>
                       <span className="dim">{indices.length}</span>
                     </li>
                     {indices.map((i) => {
@@ -964,8 +988,10 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                             checked={pendingSel[i] ?? false}
                             onChange={() => togglePending(i)}
                           />
-                          <span className="script-name">{row.label}</span>
-                          {row.conflict && <span className="badge conflict">exists</span>}
+                          <span className="script-name" dir="auto">
+                            {row.label}
+                          </span>
+                          {row.conflict && <span className="badge conflict">{t('exists')}</span>}
                         </li>
                       );
                     })}
@@ -982,29 +1008,26 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
                     checked={pendingSel[i] ?? false}
                     onChange={() => togglePending(i)}
                   />
-                  <span className="script-name">{row.label}</span>
-                  {row.conflict && <span className="badge conflict">exists</span>}
+                  <span className="script-name" dir="auto">
+                    {row.label}
+                  </span>
+                  {row.conflict && <span className="badge conflict">{t('exists')}</span>}
                 </li>
               ))}
             </ul>
           )}
           <div className="row">
             <button type="button" className="primary" onClick={() => void confirmImport()}>
-              Import {selectedInPending}
+              {t('importCount', { count: selectedInPending })}
             </button>
             <button type="button" onClick={cancelImport}>
-              Cancel
+              {tc('cancel')}
             </button>
           </div>
         </div>
       )}
 
-      {kind === 'accounts' && (
-        <p className="hint">
-          Check individual accounts to export just those, or a group's box to select everything in
-          it — leave everything unchecked to export all.
-        </p>
-      )}
+      {kind === 'accounts' && <p className="hint">{t('accountsHint')}</p>}
       {renderList()}
 
       {status && <p className="status">{status}</p>}

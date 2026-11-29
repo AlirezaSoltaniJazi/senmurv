@@ -1,0 +1,18 @@
+{
+  "confirmOpen": {
+    "one": "Abrir {count} novo separador?",
+    "other": "Abrir {count} novos separadores?"
+  },
+  "opened": { "one": "{count} separador aberto.", "other": "{count} separadores abertos." },
+  "openedWithFailures": {
+    "one": "{count} separador aberto; {failed} com falha: {urls}",
+    "other": "{count} separadores abertos; {failed} com falha: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} linha parece inválida e será ignorada: {lines}",
+    "other": "{count} linhas parecem inválidas e serão ignoradas: {lines}"
+  },
+  "opening": "A abrir…",
+  "open": { "one": "Abrir {count} separador", "other": "Abrir {count} separadores" },
+  "sample": "Exemplo"
+}

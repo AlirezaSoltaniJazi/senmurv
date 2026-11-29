@@ -1,0 +1,89 @@
+{
+  "kind.scripts": "Skripte",
+  "kind.profiles": "Profile",
+  "kind.queryParams": "Query-Parameter",
+  "kind.notes": "Notizen",
+  "kind.checklists": "Meine Aufgaben",
+  "kind.accounts": "Konten",
+  "intro": "Wähle oben einen Datentyp und exportiere dann die markierten Einträge (oder alles, wenn nichts markiert ist) als JSON-Datei – oder importiere eine Datei und prüfe ihren Inhalt, bevor du bestätigst.",
+  "exportCount": "Exportieren ({count})",
+  "accountsNeedPin": "Lege zuerst im Tab „Konten“ eine PIN fest, um Konten zu exportieren oder zu importieren.",
+  "pinPlaceholder": "PIN zum Exportieren eingeben",
+  "pinAria": "PIN zum Exportieren der Konten",
+  "confirmExport": "Export bestätigen",
+  "importHeading": {
+    "one": "{count} Eintrag importieren",
+    "other": "{count} Einträge importieren"
+  },
+  "importHint": "Alles aus der Datei ist standardmäßig ausgewählt – entferne unten das Häkchen bei allem, was du nicht importieren willst.",
+  "someExist": "Einige existieren bereits:",
+  "modeOption.overwrite": "Vorhandene überschreiben",
+  "modeOption.keepBoth": "Beide behalten",
+  "importDefaultPassword": "Auch das Standardpasswort importieren (überschreibt das aktuelle)",
+  "selectGroup": "Diese ganze Gruppe aus-/abwählen",
+  "exists": "existiert",
+  "importCount": "{count} importieren",
+  "accountsHint": "Markiere einzelne Konten, um nur diese zu exportieren, oder das Kästchen einer Gruppe, um alles darin auszuwählen – lass alles unmarkiert, um alles zu exportieren.",
+  "selectForExport": "Für den Export auswählen",
+  "selectFolderForExport": "Ordner und seine Skripte für den Export auswählen",
+  "selectGroupForExport": "Diese ganze Gruppe für den Export aus-/abwählen",
+  "defaultGroup": "Standard",
+  "untitled": "(ohne Titel)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Noch keine gespeicherten Skripte.",
+  "empty.profiles": "Noch keine gespeicherten Profile.",
+  "empty.queryParams": "Noch keine gespeicherten Query-Parameter-Sets.",
+  "empty.notes": "Noch keine gespeicherten Notizen.",
+  "empty.checklists": "Noch keine gespeicherten Aufgaben.",
+  "empty.accounts": "Noch keine gespeicherten Konten.",
+  "exported.scripts": {
+    "one": "{count} Skript exportiert.",
+    "other": "{count} Skripte exportiert."
+  },
+  "exported.profiles": {
+    "one": "{count} Profil exportiert.",
+    "other": "{count} Profile exportiert."
+  },
+  "exported.queryParams": {
+    "one": "{count} Query-Parameter-Set exportiert.",
+    "other": "{count} Query-Parameter-Sets exportiert."
+  },
+  "exported.notes": { "one": "{count} Notiz exportiert.", "other": "{count} Notizen exportiert." },
+  "exported.checklists": {
+    "one": "{count} Checkliste exportiert.",
+    "other": "{count} Checklisten exportiert."
+  },
+  "exported.accounts": {
+    "one": "{count} Konto exportiert.",
+    "other": "{count} Konten exportiert."
+  },
+  "mode.overwrite": "überschreiben",
+  "mode.keepBoth": "beide behalten",
+  "imported.scripts": {
+    "one": "{count} Skript importiert ({mode}).",
+    "other": "{count} Skripte importiert ({mode})."
+  },
+  "imported.profiles": {
+    "one": "{count} Profil importiert ({mode}).",
+    "other": "{count} Profile importiert ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "{count} Query-Parameter-Set importiert ({mode}).",
+    "other": "{count} Query-Parameter-Sets importiert ({mode})."
+  },
+  "imported.notes": {
+    "one": "{count} Notiz importiert ({mode}).",
+    "other": "{count} Notizen importiert ({mode})."
+  },
+  "imported.checklists": {
+    "one": "{count} Checkliste importiert ({mode}).",
+    "other": "{count} Checklisten importiert ({mode})."
+  },
+  "imported.accounts": {
+    "one": "{count} Konto importiert.",
+    "other": "{count} Konten importiert."
+  }
+}

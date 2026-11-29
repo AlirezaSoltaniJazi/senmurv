@@ -1,0 +1,18 @@
+{
+  "confirmOpen": {
+    "one": "Avataanko {count} uusi välilehti?",
+    "other": "Avataanko {count} uutta välilehteä?"
+  },
+  "opened": { "one": "Avattu {count} välilehti.", "other": "Avattu {count} välilehteä." },
+  "openedWithFailures": {
+    "one": "Avattu {count} välilehti; {failed} epäonnistui: {urls}",
+    "other": "Avattu {count} välilehteä; {failed} epäonnistui: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} rivi näyttää virheelliseltä ja ohitetaan: {lines}",
+    "other": "{count} riviä näyttää virheellisiltä ja ohitetaan: {lines}"
+  },
+  "opening": "Avataan…",
+  "open": { "one": "Avaa {count} välilehti", "other": "Avaa {count} välilehteä" },
+  "sample": "Esimerkki"
+}

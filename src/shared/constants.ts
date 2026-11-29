@@ -163,6 +163,7 @@ export const MESSAGE_TYPES = {
 export const SUPPORTED_LOCALES = [
   'en_GB',
   'en_US',
+  'fa',
   'pt_PT',
   'nl_BE',
   'nl',
@@ -180,10 +181,34 @@ export const SUPPORTED_LOCALES = [
 
 export const DEFAULT_LOCALE = 'en_GB';
 
-/** Human (country) labels for the locale switcher. */
+/**
+ * ISO 3166 region per locale — the panel shows the country name in the UI
+ * language via Intl.DisplayNames, falling back to LOCALE_LABELS.
+ */
+export const LOCALE_REGIONS: Record<string, string> = {
+  en_GB: 'GB',
+  en_US: 'US',
+  fa: 'IR',
+  pt_PT: 'PT',
+  nl_BE: 'BE',
+  nl: 'NL',
+  de_CH: 'CH',
+  de: 'DE',
+  it: 'IT',
+  fr: 'FR',
+  es: 'ES',
+  nb_NO: 'NO',
+  sv: 'SE',
+  fi: 'FI',
+  cs_CZ: 'CZ',
+  de_AT: 'AT',
+};
+
+/** Human (country) labels for the locale switcher (English). */
 export const LOCALE_LABELS: Record<string, string> = {
   en_GB: 'United Kingdom',
   en_US: 'United States',
+  fa: 'Iran',
   pt_PT: 'Portugal',
   nl_BE: 'Belgium',
   nl: 'Netherlands',
@@ -232,12 +257,13 @@ export const LOCATOR_PRIORITY = [
 ] as const;
 
 /** Manual UI-zoom (font-scale) slider bounds + step. */
-export const FONT_SCALE_MIN = 0.8;
+export const FONT_SCALE_MIN = 0.6;
 export const FONT_SCALE_MAX = 1.7;
 export const FONT_SCALE_STEP = 0.05;
 
 /** Preset chip → zoom multiplier (mirrors the `.app.font-*` CSS). */
 export const FONT_PRESET_ZOOM = {
+  xsmall: 0.8,
   small: 0.9,
   medium: 1,
   large: 1.15,

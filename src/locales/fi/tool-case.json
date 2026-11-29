@@ -1,0 +1,12 @@
+{
+  "intro": "Liitä tekstiä ja valitse kirjainkoko, niin teksti muunnetaan paikallaan. Kaikki suoritetaan paikallisesti — mitään ei lähetetä minnekään.",
+  "placeholder": "Liitä tai kirjoita tekstiä…",
+  "case.upper": "ISOT KIRJAIMET",
+  "case.lower": "pienet kirjaimet",
+  "case.capitalized": "Isot Alkukirjaimet",
+  "case.title": "Otsikon Kirjainkoko",
+  "case.sentence": "Virkkeen kirjainkoko",
+  "case.alternating": "vUoRoTtElEvA kOkO",
+  "case.inverse": "KäÄnTeInEn KoKo",
+  "sample": "Esimerkki"
+}

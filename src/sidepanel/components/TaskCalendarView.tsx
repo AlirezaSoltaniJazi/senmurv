@@ -1,10 +1,12 @@
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { dayKey, dayLabel, formatDurationShort, monthLabel, tagColorClass } from '@/shared/tasks';
+import { dayKey, tagColorClass } from '@/shared/tasks';
 import type { DayBlocks, MonthGrid } from '@/shared/tasks';
 import type { TimeEntry } from '@/shared/types';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { TagColorsContext } from './TagColorsContext';
 import { TaskBlockView } from './TaskBlockView';
+import { DayGroupHead, ShortDuration } from './TaskListView';
 
 interface TaskCalendarViewProps {
   /** Distinct tags per "YYYY-MM-DD", precomputed once by the parent. */
@@ -31,7 +33,8 @@ interface TaskCalendarViewProps {
   onToggleImportant: (entry: TimeEntry) => void;
 }
 
-const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+// A known Monday (1 Jan 2024) — the grid is Monday-first, so headers are this + 0..6 days.
+const FIRST_MONDAY = { year: 2024, month: 0, day: 1 } as const;
 const MAX_CELL_DOTS = 4;
 
 /** Month grid of per-day totals; clicking a day reveals that day's task list. */
@@ -57,7 +60,18 @@ export function TaskCalendarView({
   onDelete,
   onToggleImportant,
 }: TaskCalendarViewProps): ReactElement {
+  const t = useT('track');
+  const { intlLocale } = useI18n();
   const tagColors = useContext(TagColorsContext);
+  const weekdayHeaders = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(intlLocale, { weekday: 'short' });
+    return Array.from({ length: 7 }, (_, i) =>
+      fmt.format(new Date(FIRST_MONDAY.year, FIRST_MONDAY.month, FIRST_MONDAY.day + i))
+    );
+  }, [intlLocale]);
+  const monthTitle = new Intl.DateTimeFormat(intlLocale, { month: 'long', year: 'numeric' }).format(
+    new Date(grid.year, grid.month, 1)
+  );
   const todayKey = dayKey(now);
   const cells = grid.weeks.flat();
   const selected = selectedDay ? dayBlocks.find((d) => d.key === selectedDay) : undefined;
@@ -65,18 +79,18 @@ export function TaskCalendarView({
   return (
     <div className="calendar">
       <div className="calendar-head">
-        <button type="button" onClick={onPrevMonth} aria-label="Previous month">
+        <button type="button" onClick={onPrevMonth} aria-label={t('calendar.prevMonth')}>
           ‹
         </button>
-        <span className="calendar-month">{monthLabel(grid.year, grid.month)}</span>
-        <button type="button" onClick={onNextMonth} aria-label="Next month">
+        <span className="calendar-month">{monthTitle}</span>
+        <button type="button" onClick={onNextMonth} aria-label={t('calendar.nextMonth')}>
           ›
         </button>
       </div>
 
       <div className="calendar-weekdays">
-        {WEEKDAY_HEADERS.map((d) => (
-          <span key={d} className="calendar-weekday">
+        {weekdayHeaders.map((d, i) => (
+          <span key={i} className="calendar-weekday">
             {d}
           </span>
         ))}
@@ -98,11 +112,15 @@ export function TaskCalendarView({
               onClick={() => onSelectDay(cell.key)}
             >
               <span className="calendar-daynum">{cell.date.getDate()}</span>
-              {total > 0 && <span className="calendar-total">{formatDurationShort(total)}</span>}
+              {total > 0 && (
+                <span className="calendar-total">
+                  <ShortDuration ms={total} />
+                </span>
+              )}
               {cellTags.length > 0 && (
                 <span className="calendar-dots">
-                  {cellTags.slice(0, MAX_CELL_DOTS).map((t) => (
-                    <span key={t} className={`tag-dot ${tagColorClass(t, tagColors)}`} />
+                  {cellTags.slice(0, MAX_CELL_DOTS).map((tag) => (
+                    <span key={tag} className={`tag-dot ${tagColorClass(tag, tagColors)}`} />
                   ))}
                 </span>
               )}
@@ -113,25 +131,14 @@ export function TaskCalendarView({
 
       {selectedDay && (
         <div className="day-group">
-          <div className="day-group-head">
-            <span className="day-label">{dayLabel(selectedDay, now)}</span>
-            <span
-              className="day-total"
-              title={`${formatDurationShort(selected?.totalMs ?? 0)} logged across tasks · ${formatDurationShort(
-                selected?.mergedMs ?? 0
-              )} net wall-clock (overlaps merged)`}
-            >
-              {formatDurationShort(selected?.totalMs ?? 0)}
-              {selected && selected.mergedMs < selected.totalMs && (
-                <span className="day-total-net">
-                  {' '}
-                  · {formatDurationShort(selected.mergedMs)} net
-                </span>
-              )}
-            </span>
-          </div>
+          <DayGroupHead
+            dayKey={selectedDay}
+            now={now}
+            totalMs={selected?.totalMs ?? 0}
+            mergedMs={selected?.mergedMs ?? 0}
+          />
           {!selected || selected.blocks.length === 0 ? (
-            <p className="hint">No tasks on this day.</p>
+            <p className="hint">{t('calendar.empty')}</p>
           ) : (
             <div className="task-list">
               {selected.blocks.map((block) => (

@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Questa pagina non è un modulo Dynamics: {xrm} non è presente, quindi non ci sono nomi logici da leggere. Apri un modulo basato su modello e riprova.",
+  "intro": "Etichetta ogni controllo con il suo {logicalName}, quello usato dalla Web API, dagli script Xrm e dai selettori {dataId}. I nomi visualizzati sono localizzati e un amministratore può rinominarli; i nomi logici non cambiano.",
+  "logicalName": "nome logico",
+  "show": "Mostra nomi",
+  "reading": "Lettura in corso…",
+  "fields": "Campi",
+  "tabs": "Schede",
+  "sections": "Sezioni",
+  "labelled": "Etichettati {labelled} su {total}.",
+  "labelledPartial": "Etichettati {labelled} su {total}. Gli altri sono in una scheda non aperta, quindi non hanno un riquadro da etichettare."
+}

@@ -1,0 +1,12 @@
+{
+  "intro": "Cole o texto e escolha um estilo para o converter no próprio local. Tudo é executado localmente — nada é enviado para lado nenhum.",
+  "placeholder": "Cole ou escreva algum texto…",
+  "case.upper": "MAIÚSCULAS",
+  "case.lower": "minúsculas",
+  "case.capitalized": "Iniciais Maiúsculas",
+  "case.title": "Estilo De Título",
+  "case.sentence": "Estilo de frase",
+  "case.alternating": "aLtErNaDo",
+  "case.inverse": "InVeRtIdO",
+  "sample": "Exemplo"
+}

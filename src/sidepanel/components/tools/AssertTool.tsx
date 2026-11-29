@@ -8,6 +8,10 @@ import type { ElementState, LocatorSet, ToolPickData } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
 import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/LocatorSuggestions';
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
+import { useT } from '@/sidepanel/i18n';
+
+/** Technical token placed into the translated intro. */
+const DISABLED_CODE = <code>disabled</code>; // i18n-ignore
 
 /** The assert arm of the pick union — the only one this tool handles. */
 type AssertPick = Extract<ToolPickData, { tool: 'assert' }>;
@@ -29,23 +33,30 @@ function Row({ label, value }: { label: string; value: string }): ReactElement {
 }
 
 function StateView({ state }: { state: ElementState }): ReactElement {
+  const t = useT('tool-assert');
+  const yesNo = (b: boolean): string => (b ? t('yes') : t('no'));
   return (
     <div className="data-list">
-      <Row label="element" value={`<${state.tag}>`} />
-      <Row label="visible" value={state.visible ? 'yes' : 'no'} />
-      {state.text !== null && <Row label="text" value={state.text} />}
-      {state.value !== null && <Row label="value" value={state.value} />}
-      {state.checked !== null && <Row label="checked" value={state.checked ? 'yes' : 'no'} />}
-      <Row label="enabled" value={state.disabled ? 'no (disabled)' : 'yes'} />
-      {state.readOnly && <Row label="readonly" value="yes" />}
+      <Row label={t('row.element')} value={`<${state.tag}>`} />
+      <Row label={t('row.visible')} value={yesNo(state.visible)} />
+      {state.text !== null && <Row label={t('row.text')} value={state.text} />}
+      {state.value !== null && <Row label={t('row.value')} value={state.value} />}
+      {state.checked !== null && <Row label={t('row.checked')} value={yesNo(state.checked)} />}
+      <Row label={t('row.enabled')} value={state.disabled ? t('disabledNo') : t('yes')} />
+      {state.readOnly && <Row label={t('row.readonly')} value={t('yes')} />}
       {state.attributes.map((a) => (
-        <Row key={a.name} label={`@${a.name}`} value={a.value} />
+        <Row
+          key={a.name}
+          label={`@${a.name}`} // i18n-ignore — an attribute name
+          value={a.value}
+        />
       ))}
     </div>
   );
 }
 
 export function AssertTool(): ReactElement {
+  const t = useT('tool-assert');
   const [picked, setPicked] = useState<AssertPick | null>(null);
   const [filter, setFilter] = useState<FrameworkFilter>('playwright');
 
@@ -75,20 +86,15 @@ export function AssertTool(): ReactElement {
 
   return (
     <>
-      <p className="hint">
-        Hover an element and click it to snapshot its state — text, value, checked, enabled, visible
-        — and get copy-ready assertions for your framework, targeted by its recommended locator. A
-        natively <code>disabled</code> control can’t be clicked to pick (the browser suppresses its
-        events) — pick its label, or use Bypass first.
-      </p>
+      <p className="hint">{t.rich('intro', { disabled: DISABLED_CODE })}</p>
 
       {picked === null ? (
-        <p className="hint dim">No element picked yet.</p>
+        <p className="hint dim">{t('nothingPicked')}</p>
       ) : (
         <>
           <StateView state={picked.data} />
 
-          <h3 className="section-title">Assertions</h3>
+          <h3 className="section-title">{t('assertions')}</h3>
           <FrameworkChips filter={filter} onChange={setFilter} />
           <ul className="snippet-list">
             {shown.map((a) => (
@@ -97,14 +103,16 @@ export function AssertTool(): ReactElement {
                   <span className="snippet-fw">{a.label}</span>
                   <CopyButton text={a.code} />
                 </div>
-                <code className="snippet-code">{a.code}</code>
+                <code className="snippet-code" dir="ltr">
+                  {a.code}
+                </code>
               </li>
             ))}
           </ul>
 
           {picked.locators !== undefined && (
             <>
-              <h3 className="section-title">Locators</h3>
+              <h3 className="section-title">{t('locators')}</h3>
               <LocatorSuggestions suggestions={picked.locators.suggestions} filter={filter} />
             </>
           )}

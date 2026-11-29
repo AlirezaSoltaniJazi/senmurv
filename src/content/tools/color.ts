@@ -2,6 +2,7 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { notify, notifyQuiet } from '@/content/context';
 import { buildLocatorSet } from '@/shared/locators';
 import { clearOverlay, destroyOverlay, drawBoxes, flashOverlay, targetAt } from '@/content/overlay';
+import { toolText } from '@/content/tools/page-text';
 import { rafThrottle } from '@/content/raf-throttle';
 import type { RafThrottled } from '@/content/raf-throttle';
 import { parseColor, toFormats } from '@/shared/tools/color';
@@ -54,7 +55,10 @@ function readColors(el: HTMLElement): ColorReport {
     });
   }
   const eff = resolveEffectiveBackground(layers);
-  warnings.push(...eff.warnings);
+  // The same two caveats `eff.warnings` states in English, re-derived from
+  // their conditions so they reach the panel in its language.
+  if (layers.some((l) => l.hasImage)) warnings.push(toolText('color.backgroundImage'));
+  if (eff.assumedWhite) warnings.push(toolText('color.assumedWhite'));
 
   const effRgba = { ...eff.rgb, a: 1 };
   swatches.push({
@@ -70,7 +74,7 @@ function readColors(el: HTMLElement): ColorReport {
     const textRgb = text.rgba.a < 1 ? compositeOver(text.rgba, eff.rgb) : text.rgba;
     contrast = contrastVerdict(textRgb, eff.rgb, px(s.fontSize) || 16, s.fontWeight);
   } else if (text.raw.trim() !== '') {
-    warnings.push('Text colour is not an sRGB colour, so contrast could not be computed.');
+    warnings.push(toolText('color.notSrgb'));
   }
 
   return {

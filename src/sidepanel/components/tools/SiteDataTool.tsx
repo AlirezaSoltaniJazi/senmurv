@@ -4,21 +4,27 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import {
   buildClearPlan,
-  CLEAR_TYPE_LABELS,
   CLEAR_TYPES,
-  describePlan,
-  formatBytes,
   isSessionDestroying,
+  planNotices,
   PRESET_BUST_CACHE,
   PRESET_FRESH_VISITOR,
+  scaleBytes,
 } from '@/shared/tools/site-data';
+import type { ClearPlan } from '@/shared/tools/site-data';
 import type { ClearOutcome, ClearTypeId, Result, StorageProbe } from '@/shared/types';
+import { useErrorText, useI18n, useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
+
+type T = TFunction<'tool-sitedata'>;
 
 function Row({ label, value }: { label: string; value: string }): ReactElement {
   return (
     <div className="data-row">
       <span className="data-key">{label}</span>
-      <span className="data-value">{value}</span>
+      <span className="data-value" dir="auto">
+        {value}
+      </span>
     </div>
   );
 }
@@ -26,15 +32,60 @@ function Row({ label, value }: { label: string; value: string }): ReactElement {
 /** Chrome's `usageDetails` keys that map onto a named row, so their bytes fold in. */
 const MAPPED_DETAIL_KEYS = new Set(['caches', 'indexedDB', 'serviceWorkerRegistrations']);
 
-/** "6 stores · 430 MB" — count and/or bytes, whichever we actually have. */
-function summary(count: number | null, unit: string, bytes: number | null): string | null {
-  const parts: string[] = [];
-  if (count !== null) parts.push(`${count} ${unit}${count === 1 ? '' : 's'}`);
-  if (bytes !== null) parts.push(formatBytes(bytes));
-  return parts.length === 0 ? null : parts.join(' · ');
+/** Byte size in the UI language ("1.5 KB" / "1,5 kB"), 1024-based like DevTools. */
+function formatSize(bytes: number | null, intlLocale: string, t: T): string {
+  const scaled = scaleBytes(bytes);
+  if (scaled === null) return t('unknown');
+  return new Intl.NumberFormat(intlLocale, {
+    style: 'unit',
+    unit: scaled.unit,
+    unitDisplay: 'short',
+    minimumFractionDigits: scaled.fractionDigits,
+    maximumFractionDigits: scaled.fractionDigits,
+  }).format(scaled.value);
+}
+
+/** A clear type's display name (`type.<id>` in the catalog). */
+function typeLabel(type: ClearTypeId, t: T): string {
+  return t.dyn(`type.${type}`);
+}
+
+/** Several clear types as one localized list ("A, B and C"). */
+function typeList(types: readonly ClearTypeId[], intlLocale: string, t: T): string {
+  return new Intl.ListFormat(intlLocale, { type: 'conjunction' }).format(
+    types.map((type) => typeLabel(type, t))
+  );
+}
+
+/** What the user reads before destroying something — `planNotices` in the UI language. */
+function describePlanText(plan: ClearPlan, intlLocale: string, t: T): string {
+  return planNotices(plan)
+    .map((notice) =>
+      notice === 'clear'
+        ? t('plan.clear', { types: typeList(plan.types, intlLocale, t), origin: plan.origin })
+        : t.dyn(`plan.${notice}`, { button: t('clearAndReload') })
+    )
+    .join(' ');
 }
 
 function ProbeView({ probe }: { probe: StorageProbe }): ReactElement {
+  const t = useT('tool-sitedata');
+  const errorText = useErrorText();
+  const { intlLocale } = useI18n();
+  const size = (bytes: number | null): string => formatSize(bytes, intlLocale, t);
+
+  /** "6 stores · 430 MB" — count and/or bytes, whichever we actually have. */
+  const summary = (
+    count: number | null,
+    countKey: 'count.store' | 'count.database' | 'count.worker' | 'count.cookie' | null,
+    bytes: number | null
+  ): string | null => {
+    const parts: string[] = [];
+    if (count !== null && countKey !== null) parts.push(t(countKey, { count }));
+    if (bytes !== null) parts.push(size(bytes));
+    return parts.length === 0 ? null : parts.join(' · ');
+  };
+
   const bytesFor = (key: string): number | null =>
     probe.details.find((d) => d.key === key)?.bytes ?? null;
 
@@ -45,29 +96,33 @@ function ProbeView({ probe }: { probe: StorageProbe }): ReactElement {
   const push = (label: string, value: string | null): void => {
     if (value !== null) rows.push({ label, value });
   };
-  push('Cache Storage', summary(probe.cacheCount, 'store', bytesFor('caches')));
-  push('IndexedDB', summary(probe.indexedDbCount, 'database', bytesFor('indexedDB')));
+  push(typeLabel('cacheStorage', t), summary(probe.cacheCount, 'count.store', bytesFor('caches')));
   push(
-    'Service workers',
-    summary(probe.serviceWorkerCount, 'worker', bytesFor('serviceWorkerRegistrations'))
+    typeLabel('indexedDB', t),
+    summary(probe.indexedDbCount, 'count.database', bytesFor('indexedDB'))
   );
-  push('Local storage', summary(null, '', probe.localStorageBytes));
-  push('Session storage', summary(null, '', probe.sessionStorageBytes));
-  push('Cookies (non-HttpOnly)', summary(probe.cookieCount, 'cookie', null));
+  push(
+    typeLabel('serviceWorkers', t),
+    summary(probe.serviceWorkerCount, 'count.worker', bytesFor('serviceWorkerRegistrations'))
+  );
+  push(typeLabel('localStorage', t), summary(null, null, probe.localStorageBytes));
+  push(typeLabel('sessionStorage', t), summary(null, null, probe.sessionStorageBytes));
+  push(t('row.cookiesNonHttpOnly'), summary(probe.cookieCount, 'count.cookie', null));
   for (const d of probe.details) {
-    if (!MAPPED_DETAIL_KEYS.has(d.key)) push(d.key, formatBytes(d.bytes));
+    // Chrome's own usageDetails keys — technical identifiers, shown verbatim.
+    if (!MAPPED_DETAIL_KEYS.has(d.key)) push(d.key, size(d.bytes));
   }
 
   return (
     <>
       <div className="data-list">
-        <Row label="origin" value={probe.origin} />
+        <Row label={t('row.origin')} value={probe.origin} />
         <Row
-          label="quota used"
+          label={t('row.quotaUsed')}
           value={
             probe.quota === null
-              ? formatBytes(probe.usage)
-              : `${formatBytes(probe.usage)} of ${formatBytes(probe.quota)}`
+              ? size(probe.usage)
+              : t('usageOfQuota', { usage: size(probe.usage), quota: size(probe.quota) })
           }
         />
         {rows.map((r) => (
@@ -76,16 +131,17 @@ function ProbeView({ probe }: { probe: StorageProbe }): ReactElement {
       </div>
       {!probe.isSecureContext && (
         <p className="hint">
-          This page is not a secure context, so Cache Storage, service workers and the storage
-          estimate are unavailable. (<code>http://localhost</code> counts as secure — most other
-          plain-http pages do not.)
+          {t.rich('insecureContext', { localhost: <code dir="ltr">{'http://localhost'}</code> })}
         </p>
       )}
-      {probe.warnings.map((w) => (
-        <p className="hint" key={w}>
-          {w}
-        </p>
-      ))}
+      {probe.warnings.map((w, i) => {
+        const coded = probe.warningCodes?.[i];
+        return (
+          <p className="hint" key={w}>
+            {coded ? errorText({ error: w, ...coded }) : w}
+          </p>
+        );
+      })}
     </>
   );
 }
@@ -96,6 +152,10 @@ interface Props {
 }
 
 export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
+  const t = useT('tool-sitedata');
+  const errorText = useErrorText();
+  const tc = useT('common');
+  const { intlLocale } = useI18n();
   const confirmMs = confirmSeconds * 1000;
   const [probe, setProbe] = useState<StorageProbe | null>(null);
   const [types, setTypes] = useState<ClearTypeId[]>([...PRESET_BUST_CACHE]);
@@ -127,8 +187,8 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
   // waiting to be clicked later by accident.
   useEffect(() => {
     if (armedUntil === 0) return undefined;
-    const t = setTimeout(() => setArmedUntil(0), confirmMs);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setArmedUntil(0), confirmMs);
+    return () => clearTimeout(timer);
   }, [armedUntil, confirmMs]);
 
   const plan = probe === null ? null : buildClearPlan(probe.origin, types);
@@ -137,7 +197,7 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
 
   function toggle(type: ClearTypeId): void {
     setArmedUntil(0);
-    setTypes((prev) => (prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]));
+    setTypes((prev) => (prev.includes(type) ? prev.filter((x) => x !== type) : [...prev, type]));
   }
 
   function applyPreset(preset: readonly ClearTypeId[]): void {
@@ -170,24 +230,24 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
     <>
       <div className="row">
         <button type="button" onClick={() => void refresh()} disabled={isBusy}>
-          ↻ Refresh
+          ↻ {tc('refresh')}
         </button>
         <button type="button" onClick={() => applyPreset(PRESET_BUST_CACHE)}>
-          Bust cache
+          {t('preset.bustCache')}
         </button>
         <button type="button" onClick={() => applyPreset(PRESET_FRESH_VISITOR)}>
-          Fresh visitor
+          {t('preset.freshVisitor')}
         </button>
       </div>
 
       {error !== null && <p className="error">{error}</p>}
       {probe !== null && <ProbeView probe={probe} />}
 
-      <h3 className="section-title">What to clear</h3>
+      <h3 className="section-title">{t('whatToClear')}</h3>
       {CLEAR_TYPES.map((type) => (
         <label className="checkbox-inline" key={type}>
           <input type="checkbox" checked={types.includes(type)} onChange={() => toggle(type)} />
-          {CLEAR_TYPE_LABELS[type]}
+          {typeLabel(type, t)}
         </label>
       ))}
       <label className="checkbox-inline">
@@ -196,11 +256,17 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
           checked={shouldReload}
           onChange={(e) => setShouldReload(e.target.checked)}
         />
-        Hard-reload the page afterwards
+        {t('hardReload')}
       </label>
 
-      {plan !== null && plan.ok && <p className="hint">{describePlan(plan.value)}</p>}
-      {plan !== null && !plan.ok && <p className="hint">{plan.error}</p>}
+      {plan !== null && plan.ok && (
+        <p className="hint">{describePlanText(plan.value, intlLocale, t)}</p>
+      )}
+      {plan !== null && !plan.ok && (
+        // The only failure a user can cause here is an empty selection; the rest
+        // (a non-http origin) are coded failures from the module, translated by code.
+        <p className="hint">{types.length === 0 ? t('plan.empty') : errorText(plan)}</p>
+      )}
 
       <div className="row">
         <button
@@ -209,30 +275,27 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
           disabled={isBusy || plan === null || !plan.ok}
           onClick={() => void clear()}
         >
-          {isArmed
-            ? 'Really clear — click again'
-            : shouldReload
-              ? 'Clear + hard reload'
-              : 'Clear site data'}
+          {isArmed ? t('reallyClear') : shouldReload ? t('clearAndReload') : t('clear')}
         </button>
       </div>
 
       {outcome !== null && (
         <div className="data-list">
           <Row
-            label="cleared"
+            label={t('row.cleared')}
             value={
-              outcome.cleared.length === 0
-                ? 'nothing'
-                : outcome.cleared.map((t) => CLEAR_TYPE_LABELS[t]).join(', ')
+              outcome.cleared.length === 0 ? t('nothing') : typeList(outcome.cleared, intlLocale, t)
             }
           />
-          {outcome.didReload && <Row label="page" value="hard-reloaded" />}
+          {outcome.didReload && <Row label={t('row.page')} value={t('hardReloaded')} />}
         </div>
       )}
       {outcome?.skipped.map((s) => (
         <p className="error" key={s.type}>
-          {CLEAR_TYPE_LABELS[s.type]} could not be cleared: {s.reason}
+          {t('skipped', {
+            type: typeLabel(s.type, t),
+            reason: errorText({ error: s.reason, ...s }),
+          })}
         </p>
       ))}
     </>

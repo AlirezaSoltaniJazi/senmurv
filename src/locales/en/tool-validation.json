@@ -1,0 +1,63 @@
+{
+  "intro": "Click a form field (input, select, textarea) to read every validation rule it enforces — and a suggested boundary-test checklist. Client-side, declared constraints only; the server can still enforce more.",
+  "empty": "No field picked yet.",
+  "notFormField": "This isn’t a form field, so it declares no constraints — pick an input, select or textarea.",
+  "row.field": "field",
+  "row.validityNow": "validity now",
+  "valid": "valid ✓",
+  "invalid": "invalid — {flags}",
+  "unknownFlag": "unknown",
+  "pattern.exactDigits": {
+    "one": "exactly {count} digit",
+    "other": "exactly {count} digits"
+  },
+  "pattern.digitRange": {
+    "one": "{min} to {count} digit",
+    "other": "{min} to {count} digits"
+  },
+  "pattern.minDigits": {
+    "one": "at least {count} digit",
+    "other": "at least {count} digits"
+  },
+  "pattern.digitsOnly": "digits only",
+  "pattern.digitsOnlyOptional": "digits only (may be empty)",
+  "pattern.lettersOnly": "letters only",
+  "pattern.lettersDigits": "letters and digits only",
+  "pattern.lettersDigitsSpaces": "letters, digits and spaces",
+  "pattern.minChars": {
+    "one": "at least {count} character",
+    "other": "at least {count} characters"
+  },
+  "pattern.charRange": {
+    "one": "{min} to {count} character",
+    "other": "{min} to {count} characters"
+  },
+  "pattern.emailLike": "an email-style value",
+  "pattern.wholeMatch": "the whole value must match /{regex}/",
+  "pattern.containsMatch": "the value must contain a match for /{regex}/",
+  "checklist": "Boundary checklist",
+  "copyChecklist": "Copy checklist",
+  "copyValue": "Copy value",
+  "checklistTitle": "Validation checklist — {field}",
+  "expect.reject": "reject",
+  "expect.accept": "accept",
+  "expect.review": "review",
+  "case.empty": "Empty",
+  "case.whitespaceOnly": "Whitespace only",
+  "case.exactMaxlength": "Exactly maxlength ({n})",
+  "case.overMaxlength": "Over maxlength ({n}, via paste)",
+  "case.underMinlength": "Under minlength ({n})",
+  "case.exactMinlength": "Exactly minlength ({n})",
+  "case.belowMin": "Below min ({n})",
+  "case.atMin": "At min ({n})",
+  "case.atMax": "At max ({n})",
+  "case.aboveMax": "Above max ({n})",
+  "case.offStep": "Off-step ({n})",
+  "case.patternMismatch": "Pattern mismatch",
+  "case.invalidEmail": "Missing @ (invalid email)",
+  "case.validEmail": "Valid email",
+  "case.nonNumeric": "Non-numeric",
+  "case.notUrl": "Not a URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Locators"
+}

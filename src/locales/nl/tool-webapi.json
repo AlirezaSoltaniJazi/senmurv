@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Deze pagina is geen Dynamics-formulier — {xrm} is niet aanwezig, dus er is geen record om op te zoeken. Open een modelgestuurd formulier en probeer het opnieuw.",
+  "intro": "Zet de huidige record om naar de {webApiUrl} — bijv. {example} — met de naam van de entiteitsset uit {metadata}, niet via naïeve meervoudsvorming.",
+  "webApiUrlStrong": "Dataverse Web API-URL",
+  "resolve": "Record opzoeken",
+  "resolving": "Bezig met opzoeken…",
+  "entity": "Entiteit",
+  "recordId": "Record-id",
+  "webApiUrl": "Web API-URL",
+  "openNewTab": "Openen in nieuw tabblad",
+  "refusedUrl": "De browser heeft die URL geweigerd."
+}

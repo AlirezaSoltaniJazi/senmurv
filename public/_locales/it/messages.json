@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "Toolkit QA nel pannello laterale: genera dati di test, trova locator, registra ed esegui script di pagina, traccia tempo e attività.",
+    "description": "Store listing / chrome://extensions description (max 132 chars)."
+  }
+}

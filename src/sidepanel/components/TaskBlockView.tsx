@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { formatDuration, runTimeRange, tagColorClass } from '@/shared/tasks';
 import type { TaskBlock } from '@/shared/tasks';
 import type { TimeEntry } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { TagColorsContext } from './TagColorsContext';
 import { TaskRow } from './TaskRow';
 
@@ -44,6 +45,7 @@ export function TaskBlockView({
   onDelete,
   onToggleImportant,
 }: TaskBlockViewProps): ReactElement {
+  const t = useT('track');
   const tagColors = useContext(TagColorsContext);
   if (!block.multiRun) {
     const entry = block.runs[0]!;
@@ -74,19 +76,25 @@ export function TaskBlockView({
           className="expand-toggle"
           onClick={() => onToggleExpand(key)}
           aria-expanded={isOpen}
-          aria-label={isOpen ? 'Collapse runs' : 'Expand runs'}
+          aria-label={isOpen ? t('block.collapse') : t('block.expand')}
         >
           {isOpen ? '▾' : '▸'}
         </button>
-        <span className={`task-tag ${tagColorClass(block.tag, tagColors)}`}>
-          {block.tag || 'untagged'}
+        <span className={`task-tag ${tagColorClass(block.tag, tagColors)}`} dir="auto">
+          {block.tag || t('untagged')}
         </span>
-        <span className="task-title">{block.title}</span>
-        <span className="task-runcount">{block.runs.length}×</span>
-        <span className="task-duration">{formatDuration(block.totalMs)}</span>
+        <span className="task-title" dir="auto">
+          {block.title}
+        </span>
+        <span className="task-runcount" dir="ltr">
+          {block.runs.length}×
+        </span>
+        <span className="task-duration" dir="ltr">
+          {formatDuration(block.totalMs)}
+        </span>
         <span className="task-actions">
           <button type="button" onClick={() => onRerun(block.runs[0]!)}>
-            ↻ Re-run
+            {t('rerunButton')}
           </button>
         </span>
       </div>

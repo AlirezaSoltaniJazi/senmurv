@@ -1,0 +1,114 @@
+{
+  "data.label": "Dati",
+  "data.summary": "Dati di test realistici e specifici per lingua e paese, da copiare direttamente in un modulo.",
+  "data.items": [
+    "Nome / cognome, email, telefono, indirizzo, codice postale, regione/provincia e data di nascita.",
+    "Cambia paese/lingua; i dati ne seguono i formati (telefono, codice postale, regione).",
+    "Attiva o disattiva il prefisso internazionale del telefono.",
+    "Numero casuale con un numero di cifre configurabile (valore predefinito in Impostazioni › Dati).",
+    "Copia un singolo campo o usa Rigenera per una nuova persona."
+  ],
+  "locator.label": "Locator",
+  "locator.summary": "Scegli un elemento nella pagina e ottieni locator classificati e pronti da copiare.",
+  "locator.items": [
+    "Scegli un elemento: al passaggio del mouse viene evidenziato, con un clic viene catturato.",
+    "Locator classificati data-testid › id › role + name › CSS › XPath, ognuno con il conteggio delle corrispondenze in tempo reale.",
+    "Snippet di codice pronti da copiare per Playwright, WebdriverIO, Cypress, Selenium e Robot Framework.",
+    "Prova un locator: incolla qualsiasi CSS/XPath per contarne le corrispondenze ed evidenziarle tutte.",
+    "Aggiungi un locator provato a una bozza di Account o applicalo a un account salvato."
+  ],
+  "recorder.label": "Registratore",
+  "recorder.summary": "Registra o costruisci un flusso di passaggi, poi riproducilo nella pagina.",
+  "recorder.items": [
+    "Registra clic, inserimenti e selezioni in un elenco di passaggi modificabile, o aggiungi passaggi a mano.",
+    "Passaggi: clic (testo o selettore), compila, seleziona, casella di controllo, radio, attendi, attendi elemento, premi tasto, esegui JS.",
+    "Esegui, Esegui da qualsiasi passaggio o Interrompi; un popup nella pagina segna ogni passaggio come riuscito / non riuscito.",
+    "Salva il flusso in Script, copialo come script o esportalo come spec per un framework.",
+    "Inserimento ad hoc: scegli molti campi del modulo insieme per compilarli subito o aggiungerli come passaggi."
+  ],
+  "scripts.label": "Script",
+  "scripts.summary": "Un gestore di bookmarklet: salva, organizza ed esegui il tuo JavaScript nella pagina.",
+  "scripts.items": [
+    "Salva, modifica e formatta script; raggruppali in cartelle con il trascinamento.",
+    "Importa bookmarklet javascript: e decodificali in codice leggibile.",
+    "Esegui uno script nella pagina (MAIN world), facoltativamente con una regione emulata.",
+    "I flussi salvati dal Registratore vengono eseguiti con le impostazioni attuali dei tempi del Flusso.",
+    "Personalizza di nuovo nel Registratore un flusso o uno script di compilazione salvato."
+  ],
+  "accounts.label": "Account",
+  "accounts.summary": "Accessi ai siti salvati con login in un clic; password cifrate con il tuo PIN.",
+  "accounts.items": [
+    "Salva indirizzo, nome utente, password e i locator di ogni campo e pulsante di accesso.",
+    "Accesso in un clic: naviga, compila e invia al posto tuo.",
+    "Le password sono cifrate con un PIN di 6–15 cifre che non viene mai salvato; resta sbloccato per un tempo stabilito.",
+    "Password predefinita, gruppi (rinomina / riordina), duplicazione e una descrizione al passaggio del mouse.",
+    "Cambia il PIN in qualsiasi momento."
+  ],
+  "tools.label": "Strumenti",
+  "tools.summary": "Strumenti di ispezione della pagina e di utilità, da Bypass a un decodificatore JWT.",
+  "tools.items": [
+    "Scegli uno strumento dall’elenco o cercalo per nome.",
+    "Fissa in alto i tuoi strumenti preferiti (limite in Impostazioni › Strumenti).",
+    "Ogni strumento indica i propri limiti sotto il titolo.",
+    "Consulta la sezione Strumenti di questa guida per l’elenco completo."
+  ],
+  "cookies.label": "Cookie",
+  "cookies.summary": "Visualizza e modifica i cookie del sito corrente, compresi quelli HttpOnly.",
+  "cookies.items": [
+    "Elenca, modifica, aggiungi ed elimina i cookie del sito corrente.",
+    "Salva profili di valori per i valori tra cui passi spesso e applicane uno con un clic.",
+    "Facoltativamente ricarica la pagina dopo una modifica, così il sito la recepisce."
+  ],
+  "storage.label": "Archiviazione",
+  "storage.summary": "Visualizza e modifica localStorage e sessionStorage del sito.",
+  "storage.items": [
+    "Elenca, modifica, aggiungi ed elimina le voci di localStorage / sessionStorage.",
+    "Profili di valori, come in Cookie.",
+    "Facoltativamente ricarica la pagina dopo una modifica."
+  ],
+  "track.label": "Tempi",
+  "track.summary": "Un cronometro con tag per registrare il tempo dedicato al lavoro di QA.",
+  "track.items": [
+    "Avvia un’attività con un titolo e un tag; metti in pausa, riprendi o interrompi. Più timer possono girare insieme.",
+    "Cronologia come Elenco (raggruppata per giorno con i totali) o Calendario.",
+    "Modifica o elimina le voci e riavvia un’attività interrotta.",
+    "Colori e nomi dei tag si gestiscono in Impostazioni › Tag dei tempi."
+  ],
+  "mytasks.label": "Le mie attività",
+  "mytasks.summary": "Attività con checklist, sottoattività, % di completamento e scadenze.",
+  "mytasks.items": [
+    "Attività con una checklist di sottoattività e % di completamento per attività / complessiva.",
+    "Una scadenza precisa con un badge dei giorni rimanenti.",
+    "Avvia un’attività o una sottoattività per iniziare a cronometrarla in Tempi."
+  ],
+  "notes.label": "Note",
+  "notes.summary": "Note rapide a testo libero, dalla più recente.",
+  "notes.items": [
+    "Titolo facoltativo più testo.",
+    "Le bozze si salvano automaticamente dopo una breve inattività (Impostazioni › Note)."
+  ],
+  "settings.label": "Impostazioni",
+  "settings.summary": "Aspetto del pannello, tempi e limiti per ogni funzione.",
+  "settings.items": [
+    "Preimpostazioni della dimensione del carattere e un cursore di regolazione fine.",
+    "Tempi del Flusso, tempi di accesso degli Account, limiti di Strumenti e Locator, valori predefiniti dei Dati.",
+    "Consulta la sezione Impostazioni di questa guida per ogni opzione."
+  ],
+  "dataio.label": "Esporta/Importa",
+  "dataio.summary": "Esegui il backup dei tuoi dati o spostali tra browser come JSON.",
+  "dataio.items": [
+    "Esporta o importa Script (con cartelle), profili di valori, set di parametri di query, Note, Le mie attività e Account.",
+    "Scegli i singoli elementi e, in caso di conflitto, Sovrascrivi o Mantieni entrambi.",
+    "L’esportazione degli account richiede di nuovo il PIN; per importare account serve un PIN impostato."
+  ],
+  "search.label": "Cerca",
+  "search.summary": "Trova qualsiasi scheda, strumento o impostazione e vai direttamente lì.",
+  "search.items": [
+    "Digita un nome o ciò che vuoi fare, ad es. \"bypass\", \"jwt\", \"timeout\".",
+    "Fai clic su un risultato (o usa ↑ ↓ e Enter) per aprirlo.",
+    "Aprila da qualsiasi punto con il pulsante 🔍 nell’intestazione o con Ctrl/⌘ + K."
+  ],
+  "guide.label": "Guida",
+  "guide.summary": "Cosa fa ogni scheda, strumento e impostazione.",
+  "guide.items": ["Questa pagina. Ogni voce ha un pulsante Apri che ti porta lì."]
+}

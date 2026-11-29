@@ -1,0 +1,22 @@
+{
+  "pickScreen": "برداشتن رنگ از صفحه‌ی نمایش",
+  "noEyedropper": "قطره‌چکان صفحه‌ی نمایش در این مرورگر در دسترس نیست (در Linux Wayland، Android یا Chrome قدیمی). به‌جای آن، نشانگر را روی صفحه ببرید تا رنگ عنصرها را بخوانید.",
+  "pickedPixel": "پیکسل انتخاب‌شده",
+  "hoverHint": "نشانگر را روی عنصری ببرید تا رنگ‌ها و کنتراست WCAG آن را ببینید؛ برای سنجاق کردن کلیک کنید.",
+  "nothingInspected": "هنوز عنصری بررسی نشده است.",
+  "locators": "لوکیتورها",
+  "contrast": "کنتراست",
+  "largeText": "متن بزرگ",
+  "normalText": "متن معمولی",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA بزرگ {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA بزرگ {mark}",
+  "otherColours": "رنگ‌های دیگر",
+  "role.text": "متن",
+  "role.background": "پس‌زمینه",
+  "role.border": "حاشیه",
+  "role.outline": "خط دور",
+  "role.effectiveBackground": "پس‌زمینه‌ی مؤثر",
+  "role.pixel": "پیکسل"
+}

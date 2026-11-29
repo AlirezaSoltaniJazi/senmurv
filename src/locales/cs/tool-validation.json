@@ -1,0 +1,73 @@
+{
+  "intro": "Klikněte na pole formuláře (input, select, textarea) a přečtěte všechna pravidla validace, která vynucuje — plus navržený kontrolní seznam testů hraničních hodnot. Pouze deklarovaná omezení na straně klienta; server může vynucovat víc.",
+  "empty": "Zatím nebylo vybráno žádné pole.",
+  "notFormField": "Toto není pole formuláře, takže nedeklaruje žádná omezení — vyberte input, select nebo textarea.",
+  "row.field": "pole",
+  "row.validityNow": "aktuální platnost",
+  "valid": "platné ✓",
+  "invalid": "neplatné — {flags}",
+  "unknownFlag": "neznámé",
+  "pattern.exactDigits": {
+    "one": "přesně {count} číslice",
+    "few": "přesně {count} číslice",
+    "many": "přesně {count} číslice",
+    "other": "přesně {count} číslic"
+  },
+  "pattern.digitRange": {
+    "one": "{min} až {count} číslice",
+    "few": "{min} až {count} číslice",
+    "many": "{min} až {count} číslice",
+    "other": "{min} až {count} číslic"
+  },
+  "pattern.minDigits": {
+    "one": "alespoň {count} číslice",
+    "few": "alespoň {count} číslice",
+    "many": "alespoň {count} číslice",
+    "other": "alespoň {count} číslic"
+  },
+  "pattern.digitsOnly": "pouze číslice",
+  "pattern.digitsOnlyOptional": "pouze číslice (může být prázdné)",
+  "pattern.lettersOnly": "pouze písmena",
+  "pattern.lettersDigits": "pouze písmena a číslice",
+  "pattern.lettersDigitsSpaces": "písmena, číslice a mezery",
+  "pattern.minChars": {
+    "one": "alespoň {count} znak",
+    "few": "alespoň {count} znaky",
+    "many": "alespoň {count} znaku",
+    "other": "alespoň {count} znaků"
+  },
+  "pattern.charRange": {
+    "one": "{min} až {count} znak",
+    "few": "{min} až {count} znaky",
+    "many": "{min} až {count} znaku",
+    "other": "{min} až {count} znaků"
+  },
+  "pattern.emailLike": "hodnota ve tvaru e-mailu",
+  "pattern.wholeMatch": "celá hodnota musí odpovídat /{regex}/",
+  "pattern.containsMatch": "hodnota musí obsahovat shodu s /{regex}/",
+  "checklist": "Kontrolní seznam hraničních hodnot",
+  "copyChecklist": "Kopírovat kontrolní seznam",
+  "copyValue": "Kopírovat hodnotu",
+  "checklistTitle": "Kontrolní seznam validace — {field}",
+  "expect.reject": "odmítnout",
+  "expect.accept": "přijmout",
+  "expect.review": "zkontrolovat",
+  "case.empty": "Prázdné",
+  "case.whitespaceOnly": "Pouze mezery",
+  "case.exactMaxlength": "Přesně maxlength ({n})",
+  "case.overMaxlength": "Nad maxlength ({n}, vložením)",
+  "case.underMinlength": "Pod minlength ({n})",
+  "case.exactMinlength": "Přesně minlength ({n})",
+  "case.belowMin": "Pod min ({n})",
+  "case.atMin": "Rovno min ({n})",
+  "case.atMax": "Rovno max ({n})",
+  "case.aboveMax": "Nad max ({n})",
+  "case.offStep": "Mimo step ({n})",
+  "case.patternMismatch": "Neodpovídá pattern",
+  "case.invalidEmail": "Chybí @ (neplatný e-mail)",
+  "case.validEmail": "Platný e-mail",
+  "case.nonNumeric": "Nečíselné",
+  "case.notUrl": "Není URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Lokátory"
+}

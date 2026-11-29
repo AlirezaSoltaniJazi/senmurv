@@ -1,0 +1,9 @@
+{
+  "intro": "Laddar om fliken som är aktiv när du trycker på Starta, var N:e sekund. Den fortsätter medan du använder andra verktyg i panelen och stoppar när du trycker på Stoppa eller stänger panelen.",
+  "interval": "Intervall (sekunder)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervall för automatisk uppdatering i sekunder",
+  "stop": "■ Stoppa",
+  "start": "▶ Starta",
+  "running": "Uppdaterar den startade fliken med {seconds} sekunders intervall."
+}

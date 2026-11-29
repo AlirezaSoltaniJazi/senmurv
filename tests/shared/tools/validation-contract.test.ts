@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildBoundaryChecklist,
+  describePattern,
   explainPattern,
   readFieldContract,
 } from '@/shared/tools/validation-contract';
@@ -25,6 +26,20 @@ describe('explainPattern', () => {
   it('falls back to the raw regex, noting whether it is anchored', () => {
     expect(explainPattern('^foo.*bar$')).toContain('the whole value must match');
     expect(explainPattern('foo')).toContain('must contain a match');
+  });
+});
+
+describe('describePattern', () => {
+  it('gives each gloss a stable code and the numbers it interpolates', () => {
+    expect(describePattern('\\d{5}')).toEqual({ code: 'exactDigits', vars: { count: 5 } });
+    expect(describePattern('^\\d{3,6}$')).toEqual({
+      code: 'digitRange',
+      vars: { min: 3, count: 6 },
+    });
+    expect(describePattern('[0-9]+')).toEqual({ code: 'digitsOnly', vars: {} });
+    expect(describePattern('a@b')).toEqual({ code: 'emailLike', vars: {} });
+    expect(describePattern('^foo$')).toEqual({ code: 'wholeMatch', vars: { regex: '^foo$' } });
+    expect(describePattern('foo')).toEqual({ code: 'containsMatch', vars: { regex: 'foo' } });
   });
 });
 
@@ -88,6 +103,25 @@ describe('buildBoundaryChecklist', () => {
     expect(labels).toContain('Below min (17)');
     expect(labels).toContain('At min (18)');
     expect(labels).toContain('Above max (100)');
+  });
+
+  it('gives every case a stable code, with the label numbers as vars', () => {
+    const cases = buildBoundaryChecklist(
+      readFieldContract(el('<input type="number" required min="18" max="99" maxlength="5">'))
+    );
+    expect(cases.map((c) => c.code)).toEqual([
+      'empty',
+      'whitespaceOnly',
+      'exactMaxlength',
+      'overMaxlength',
+      'belowMin',
+      'atMin',
+      'atMax',
+      'aboveMax',
+      'nonNumeric',
+    ]);
+    expect(cases.find((c) => c.code === 'overMaxlength')?.vars).toEqual({ n: 6 });
+    expect(cases.find((c) => c.code === 'belowMin')?.vars).toEqual({ n: 17 });
   });
 
   it('adds an off-step case', () => {

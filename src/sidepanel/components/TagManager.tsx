@@ -4,6 +4,7 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import { distinctTags, TAG_COLOR_COUNT, tagColorClass, tagUsageCounts } from '@/shared/tasks';
 import type { Result, TimeEntry } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 
 interface Props {
   /** Tag → palette index overrides, and the setter that persists them. */
@@ -23,6 +24,8 @@ function shownColorIndex(tag: string, overrides: Record<string, number>): number
  * recolour it (cycles the 8-slot palette). Tags are derived from tracked entries.
  */
 export function TagManager({ tagColors, onTagColorsChange }: Props): ReactElement {
+  const t = useT('track');
+  const tc = useT('common');
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -78,13 +81,7 @@ export function TagManager({ tagColors, onTagColorsChange }: Props): ReactElemen
 
   async function remove(tag: string): Promise<void> {
     const n = counts.get(tag) ?? 0;
-    if (
-      !window.confirm(
-        `Remove the tag “${tag}” from ${n} entr${n === 1 ? 'y' : 'ies'}? The entries are kept — just un-tagged.`
-      )
-    ) {
-      return;
-    }
+    if (!window.confirm(t('tags.removeConfirm', { tag, count: n }))) return;
     const res = await sendRuntimeMessage<Result<TimeEntry[]>>({
       type: MESSAGE_TYPES.DELETE_TAG,
       payload: { tag },
@@ -102,7 +99,7 @@ export function TagManager({ tagColors, onTagColorsChange }: Props): ReactElemen
   }
 
   if (tags.length === 0) {
-    return <p className="hint">No tags yet — add one when you start a Track entry.</p>;
+    return <p className="hint">{t('tags.empty')}</p>;
   }
 
   return (
@@ -113,14 +110,15 @@ export function TagManager({ tagColors, onTagColorsChange }: Props): ReactElemen
             <button
               type="button"
               className={`tag-swatch ${tagColorClass(tag, tagColors)}`}
-              title="Click to change colour"
-              aria-label={`Change colour for ${tag}`}
+              title={t('tags.swatchTitle')}
+              aria-label={t('tags.swatchLabel', { tag })}
               onClick={() => cycleColor(tag)}
             />
             {editing === tag ? (
               <input
                 className="name-input tag-rename"
-                aria-label={`Rename ${tag}`}
+                aria-label={t('tags.renameLabel', { tag })}
+                dir="auto"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onBlur={() => void commitRename(tag)}
@@ -133,25 +131,24 @@ export function TagManager({ tagColors, onTagColorsChange }: Props): ReactElemen
               <button
                 type="button"
                 className="tag-manager-name"
-                title="Rename this tag"
+                title={t('tags.renameTitle')}
                 onClick={() => startRename(tag)}
               >
-                <span className={`task-tag ${tagColorClass(tag, tagColors)}`}>{tag}</span>
+                <span className={`task-tag ${tagColorClass(tag, tagColors)}`} dir="auto">
+                  {tag}
+                </span>
               </button>
             )}
-            <span className="tag-manager-count" title="Entries using this tag">
+            <span className="tag-manager-count" title={t('tags.countTitle')}>
               {counts.get(tag) ?? 0}
             </span>
             <button type="button" className="danger" onClick={() => void remove(tag)}>
-              Delete
+              {tc('delete')}
             </button>
           </li>
         ))}
       </ul>
-      <p className="hint">
-        Rename updates every entry with that tag; delete un-tags them (entries stay). Click a swatch
-        to recolour.
-      </p>
+      <p className="hint">{t('tags.hint')}</p>
       {error && <p className="error">{error}</p>}
     </>
   );

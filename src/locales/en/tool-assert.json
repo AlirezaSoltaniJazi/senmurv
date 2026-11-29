@@ -1,0 +1,16 @@
+{
+  "intro": "Hover an element and click it to snapshot its state — text, value, checked, enabled, visible — and get copy-ready assertions for your framework, targeted by its recommended locator. A natively {disabled} control can’t be clicked to pick (the browser suppresses its events) — pick its label, or use Bypass first.",
+  "nothingPicked": "No element picked yet.",
+  "assertions": "Assertions",
+  "locators": "Locators",
+  "row.element": "element",
+  "row.visible": "visible",
+  "row.text": "text",
+  "row.value": "value",
+  "row.checked": "checked",
+  "row.enabled": "enabled",
+  "row.readonly": "readonly",
+  "yes": "yes",
+  "no": "no",
+  "disabledNo": "no (disabled)"
+}

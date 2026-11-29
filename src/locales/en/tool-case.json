@@ -1,0 +1,12 @@
+{
+  "intro": "Paste text, then pick a case style to convert it in place. Everything runs locally — nothing is sent anywhere.",
+  "placeholder": "Paste or type some text…",
+  "case.upper": "UPPER CASE",
+  "case.lower": "lower case",
+  "case.capitalized": "Capitalized Case",
+  "case.title": "Title Case",
+  "case.sentence": "Sentence case",
+  "case.alternating": "aLtErNaTiNg cAsE",
+  "case.inverse": "InVeRsE CaSe",
+  "sample": "Sample"
+}

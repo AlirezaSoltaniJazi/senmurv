@@ -1,0 +1,16 @@
+{
+  "intro": "Hold pekeren over et element og klikk på det for å ta et øyeblikksbilde av tilstanden — tekst, verdi, avkrysset, aktivert, synlig — og få påstander klare til å kopieres for rammeverket ditt, rettet mot den anbefalte lokatoren. En kontroll med det native attributtet {disabled} kan ikke klikkes for å velges (nettleseren undertrykker hendelsene) — velg etiketten, eller bruk Omgå først.",
+  "nothingPicked": "Ingen element valgt ennå.",
+  "assertions": "Påstander",
+  "locators": "Lokatorer",
+  "row.element": "element",
+  "row.visible": "synlig",
+  "row.text": "tekst",
+  "row.value": "verdi",
+  "row.checked": "avkrysset",
+  "row.enabled": "aktivert",
+  "row.readonly": "skrivebeskyttet",
+  "yes": "ja",
+  "no": "nei",
+  "disabledNo": "nei (deaktivert)"
+}

@@ -1,0 +1,114 @@
+{
+  "data.label": "Gegevens",
+  "data.summary": "Realistische, landspecifieke testgegevens die je zo in een formulier kunt kopiëren.",
+  "data.items": [
+    "Voornaam / achternaam, e-mail, telefoon, adres, postcode, regio/provincie en geboortedatum.",
+    "Wissel van land/locale; de gegevens volgen de bijbehorende notaties (telefoon, postcode, regio).",
+    "Zet de landcode van het telefoonnummer aan of uit.",
+    "Willekeurig getal met een instelbaar aantal cijfers (standaard in te stellen bij Instellingen › Gegevens).",
+    "Kopieer elk afzonderlijk veld, of klik op Opnieuw genereren voor een nieuwe persoon."
+  ],
+  "locator.label": "Locator",
+  "locator.summary": "Kies een element op de pagina en krijg gerangschikte locators, klaar om te kopiëren.",
+  "locator.items": [
+    "Kies een element: bij hoveren wordt het gemarkeerd, met een klik leg je het vast.",
+    "Locators gerangschikt op data-testid › id › role + name › CSS › XPath, elk met een live aantal overeenkomsten.",
+    "Codefragmenten klaar om te kopiëren voor Playwright, WebdriverIO, Cypress, Selenium en Robot Framework.",
+    "Test een locator: plak een CSS/XPath om de overeenkomsten te tellen en ze allemaal te markeren.",
+    "Voeg een geteste locator toe aan een accountconcept, of pas hem toe op een opgeslagen account."
+  ],
+  "recorder.label": "Recorder",
+  "recorder.summary": "Neem een flow van stappen op of stel er zelf een samen, en speel hem af op de pagina.",
+  "recorder.items": [
+    "Neem klikken, invoer en selecties op in een bewerkbare lijst met stappen, of voeg stappen handmatig toe.",
+    "Stappen: klikken (tekst of selector), invullen, selecteren, selectievakje, keuzerondje, wachten, wachten op element, toets indrukken, JS uitvoeren.",
+    "Uitvoeren, Uitvoeren vanaf een willekeurige stap, of Stoppen; een pop-up op de pagina markeert elke stap als ok / mislukt.",
+    "Sla de flow op in Scripts, kopieer hem als script, of exporteer hem als framework-spec.",
+    "Ad-hoc invoegen: kies meerdere formuliervelden tegelijk om live in te vullen of als stappen toe te voegen."
+  ],
+  "scripts.label": "Scripts",
+  "scripts.summary": "Een bookmarkletbeheerder: sla je eigen JavaScript op, orden het en voer het uit in de pagina.",
+  "scripts.items": [
+    "Scripts opslaan, bewerken en opmaken; groepeer ze in mappen met slepen en neerzetten.",
+    "Importeer javascript:-bookmarklets en decodeer ze terug naar leesbare code.",
+    "Voer een script uit in de pagina (MAIN world), eventueel onder een geëmuleerde regio.",
+    "Opgeslagen Recorder-flows draaien met je huidige Flow-timinginstellingen.",
+    "Pas een opgeslagen flow- of invulscript weer aan in de Recorder."
+  ],
+  "accounts.label": "Accounts",
+  "accounts.summary": "Opgeslagen sitelogins met inloggen in één klik; wachtwoorden versleuteld met je pincode.",
+  "accounts.items": [
+    "Sla adres, gebruikersnaam, wachtwoord en de locators voor elk inlogveld en de knop op.",
+    "Inloggen in één klik: navigeren, invullen en verzenden gebeurt voor je.",
+    "Wachtwoorden worden versleuteld met een pincode van 6–15 cijfers die nooit wordt opgeslagen; blijf een ingestelde tijd ontgrendeld.",
+    "Standaardwachtwoord, groepen (naam wijzigen / volgorde aanpassen), dupliceren en een beschrijving bij hoveren.",
+    "Wijzig je pincode wanneer je wilt."
+  ],
+  "tools.label": "Tools",
+  "tools.summary": "Tools om pagina's te inspecteren en hulpmiddelen, van Bypass tot een JWT-decoder.",
+  "tools.items": [
+    "Kies een tool in het startscherm, of zoek op naam.",
+    "Zet je favoriete tools bovenaan vast (maximum in te stellen bij Instellingen › Tools).",
+    "Elke tool vermeldt zijn eigen beperkingen onder de titel.",
+    "Zie de sectie Tools van deze handleiding voor de volledige lijst."
+  ],
+  "cookies.label": "Cookies",
+  "cookies.summary": "Bekijk en bewerk de cookies van de huidige site, ook HttpOnly-cookies.",
+  "cookies.items": [
+    "Cookies van de huidige site weergeven, bewerken, toevoegen en verwijderen.",
+    "Sla waardeprofielen op voor waarden waartussen je vaak wisselt, en pas er een toe met één klik.",
+    "Laad de pagina eventueel opnieuw na een wijziging, zodat de site die oppikt."
+  ],
+  "storage.label": "Opslag",
+  "storage.summary": "Bekijk en bewerk de localStorage en sessionStorage van de site.",
+  "storage.items": [
+    "Items in localStorage / sessionStorage weergeven, bewerken, toevoegen en verwijderen.",
+    "Waardeprofielen, net als bij Cookies.",
+    "Laad de pagina eventueel opnieuw na een wijziging."
+  ],
+  "track.label": "Track",
+  "track.summary": "Een stopwatch met tags om tijd te registreren voor QA-werk.",
+  "track.items": [
+    "Start een taak met een titel en tag; pauzeer, hervat of stop. Er kunnen meerdere timers tegelijk lopen.",
+    "Geschiedenis als lijst (gegroepeerd per dag met totalen) of als kalender.",
+    "Bewerk of verwijder registraties, en start een gestopte taak opnieuw.",
+    "Kleuren en namen van tags beheer je bij Instellingen › Track-tags."
+  ],
+  "mytasks.label": "Mijn taken",
+  "mytasks.summary": "Checklisttaken met subtaken, voltooiingspercentage en deadlines.",
+  "mytasks.items": [
+    "Taken met een checklist van subtaken en een voltooiings-% per taak en in totaal.",
+    "Een exacte deadline met een badge voor het aantal resterende dagen.",
+    "Start een taak of subtaak om de tijd ervan bij te houden in Track."
+  ],
+  "notes.label": "Notities",
+  "notes.summary": "Snelle, vrije notities, nieuwste eerst.",
+  "notes.items": [
+    "Optionele titel plus tekst.",
+    "Concepten worden automatisch opgeslagen na een korte pauze (Instellingen › Notities)."
+  ],
+  "settings.label": "Instellingen",
+  "settings.summary": "Uiterlijk van het paneel, timings en limieten voor elke functie.",
+  "settings.items": [
+    "Voorinstellingen voor lettergrootte en een schuifregelaar voor fijnafstelling.",
+    "Flow-timings, inlogtimings voor Accounts, limieten voor Tools en Locator, standaardwaarden voor Gegevens.",
+    "Zie de sectie Instellingen van deze handleiding voor elke optie."
+  ],
+  "dataio.label": "Exporteren/importeren",
+  "dataio.summary": "Maak een back-up van je gegevens of verplaats ze tussen browsers als JSON.",
+  "dataio.items": [
+    "Exporteer of importeer Scripts (met mappen), waardeprofielen, sets met queryparameters, Notities, Mijn taken en Accounts.",
+    "Kies afzonderlijke items, en Overschrijven of Beide behouden bij een conflict.",
+    "Bij het exporteren van accounts wordt opnieuw om je pincode gevraagd; voor het importeren van accounts moet er een pincode zijn ingesteld."
+  ],
+  "search.label": "Zoeken",
+  "search.summary": "Vind elk tabblad, elke tool of instelling en ga er direct naartoe.",
+  "search.items": [
+    "Typ een naam of wat je wilt doen, bijv. \"bypass\", \"jwt\", \"timeout\".",
+    "Klik op een resultaat (of gebruik ↑ ↓ en Enter) om het te openen.",
+    "Open het overal met de 🔍-knop in de koptekst of met Ctrl/⌘ + K."
+  ],
+  "guide.label": "Handleiding",
+  "guide.summary": "Wat elk tabblad, elke tool en elke instelling doet.",
+  "guide.items": ["Deze pagina. Elk item heeft een knop Openen die je erheen brengt."]
+}

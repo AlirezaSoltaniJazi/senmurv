@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Cache umgehen",
+  "preset.freshVisitor": "Neuer Besucher",
+  "row.origin": "Origin",
+  "row.quotaUsed": "Kontingent belegt",
+  "usageOfQuota": "{usage} von {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (nicht HttpOnly)",
+  "count.store": {
+    "one": "{count} Store",
+    "other": "{count} Stores"
+  },
+  "count.database": {
+    "one": "{count} Datenbank",
+    "other": "{count} Datenbanken"
+  },
+  "count.worker": {
+    "one": "{count} Worker",
+    "other": "{count} Worker"
+  },
+  "count.cookie": {
+    "one": "{count} Cookie",
+    "other": "{count} Cookies"
+  },
+  "unknown": "unbekannt",
+  "insecureContext": "Diese Seite ist kein sicherer Kontext, daher sind Cache Storage, Service Worker und die Speicherschätzung nicht verfügbar. ({localhost} gilt als sicher – die meisten anderen reinen HTTP-Seiten nicht.)",
+  "whatToClear": "Was gelöscht werden soll",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service Worker",
+  "type.localStorage": "Local Storage",
+  "type.sessionStorage": "Session Storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "Seite danach hart neu laden",
+  "plan.clear": "{types} für {origin} löschen.",
+  "plan.httpOnlyCookies": "Als HttpOnly markierte Cookies können nicht von der Seite entfernt werden und bleiben erhalten – sie sind für jedes Skript unsichtbar.",
+  "plan.signsOut": "Dadurch wirst du sehr wahrscheinlich von dieser Website abgemeldet.",
+  "plan.httpCacheUntouched": "Der HTTP-Cache des Browsers bleibt unberührt: Chrome bietet Erweiterungen keine Möglichkeit, ihn für ein einzelnes Origin zu löschen. Nutze stattdessen {button}, um ihn zu umgehen.",
+  "plan.empty": "Wähle mindestens eine Datenart zum Löschen.",
+  "reallyClear": "Wirklich löschen – erneut klicken",
+  "clearAndReload": "Löschen + hart neu laden",
+  "clear": "Website-Daten löschen",
+  "row.cleared": "gelöscht",
+  "nothing": "nichts",
+  "row.page": "Seite",
+  "hardReloaded": "hart neu geladen",
+  "skipped": "{type} konnte nicht gelöscht werden: {reason}"
+}

@@ -9,8 +9,11 @@ import {
   newStep,
   parseWorkflowScript,
   toAwaitableScript,
+  withFlowText,
   withFlowTimings,
 } from '@/shared/workflow';
+import EN_PAGE from '@/locales/en/page.json';
+import { FLOW_PAGE_KEYS } from '@/shared/page-text';
 import type { WorkflowStep } from '@/shared/workflow';
 import type { PickedField } from '@/shared/types';
 
@@ -114,7 +117,7 @@ describe('buildWorkflowScript', () => {
 
   it('fails a click when the button is not found (no silent success)', () => {
     const code = buildWorkflowScript(steps);
-    expect(code).toContain("throw new Error('button not found:");
+    expect(code).toContain("throw new Error(tx('step.buttonNotFound', { text: text }))");
     expect(code).not.toContain('button not found, skipping');
   });
 
@@ -776,5 +779,149 @@ describe('parseWorkflowScript — hand-written STEPS', () => {
     const parsed = parseWorkflowScript(code);
     expect(parsed![0]).toMatchObject({ kind: 'radio', value: '{random:phone}' });
     expect(parsed![0]!.generator).toBeUndefined();
+  });
+});
+
+describe('flow page text (FLOW_TEXT)', () => {
+  type FlowGlobal = { __SENMURV_FLOW__: Promise<void> };
+
+  /** The baked FLOW_TEXT object of a generated script. */
+  function bakedText(code: string): { dir: string; t: Record<string, string> } {
+    const m = /^\s*const FLOW_TEXT = (\{.*\});$/m.exec(code);
+    expect(m).not.toBeNull();
+    return JSON.parse(m![1]!) as { dir: string; t: Record<string, string> };
+  }
+
+  /** Run a flow in happy-dom and return the HUD's shadow root once it finishes. */
+  async function runFlow(code: string): Promise<ShadowRoot> {
+    document.body.innerHTML = '<p>nothing to click here</p>';
+    document.querySelectorAll('senmurv-flow-hud').forEach((h) => h.remove());
+    vm.runInThisContext(code);
+    await (globalThis as unknown as FlowGlobal).__SENMURV_FLOW__;
+    const host = document.querySelector('senmurv-flow-hud');
+    expect(host?.shadowRoot).toBeTruthy();
+    return host!.shadowRoot!;
+  }
+
+  const fa = {
+    dir: 'rtl' as const,
+    labels: {
+      'hud.progress': 'جریان سنمرو — {done}/{total}',
+      'hud.doneWithFailures': 'جریان تمام شد — موفق: {ok}، ناموفق: {failed}',
+      'hud.disabledStep': '{step} (غیرفعال)',
+      'step.buttonNotFound': 'دکمه پیدا نشد: «{text}»',
+      'step.timeout': 'پایان مهلت انتظار برای {desc}',
+      'target.checkbox': 'چک‌باکس {target}',
+    },
+  };
+
+  it('bakes every flow key in English by default, as ONE single-line constant', () => {
+    const code = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }]);
+    const text = bakedText(code);
+    expect(text.dir).toBe('ltr');
+    expect(Object.keys(text.t).sort()).toEqual([...FLOW_PAGE_KEYS].sort());
+    for (const key of FLOW_PAGE_KEYS) expect(text.t[key]).toBe(EN_PAGE[key]);
+    expect(code.match(/const FLOW_TEXT = /g)).toHaveLength(1);
+    // The HUD/step texts are no longer hard-coded English in the interpreter.
+    expect(code).not.toContain("'Senmurv flow");
+    expect(code).not.toContain("'Timed out waiting for '");
+    expect(code).not.toContain("' (disabled)'");
+    expect(() => new vm.Script(code)).not.toThrow();
+  });
+
+  it('bakes the supplied translations and direction, English for the rest', () => {
+    const code = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }], { text: fa });
+    const text = bakedText(code);
+    expect(text.dir).toBe('rtl');
+    expect(text.t['hud.progress']).toBe(fa.labels['hud.progress']);
+    expect(text.t['hud.done']).toBe(EN_PAGE['hud.done']);
+    expect(() => new vm.Script(code)).not.toThrow();
+  });
+
+  it('shows the English HUD and step errors at run time by default', async () => {
+    const code = buildWorkflowScript(
+      [
+        { id: '1', kind: 'click', text: 'Nope' },
+        { id: '2', kind: 'check', label: 'Ghost', checked: true },
+        { id: '3', kind: 'wait', ms: 1, disabled: true },
+      ],
+      { findTimeoutSeconds: 1, hudSeconds: 60 }
+    );
+    const hud = await runFlow(code);
+    expect(hud.querySelector('.h')?.textContent).toBe('Flow done — 0 ok, 2 failed');
+    const errors = [...hud.querySelectorAll('.e')].map((e) => e.textContent);
+    expect(errors).toEqual(['button not found: "Nope"', 'Timed out waiting for checkbox Ghost']);
+    const rows = [...hud.querySelectorAll('.t')].map((e) => e.textContent);
+    expect(rows[2]).toBe('3. wait 1ms (disabled)');
+    expect((hud.querySelector('.hud') as HTMLElement).dir).toBe('ltr');
+  }, 10_000);
+
+  it('shows translated HUD and step errors, laid out in the given direction', async () => {
+    const code = buildWorkflowScript(
+      [
+        { id: '1', kind: 'click', text: 'Nope' },
+        { id: '2', kind: 'check', label: 'Ghost', checked: true },
+        { id: '3', kind: 'wait', ms: 1, disabled: true },
+      ],
+      { findTimeoutSeconds: 1, hudSeconds: 60, text: fa }
+    );
+    const hud = await runFlow(code);
+    expect(hud.querySelector('.h')?.textContent).toBe('جریان تمام شد — موفق: 0، ناموفق: 2');
+    const errors = [...hud.querySelectorAll('.e')].map((e) => e.textContent);
+    expect(errors).toEqual(['دکمه پیدا نشد: «Nope»', 'پایان مهلت انتظار برای چک‌باکس Ghost']);
+    const rows = [...hud.querySelectorAll('.t')].map((e) => e.textContent);
+    expect(rows[2]).toBe('3. wait 1ms (غیرفعال)');
+    expect((hud.querySelector('.hud') as HTMLElement).dir).toBe('rtl');
+  }, 10_000);
+});
+
+describe('withFlowText (re-applying the current UI language to a saved flow)', () => {
+  const saved = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }], {
+    findTimeoutSeconds: 3,
+    hudSeconds: 2,
+  });
+  const de = { dir: 'ltr' as const, labels: { 'hud.done': 'Flow fertig — {ok} ok' } };
+
+  it('rewrites the baked FLOW_TEXT to exactly what a fresh build would bake', () => {
+    const fresh = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }], {
+      findTimeoutSeconds: 3,
+      hudSeconds: 2,
+      text: de,
+    });
+    const out = withFlowText(saved, de);
+    expect(out).toBe(fresh);
+    expect(out).toContain('Flow fertig');
+    expect(() => new vm.Script(out)).not.toThrow();
+  });
+
+  it('round-trips back to English and composes with withFlowTimings', () => {
+    const german = withFlowText(saved, de);
+    expect(withFlowText(german, {})).toBe(saved);
+    const both = withFlowText(withFlowTimings(saved, { findTimeoutSeconds: 1 }), de);
+    expect(both).toContain('const FIND_MS = 1000;');
+    expect(both).toContain('Flow fertig');
+  });
+
+  it('keeps `$` sequences in a translation literal', () => {
+    const out = withFlowText(saved, { labels: { 'hud.failed': 'x $& $1 y' } });
+    expect(out).toContain('"hud.failed":"x $& $1 y"');
+    expect(() => new vm.Script(out)).not.toThrow();
+  });
+
+  it('never matches FLOW_TEXT-looking text inside a step', () => {
+    const tricky = buildWorkflowScript([
+      { id: '1', kind: 'runjs', code: 'const FLOW_TEXT = {"a":1};' },
+    ]);
+    const out = withFlowText(tricky, de);
+    expect(out).toContain('const FLOW_TEXT = {\\"a\\":1};');
+    expect(parseWorkflowScript(out)?.[0]?.code).toBe('const FLOW_TEXT = {"a":1};');
+  });
+
+  it('leaves non-flow scripts and flows saved before FLOW_TEXT untouched', () => {
+    const plain = "console.log('hi');";
+    expect(withFlowText(plain, de)).toBe(plain);
+    const legacy = saved.replace(/^\s*const FLOW_TEXT = .*\n/m, '');
+    expect(isWorkflowScript(legacy)).toBe(true);
+    expect(withFlowText(legacy, de)).toBe(legacy);
   });
 });

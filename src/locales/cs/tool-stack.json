@@ -1,0 +1,28 @@
+{
+  "intro": "Klikněte na bod a uvidíte všechny prvky navrstvené pod ním, shora dolů, a který z nich kliknutí skutečně přijme — najdete tak překryv, který zachytává kliknutí, jež má váš test doručit jinam.",
+  "empty": "Zatím nebyl prozkoumán žádný bod.",
+  "intercepted": "Kliknutí dopadne na neinteraktivní překryv, který {blocking} klikací prvek pod sebou — obvyklá příčina chyby „element click intercepted / not clickable at point“. Zachytávající prvek je označen {hit}.",
+  "blocking": "blokuje",
+  "layerCount": {
+    "one": "{count} prvek v bodě ({x}, {y}), horní první.",
+    "few": "{count} prvky v bodě ({x}, {y}), horní první.",
+    "many": "{count} prvku v bodě ({x}, {y}), horní první.",
+    "other": "{count} prvků v bodě ({x}, {y}), horní první."
+  },
+  "rel.hit": "zásah",
+  "rel.clickThrough": "propustí kliknutí",
+  "rel.blocked": "blokováno ✕",
+  "rel.below": "pod",
+  "clickable": "klikací",
+  "quality.high": "vysoká",
+  "quality.medium": "střední",
+  "quality.low": "nízká",
+  "strategy.formControl": "ovládací prvek formuláře",
+  "strategy.attr": "hodnota",
+  "strategy.text": "text",
+  "strategy.linkText": "text odkazu",
+  "strategy.partialLinkText": "část textu odkazu",
+  "strategy.css": "CSS selektor",
+  "strategy.xpath": "XPath (relativní)",
+  "strategy.xpathAbsolute": "XPath (absolutní)"
+}

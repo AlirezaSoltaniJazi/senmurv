@@ -1,3 +1,5 @@
+import { PageFailureError } from '@/content/page-text';
+import { failTool } from '@/content/tools/page-text';
 import { buildLocatorSet } from '@/shared/locators';
 import { A11Y_COVERAGE_NOTE, runA11yRules } from '@/shared/tools/a11y-rules';
 import type { A11yEnv } from '@/shared/tools/a11y-rules';
@@ -51,7 +53,7 @@ export function runA11yScan(levels: WcagLevel[]): A11yReport {
 /** Locators for the element behind a finding. Throws when it is gone (rescan). */
 export function a11yLocators(index: number): LocatorSet {
   const el = elements[index];
-  if (!el) throw new Error('That element no longer exists — rescan the page.');
+  if (!el) throw new PageFailureError(failTool('error.a11yElementGone'));
   return buildLocatorSet(el, document);
 }
 

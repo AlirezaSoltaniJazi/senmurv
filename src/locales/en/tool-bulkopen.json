@@ -1,0 +1,15 @@
+{
+  "confirmOpen": { "one": "Open {count} new tab?", "other": "Open {count} new tabs?" },
+  "opened": { "one": "Opened {count} tab.", "other": "Opened {count} tabs." },
+  "openedWithFailures": {
+    "one": "Opened {count} tab; {failed} failed: {urls}",
+    "other": "Opened {count} tabs; {failed} failed: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} line looks invalid and will be skipped: {lines}",
+    "other": "{count} lines look invalid and will be skipped: {lines}"
+  },
+  "opening": "Opening…",
+  "open": { "one": "Open {count} tab", "other": "Open {count} tabs" },
+  "sample": "Sample"
+}

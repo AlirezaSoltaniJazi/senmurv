@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Contourner le cache",
+  "preset.freshVisitor": "Nouveau visiteur",
+  "row.origin": "origine",
+  "row.quotaUsed": "quota utilisé",
+  "usageOfQuota": "{usage} sur {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (non HttpOnly)",
+  "count.store": {
+    "one": "{count} magasin",
+    "other": "{count} magasins"
+  },
+  "count.database": {
+    "one": "{count} base de données",
+    "other": "{count} bases de données"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "other": "{count} cookies"
+  },
+  "unknown": "inconnu",
+  "insecureContext": "Cette page n’est pas un contexte sécurisé : Cache Storage, les service workers et l’estimation du stockage sont donc indisponibles. ({localhost} est considéré comme sécurisé — la plupart des autres pages en http simple ne le sont pas.)",
+  "whatToClear": "Éléments à effacer",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Stockage local",
+  "type.sessionStorage": "Stockage de session",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "Recharger complètement la page ensuite",
+  "plan.clear": "Effacer {types} pour {origin}.",
+  "plan.httpOnlyCookies": "Les cookies marqués HttpOnly ne peuvent pas être supprimés depuis la page et seront conservés — ils sont invisibles pour tout script.",
+  "plan.signsOut": "Cela vous déconnectera très probablement de ce site.",
+  "plan.httpCacheUntouched": "Le cache HTTP du navigateur n’est pas touché : Chrome ne permet pas à une extension de le vider pour une seule origine. Utilisez plutôt {button} pour le contourner.",
+  "plan.empty": "Choisissez au moins un type de données à effacer.",
+  "reallyClear": "Vraiment effacer — cliquez à nouveau",
+  "clearAndReload": "Effacer + recharger complètement",
+  "clear": "Effacer les données du site",
+  "row.cleared": "effacé",
+  "nothing": "rien",
+  "row.page": "page",
+  "hardReloaded": "rechargée complètement",
+  "skipped": "{type} n’a pas pu être effacé : {reason}"
+}

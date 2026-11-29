@@ -1,0 +1,10 @@
+{
+  "placeholder": "Tabs, Tools und Einstellungen durchsuchen …",
+  "intro": "Finde jeden Tab, jedes Tool und jede Einstellung und springe direkt dorthin. Nutze {up} {down} und {enter} oder klicke auf ein Ergebnis. Öffne die Suche von überall mit {shortcut}.",
+  "noMatch": "Keine Treffer für „{query}“.",
+  "results": { "one": "{count} Ergebnis", "other": "{count} Ergebnisse" },
+  "kind.tab": "Tab",
+  "kind.tool": "Tool",
+  "kind.setting": "Einstellungen › {section}",
+  "examples": ["bypass", "jwt", "timeout", "cookie", "export", "Zufallszahl"]
+}

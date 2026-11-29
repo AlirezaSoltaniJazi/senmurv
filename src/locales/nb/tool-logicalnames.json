@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Denne siden er ikke et Dynamics-skjema — {xrm} finnes ikke, så det er ingen logiske navn å lese. Åpne et modelldrevet skjema og prøv igjen.",
+  "intro": "Merker hver kontroll med sitt {logicalName} — det som Web API, Xrm-skript og {dataId}-selektorer bruker. Visningsnavn er lokalisert og kan endres av en administrator; logiske navn ligger fast.",
+  "logicalName": "logiske navn",
+  "show": "Vis navn",
+  "reading": "Leser…",
+  "fields": "Felt",
+  "tabs": "Faner",
+  "sections": "Seksjoner",
+  "labelled": "Merket {labelled} av {total}.",
+  "labelledPartial": "Merket {labelled} av {total}. Resten ligger på en fane som ikke er åpen, så de har ingen boks å merke."
+}

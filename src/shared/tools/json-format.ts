@@ -6,13 +6,23 @@ import type { Result } from '@/shared/types';
  * string; the collapsible tree is built by the UI from {@link parseJson}'s value.
  */
 
+/**
+ * This module's own errors, by stable code — the panel translates by code and
+ * falls back to this English text. A `JSON.parse` failure instead returns the
+ * engine's own `SyntaxError` message (it carries the position).
+ */
+export const JSON_FORMAT_ERRORS = {
+  empty: 'Nothing to parse — paste some JSON.',
+  invalid: 'Invalid JSON.',
+} as const;
+
 /** Parse JSON, returning the value or a human-readable error (never throws). */
 export function parseJson(text: string): Result<unknown> {
-  if (text.trim() === '') return { ok: false, error: 'Nothing to parse — paste some JSON.' };
+  if (text.trim() === '') return { ok: false, error: JSON_FORMAT_ERRORS.empty };
   try {
     return { ok: true, value: JSON.parse(text) as unknown };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'Invalid JSON.' };
+    return { ok: false, error: e instanceof Error ? e.message : JSON_FORMAT_ERRORS.invalid };
   }
 }
 

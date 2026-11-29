@@ -4,7 +4,9 @@ import {
   findProfileFor,
   newProfile,
   parseValues,
+  PROFILE_PROBLEM_TEXT,
   PROFILE_TARGET_LABELS,
+  profileProblem,
   profileFromEntry,
   profilesFor,
   profilesForAny,
@@ -14,6 +16,8 @@ import {
   withCandidate,
   wrapValue,
 } from '@/shared/profiles';
+import type { ProfileProblem } from '@/shared/profiles';
+import enProfiles from '@/locales/en/profiles.json';
 import type { ProfileTarget, ValueProfile } from '@/shared/types';
 
 function mk(over: Partial<ValueProfile> = {}): ValueProfile {
@@ -212,5 +216,28 @@ describe('upsertProfile', () => {
     expect(next[0]!.name).toBe('Changed');
     expect(next[0]!.updatedAt).toBe(50);
     expect(next[1]!.name).toBe('Keep');
+  });
+});
+
+describe('profileProblem (stable codes for translation)', () => {
+  it('reports each problem as a code, matching validateProfile’s English', () => {
+    const cases: [Partial<ValueProfile>, ProfileProblem][] = [
+      [{ name: ' ' }, 'name'],
+      [{ target: 'cookie', key: '' }, 'cookieName'],
+      [{ key: '' }, 'storageKey'],
+      [{ values: [] }, 'values'],
+    ];
+    for (const [patch, code] of cases) {
+      expect(profileProblem(mk(patch))).toBe(code);
+      const res = validateProfile(mk(patch));
+      expect(res.ok ? null : res.error).toBe(PROFILE_PROBLEM_TEXT[code]);
+    }
+    expect(profileProblem(mk({}))).toBeNull();
+  });
+
+  it('keeps the English catalog in step with the module text', () => {
+    for (const [code, text] of Object.entries(PROFILE_PROBLEM_TEXT)) {
+      expect((enProfiles as Record<string, string>)[`error.${code}`]).toBe(text);
+    }
   });
 });

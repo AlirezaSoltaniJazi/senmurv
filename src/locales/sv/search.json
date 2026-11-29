@@ -1,0 +1,13 @@
+{
+  "placeholder": "Sök i flikar, verktyg och inställningar…",
+  "intro": "Hitta valfri flik, verktyg eller inställning och gå direkt dit. Använd {up} {down} och {enter}, eller klicka på ett resultat. Öppna sökningen var du än är med {shortcut}.",
+  "noMatch": "Ingenting matchar ”{query}”.",
+  "results": {
+    "one": "{count} resultat",
+    "other": "{count} resultat"
+  },
+  "kind.tab": "Flik",
+  "kind.tool": "Verktyg",
+  "kind.setting": "Inställningar › {section}",
+  "examples": ["bypass", "jwt", "tidsgräns", "kakor", "exportera", "slumptal"]
+}

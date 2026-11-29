@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import enA11y from '@/locales/en/tool-a11y.json';
+import { interpolate } from '@/shared/i18n/format';
 import { runA11yRules } from '@/shared/tools/a11y-rules';
 import type { A11yEnv } from '@/shared/tools/a11y-rules';
-import type { WcagLevel } from '@/shared/types';
+import type { A11yFinding, WcagLevel } from '@/shared/types';
 
 function env(level: WcagLevel = 'AA'): A11yEnv {
   return { isRendered: () => true, styleOf: (el) => getComputedStyle(el), level };
@@ -195,5 +197,70 @@ describe('runner', () => {
     mount('<img src="a.png"><input placeholder="x">');
     const { findings, elements } = runA11yRules(document, env());
     for (const f of findings) expect(elements[f.index]).toBeInstanceOf(Element);
+  });
+});
+
+describe('translation codes (the panel translates findings by code + vars)', () => {
+  const catalog: Readonly<Record<string, unknown>> = enA11y;
+
+  /** The English catalog's wording for a finding, filled with its vars. */
+  function catalogText(f: A11yFinding, part: 'message' | 'howToFix'): string {
+    const template = catalog[`rule.${f.code ?? f.ruleId}.${part}`];
+    expect(typeof template).toBe('string');
+    return interpolate(template as string, f.vars);
+  }
+
+  it('has English catalog wording identical to every finding the module emits', () => {
+    mount(
+      [
+        '<img src="a.png"><input type="image" src="go.png"><map><area href="/h"></map>',
+        '<svg role="img"><rect/></svg><img src="x.png" alt="" aria-label="flourish">',
+        '<input placeholder="x"><h1>t</h1><h3>skipped</h3><h2></h2>',
+        '<a href="/x"></a><a href="/a">click here</a><button>ok</button>',
+        '<div role="button">Go</div><div role="buton">x</div><div role="checkbox">x</div>',
+        '<div aria-labelledby="nope">x</div><span id="dup">a</span><span id="dup">b</span>',
+        '<div aria-labelledby="dup">x</div><p lang="en_GB">x</p><div class="toast">saved</div>',
+        '<p style="color:#999999;background:#ffffff">low</p>',
+        '<h1 style="color:#aaaaaa;background:#ffffff;font-size:32px">big</h1>',
+        '<div onclick="go()">x</div><button style="outline:none" tabindex="0">f</button>',
+      ].join('')
+    );
+    document.documentElement.setAttribute('lang', 'en_GB');
+    const { findings } = runA11yRules(document, env('AAA'));
+    const codes = new Set(findings.map((f) => f.code ?? f.ruleId));
+    for (const code of [
+      'heading-skipped-level',
+      'name-generic',
+      'link-generic-text',
+      'aria-role-invalid',
+      'aria-required-attr',
+      'aria-ref-broken',
+      'aria-ref-duplicate-id',
+      'html-lang-invalid',
+      'lang-part-invalid',
+      'contrast-normal',
+      'contrast-large',
+    ]) {
+      expect(codes).toContain(code);
+    }
+    for (const f of findings) {
+      expect(catalogText(f, 'message')).toBe(f.message);
+      expect(catalogText(f, 'howToFix')).toBe(f.howToFix);
+    }
+  });
+
+  it('keys an unnamed generic-name finding by its rule id, a named one by name-generic', () => {
+    mount('<button></button><button>ok</button>');
+    const { findings } = runA11yRules(document, env());
+    const generic = findings.filter((f) => f.ruleId === 'name-empty-or-generic');
+    expect(generic.map((f) => f.code)).toEqual(expect.arrayContaining([undefined, 'name-generic']));
+    expect(generic.find((f) => f.code === 'name-generic')?.vars).toEqual({ name: 'ok' });
+  });
+
+  it('carries the contrast numbers as vars', () => {
+    mount('<p style="color:#999999;background:#ffffff">low</p>');
+    const f = runA11yRules(document, env()).findings.find((x) => x.ruleId === 'contrast-text-aa');
+    expect(f?.code).toBe('contrast-normal');
+    expect(f?.vars).toMatchObject({ level: 'AA', threshold: '4.5' });
   });
 });

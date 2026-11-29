@@ -1,0 +1,9 @@
+{
+  "intro": "Recharge l’onglet actif au moment où vous appuyez sur Démarrer, toutes les N secondes. Le rechargement continue pendant que vous utilisez d’autres outils du panneau et s’arrête quand vous appuyez sur Arrêter ou fermez le panneau.",
+  "interval": "Intervalle (secondes)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervalle d’actualisation automatique en secondes",
+  "stop": "■ Arrêter",
+  "start": "▶ Démarrer",
+  "running": "Actualisation de l’onglet démarré toutes les {seconds} s."
+}

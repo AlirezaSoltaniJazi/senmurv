@@ -1,7 +1,9 @@
+import EN_PAGE from '@/locales/en/page.json';
 import { FIND_TIMEOUT_SECONDS_DEFAULT, HUD_SECONDS_DEFAULT } from '@/shared/constants';
 import { ensureFaker } from '@/shared/faker-data';
 import { generateValue } from '@/shared/generators';
-import type { GeneratorId, Locale, PickedField } from '@/shared/types';
+import { FLOW_PAGE_KEYS } from '@/shared/page-text';
+import type { GeneratorId, Locale, PageText, PickedField } from '@/shared/types';
 import { newId } from '@/utils/id';
 
 /** What the Scripts "Customize" button hands to the Recorder tab. */
@@ -327,6 +329,12 @@ function serializeStep(s: WorkflowStep): Record<string, unknown> {
 // Self-contained interpreter helpers, embedded into the generated script. Uses
 // string concatenation (no nested template literals) so nothing needs escaping.
 const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
+  // Everything the flow SHOWS (HUD + step errors) comes from FLOW_TEXT, baked in
+  // in the panel's UI language; \`tx\` fills its {name} placeholders.
+  const tx = (k, v) => {
+    var s = (FLOW_TEXT.t && FLOW_TEXT.t[k]) || k;
+    return v ? s.replace(/\\{(\\w+)\\}/g, (m, n) => (v[n] == null ? '' : String(v[n]))) : s;
+  };
   // Abort-aware sleep: resolves at \`ms\`, or early the moment a Stop is requested,
   // so a long \`wait\` step (or an inter-step pause) can't outlive a Stop click.
   const sleep = (ms) => new Promise((resolve) => {
@@ -354,7 +362,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
         let v = null; try { v = fn(); } catch (e) { v = null; }
         if (v) return resolve(v);
         var now = Date.now();
-        if (now - start > timeout) return reject(new Error('Timed out waiting for ' + desc));
+        if (now - start > timeout) return reject(new Error(tx('step.timeout', { desc: desc })));
         // Not found yet: every ~600ms scroll the page down a screen (wrapping back
         // to the top after the bottom) so lazy / below-the-fold targets render and
         // can be located — a visible "scan" of the page while searching.
@@ -381,7 +389,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
     const start = Date.now();
     let b = findButton(text);
     while (!b && !stopRequested() && Date.now() - start < FIND_MS) { await sleep(200); b = findButton(text); }
-    if (!b) throw new Error('button not found: "' + text + '"');
+    if (!b) throw new Error(tx('step.buttonNotFound', { text: text }));
     reveal(b);
     b.click();
     await sleep(500);
@@ -522,7 +530,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
     return v;
   }
   async function setInput(step) {
-    const input = await waitFor(() => resolveField(step, 'input, textarea'), 'input ' + (step.label || step.selector));
+    const input = await waitFor(() => resolveField(step, 'input, textarea'), tx('target.input', { target: step.label || step.selector }));
     const iSet = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     const tSet = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
     reveal(input);
@@ -547,7 +555,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
     }
   }
   async function setSelect(step) {
-    const el = await waitFor(() => resolveField(step, 'mat-select, select, [role="combobox"]'), 'select ' + (step.label || step.selector));
+    const el = await waitFor(() => resolveField(step, 'mat-select, select, [role="combobox"]'), tx('target.select', { target: step.label || step.selector }));
     const tag = el.tagName.toLowerCase();
     if (tag === 'select') {
       const opts = [...el.options].filter((o) => !o.disabled && o.value !== '');
@@ -591,7 +599,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
     }
     if (!opt) {
       const disabled = el.getAttribute('aria-disabled') === 'true' || (el.classList && el.classList.contains('mat-mdc-select-disabled'));
-      throw new Error(disabled ? 'select is disabled (a prior field may be required first)' : 'opened but no options appeared');
+      throw new Error(tx(disabled ? 'step.selectDisabled' : 'step.noOptions'));
     }
     opt.click();
     await sleep(300);
@@ -599,7 +607,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
   async function setRadio(step) {
     const click = (el) => { if (el) (el.matches && el.matches('input') ? el : (el.querySelector('input[type="radio"]') || el)).click(); };
     if (step.selector) {
-      const el = await waitFor(() => queryNth(step.selector, step.index), 'radio ' + step.selector);
+      const el = await waitFor(() => queryNth(step.selector, step.index), tx('target.radio', { target: step.selector }));
       reveal(el);
       click(el);
       await sleep(150);
@@ -611,7 +619,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
       if (byVal) return byVal;
       const cands = [...document.querySelectorAll('mat-radio-button, [role="radio"], label')].filter(isVisible);
       return cands.find((x) => norm(x.textContent) === g) || cands.find((x) => norm(x.textContent).includes(g));
-    }, 'radio "' + (step.value || '') + '"');
+    }, tx('target.radioValue', { value: step.value || '' }));
     reveal(el);
     click(el);
     await sleep(150);
@@ -623,7 +631,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
       const cands = [...document.querySelectorAll('mat-checkbox, mat-slide-toggle, [role="checkbox"], [role="switch"]')].filter(isVisible);
       return cands.find((x) => norm(x.textContent).includes(g)) || null;
     };
-    const el = await waitFor(() => resolveField(step, 'input[type="checkbox"], input.msos-checkbox, mat-checkbox, mat-slide-toggle, [role="checkbox"], [role="switch"]') || byText(), 'checkbox ' + (step.label || step.selector));
+    const el = await waitFor(() => resolveField(step, 'input[type="checkbox"], input.msos-checkbox, mat-checkbox, mat-slide-toggle, [role="checkbox"], [role="switch"]') || byText(), tx('target.checkbox', { target: step.label || step.selector }));
     reveal(el);
     const box = el.matches && el.matches('input') ? el : (el.querySelector('input[type="checkbox"], input.msos-checkbox') || el);
     const msos = box.closest && box.closest('li.msos-option');
@@ -631,7 +639,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
     if (on !== !!step.checked) (box.click ? box : el).click();
   }
   async function clickEl(step) {
-    const el = await waitFor(() => (step.selector ? queryNth(step.selector, step.index) : null), 'element ' + (step.selector || step.label));
+    const el = await waitFor(() => (step.selector ? queryNth(step.selector, step.index) : null), tx('target.element', { target: step.selector || step.label }));
     reveal(el);
     el.click();
     await sleep(200);
@@ -646,7 +654,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
   }
   async function waitForVisible(step) {
     const timeout = typeof step.ms === 'number' && step.ms > 0 ? step.ms : FIND_MS;
-    const el = await waitFor(() => { const e = queryNth(step.selector, step.index); return e && isVisible(e) ? e : null; }, 'element ' + step.selector, timeout);
+    const el = await waitFor(() => { const e = queryNth(step.selector, step.index); return e && isVisible(e) ? e : null; }, tx('target.element', { target: step.selector }), timeout);
     reveal(el);
   }
   // runjs: run the user's snippet with sleep/waitFor in scope. The new Function
@@ -668,9 +676,9 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
       host.style.cssText = 'all: initial; position: fixed; top: 12px; right: 12px; z-index: 2147483647; pointer-events: none;';
       var shadow = host.attachShadow({ mode: 'open' });
       var style = document.createElement('style');
-      style.textContent = '.hud{font:12px/1.45 ui-monospace,Menlo,monospace;color:#e7e8ec;background:#26272e;border:1px solid #3a3c45;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45);width:300px;max-height:60vh;display:flex;flex-direction:column;overflow:hidden}.h{padding:6px 10px;font-weight:700;background:#2d7ff9;color:#fff}.l{margin:0;padding:4px;list-style:none;overflow:auto}.r{display:flex;gap:6px;padding:3px 6px;border-radius:4px;align-items:flex-start}.r.run{background:rgba(45,127,249,.18)}.i{width:14px;flex:0 0 auto;text-align:center}.b{flex:1;min-width:0}.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.e{color:#e5534b;font-size:11px;white-space:normal;word-break:break-word}.dim{color:#9a9cab}.ok .i{color:#3fb950}.fail .i{color:#e5534b}.run .i{color:#2d7ff9}.off{opacity:.5}.off .i{color:#6b6d78}';
-      var wrap = document.createElement('div'); wrap.className = 'hud';
-      header = document.createElement('div'); header.className = 'h'; header.textContent = 'Senmurv flow \\u2014 0/' + total;
+      style.textContent = '.hud{font:12px/1.45 ui-monospace,Menlo,monospace;color:#e7e8ec;background:#26272e;border:1px solid #3a3c45;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45);width:300px;max-height:60vh;display:flex;flex-direction:column;overflow:hidden}.h{padding:6px 10px;font-weight:700;background:#2d7ff9;color:#fff}.l{margin:0;padding:4px;list-style:none;overflow:auto}.r{display:flex;gap:6px;padding:3px 6px;border-radius:4px;align-items:flex-start}.r.run{background:rgba(45,127,249,.18)}.i{width:14px;flex:0 0 auto;text-align:center}.b{flex:1;min-width:0}.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}.e{color:#e5534b;font-size:11px;white-space:normal;word-break:break-word;unicode-bidi:plaintext}.dim{color:#9a9cab}.ok .i{color:#3fb950}.fail .i{color:#e5534b}.run .i{color:#2d7ff9}.off{opacity:.5}.off .i{color:#6b6d78}';
+      var wrap = document.createElement('div'); wrap.className = 'hud'; wrap.dir = FLOW_TEXT.dir === 'rtl' ? 'rtl' : 'ltr';
+      header = document.createElement('div'); header.className = 'h'; header.textContent = tx('hud.progress', { done: 0, total: total });
       var list = document.createElement('ul'); list.className = 'l';
       for (var i = 0; i < steps.length; i += 1) {
         var s = steps[i];
@@ -678,19 +686,19 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
         var li = document.createElement('li'); li.className = s.disabled ? 'r off' : 'r dim';
         var icon = document.createElement('span'); icon.className = 'i'; icon.textContent = s.disabled ? '\\u2298' : '\\u25cb';
         var body = document.createElement('div'); body.className = 'b';
-        var txt = document.createElement('div'); txt.className = 't'; txt.textContent = (i + 1) + '. ' + (s.name ? s.name : s.kind + ' ' + label) + (s.disabled ? ' (disabled)' : '');
+        var txt = document.createElement('div'); txt.className = 't'; var line = (i + 1) + '. ' + (s.name ? s.name : s.kind + ' ' + label); txt.textContent = s.disabled ? tx('hud.disabledStep', { step: line }) : line;
         body.appendChild(txt); li.appendChild(icon); li.appendChild(body);
         list.appendChild(li); rows.push({ li: li, icon: icon, body: body });
       }
       wrap.appendChild(header); wrap.appendChild(list); shadow.appendChild(style); shadow.appendChild(wrap);
       document.documentElement.appendChild(host);
     } catch (e) { /* HUD is best-effort */ }
-    function count() { if (header) header.textContent = 'Senmurv flow \\u2014 ' + done + '/' + total; }
+    function count() { if (header) header.textContent = tx('hud.progress', { done: done, total: total }); }
     return {
       setRunning: function (i) { var r = rows[i]; if (r) { r.li.className = 'r run'; r.icon.textContent = '\\u25b6'; try { r.li.scrollIntoView({ block: 'nearest' }); } catch (e) {} } },
       setOk: function (i) { var r = rows[i]; if (r) { r.li.className = 'r ok'; r.icon.textContent = '\\u2713'; } done += 1; count(); },
-      setFail: function (i, msg) { var r = rows[i]; if (r) { r.li.className = 'r fail'; r.icon.textContent = '\\u2717'; var e = document.createElement('div'); e.className = 'e'; e.textContent = msg || 'failed'; r.body.appendChild(e); } done += 1; count(); },
-      finish: function (ok, fail, stopped) { if (header) { header.textContent = (stopped ? 'Flow stopped \\u2014 ' : 'Flow done \\u2014 ') + ok + ' ok' + (fail ? ', ' + fail + ' failed' : ''); header.style.background = stopped ? '#d29922' : (fail ? '#e5534b' : '#3fb950'); } if (host) { var h = host; setTimeout(function () { try { h.remove(); } catch (e) {} }, HUD_MS); } }
+      setFail: function (i, msg) { var r = rows[i]; if (r) { r.li.className = 'r fail'; r.icon.textContent = '\\u2717'; var e = document.createElement('div'); e.className = 'e'; e.textContent = msg || tx('hud.failed'); r.body.appendChild(e); } done += 1; count(); },
+      finish: function (ok, fail, stopped) { if (header) { header.textContent = tx(stopped ? (fail ? 'hud.stoppedWithFailures' : 'hud.stopped') : (fail ? 'hud.doneWithFailures' : 'hud.done'), { ok: ok, failed: fail }); header.style.background = stopped ? '#d29922' : (fail ? '#e5534b' : '#3fb950'); } if (host) { var h = host; setTimeout(function () { try { h.remove(); } catch (e) {} }, HUD_MS); } }
     };
   }`;
 
@@ -702,6 +710,12 @@ export interface WorkflowScriptOptions {
   findTimeoutSeconds?: number;
   /** Locale sample data (see {@link buildLocalePool}), baked in as `RND_POOL`. */
   localePool?: LocalePool;
+  /**
+   * The HUD / step-error text in the UI language (`page` catalog templates for
+   * {@link FLOW_PAGE_KEYS}, plus its direction), baked in as `FLOW_TEXT`.
+   * Missing labels fall back to English.
+   */
+  text?: PageText;
 }
 
 function hudMsFor(seconds: number | undefined): number {
@@ -710,6 +724,43 @@ function hudMsFor(seconds: number | undefined): number {
 
 function findMsFor(seconds: number | undefined): number {
   return Math.max(1000, Math.round((seconds ?? FIND_TIMEOUT_SECONDS_DEFAULT) * 1000));
+}
+
+/**
+ * The `FLOW_TEXT` constant's JSON: every {@link FLOW_PAGE_KEYS} template (the
+ * supplied translation, else English) and the text direction. One line, so
+ * {@link withFlowText} can find and replace it; U+2028/2029 are escaped so a
+ * translation can never split that line.
+ */
+function flowTextJson(text: PageText | undefined): string {
+  const labels = text?.labels ?? {};
+  const t: Record<string, string> = {};
+  for (const key of FLOW_PAGE_KEYS) {
+    const label = labels[key];
+    t[key] = typeof label === 'string' && label !== '' ? label : EN_PAGE[key];
+  }
+  const json = JSON.stringify({ dir: text?.dir === 'rtl' ? 'rtl' : 'ltr', t });
+  return json.replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
+/** The baked `FLOW_TEXT` line (anchored, so a STEPS string can never match). */
+const FLOW_TEXT_LINE = /^(\s*)const FLOW_TEXT = \{.*\};$/m;
+
+/**
+ * Re-apply the CURRENT UI language to an already-built flow script, like
+ * {@link withFlowTimings} does for its timings: a flow saved while the panel
+ * was in another language would otherwise keep that language's HUD/errors.
+ * Scripts without a `FLOW_TEXT` (non-flows, and flows saved before it existed,
+ * whose interpreter has its own English text) are returned unchanged.
+ */
+export function withFlowText(code: string, text: PageText): string {
+  if (!isWorkflowScript(code) || !FLOW_TEXT_LINE.test(code)) return code;
+  const json = flowTextJson(text);
+  // A function replacement: a translation containing `$&` must stay literal.
+  return code.replace(
+    FLOW_TEXT_LINE,
+    (_line, indent: string) => `${indent}const FLOW_TEXT = ${json};`
+  );
 }
 
 /**
@@ -747,6 +798,7 @@ export function buildWorkflowScript(steps: WorkflowStep[], opts?: WorkflowScript
   const hudMs = hudMsFor(opts?.hudSeconds);
   const findMs = findMsFor(opts?.findTimeoutSeconds);
   const poolData = JSON.stringify(opts?.localePool ?? {});
+  const flowText = flowTextJson(opts?.text);
   // The IIFE's promise is published on a global so the MAIN-world runner can AWAIT
   // it — that way RUN_SCRIPT settles when the flow FINISHES (not when it starts),
   // letting the Scripts tab revert its Run/Stop toggle. Assigning a global is a
@@ -756,6 +808,7 @@ export function buildWorkflowScript(steps: WorkflowStep[], opts?: WorkflowScript
   const HUD_MS = ${hudMs};
   const FIND_MS = ${findMs};
   const RND_POOL = ${poolData};
+  const FLOW_TEXT = ${flowText};
   ${PREAMBLE}
   // Reset the cross-realm Stop flag at the start of every run, so a Stop click
   // from a PREVIOUS run can never abort this fresh one. A separate MAIN-world

@@ -1,0 +1,12 @@
+{
+  "intro": "Vložte text a pak vyberte styl velikosti písmen, na který se převede na místě. Vše běží lokálně — nic se nikam neodesílá.",
+  "placeholder": "Vložte nebo napište nějaký text…",
+  "case.upper": "VELKÁ PÍSMENA",
+  "case.lower": "malá písmena",
+  "case.capitalized": "Každé Slovo Velkým",
+  "case.title": "Title Case (nadpis)",
+  "case.sentence": "Jako ve větě",
+  "case.alternating": "sTřÍdAvĚ",
+  "case.inverse": "ObRáCeNě",
+  "sample": "Ukázka"
+}

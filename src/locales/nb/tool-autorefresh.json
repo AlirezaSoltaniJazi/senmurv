@@ -1,0 +1,9 @@
+{
+  "intro": "Laster inn fanen som er aktiv når du trykker på Start, på nytt hvert N. sekund. Den fortsetter mens du bruker andre verktøy i panelet, og stopper når du trykker på Stopp eller lukker panelet.",
+  "interval": "Intervall (sekunder)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervall for automatisk oppdatering i sekunder",
+  "stop": "■ Stopp",
+  "start": "▶ Start",
+  "running": "Oppdaterer den startede fanen hvert {seconds}. sekund."
+}

@@ -1,0 +1,9 @@
+{
+  "intro": "Každých N sekund znovu načte kartu, která je aktivní ve chvíli, kdy stisknete Spustit. Běží dál, i když používáte jiné nástroje panelu, a zastaví se, když stisknete Zastavit nebo zavřete panel.",
+  "interval": "Interval (sekundy)",
+  "preset": "{seconds} s",
+  "intervalAria": "Interval automatického obnovení v sekundách",
+  "stop": "■ Zastavit",
+  "start": "▶ Spustit",
+  "running": "Spuštěná karta se obnovuje každých {seconds} s."
+}

@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "QA-työkalut sivupaneelissa: testidata, elementtien lokaattorit, sivuskriptien tallennus ja suoritus sekä ajan ja tehtävien seuranta.",
+    "description": "Store listing / chrome://extensions description (max 132 chars)."
+  }
+}

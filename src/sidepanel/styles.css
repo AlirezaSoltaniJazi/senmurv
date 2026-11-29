@@ -32,6 +32,10 @@ body {
 }
 
 /* Font-size preference — scales the whole UI (Chromium `zoom`). Medium = 1. */
+.app.font-xsmall {
+  zoom: 0.8;
+}
+
 .app.font-small {
   zoom: 0.9;
 }
@@ -92,7 +96,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .icon-btn {
@@ -230,8 +234,8 @@ select,
 .autocomplete-list {
   position: absolute;
   top: calc(100% + 2px);
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   z-index: 30;
   margin: 0;
   padding: 4px;
@@ -268,7 +272,7 @@ select,
 }
 
 .framework-select {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* Generate Data */
@@ -409,7 +413,7 @@ summary.section-title.collapsible {
 }
 
 .quality {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   text-transform: uppercase;
   color: var(--muted);
@@ -446,7 +450,7 @@ summary.section-title.collapsible {
 }
 
 .snippet-head .copy-btn {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* Scripts */
@@ -492,7 +496,7 @@ summary.section-title.collapsible {
 
 /* Script grouping: nested children, caret, nest-drop target, top-level drop bar */
 .script-row.script-child {
-  margin-left: 16px;
+  margin-inline-start: 16px;
 }
 /* Trim the checkbox's default lead-in so nothing sits far from the handle. */
 .script-row input[type='checkbox'] {
@@ -519,7 +523,7 @@ summary.section-title.collapsible {
   width: 18px;
 }
 .folder-row {
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
 }
 .folder-icon {
   flex: 0 0 auto;
@@ -691,7 +695,7 @@ summary.section-title.collapsible {
 .account-tooltip {
   position: absolute;
   top: 100%;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 30;
   margin-top: 4px;
   padding: 6px 8px;
@@ -1156,17 +1160,17 @@ summary.section-title.collapsible {
   gap: 8px;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-left-width: 3px;
+  border-inline-start-width: 3px;
   border-radius: 6px;
   padding: 6px 8px;
 }
 
 .running-row.is-running {
-  border-left-color: var(--good);
+  border-inline-start-color: var(--good);
 }
 
 .running-row.is-paused {
-  border-left-color: var(--warn);
+  border-inline-start-color: var(--warn);
 }
 
 .running-title {
@@ -1274,7 +1278,7 @@ summary.section-title.collapsible {
   gap: 8px;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   border-radius: 6px;
   padding: 6px 8px;
 }
@@ -1323,7 +1327,7 @@ summary.section-title.collapsible {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .task-children .task-row {
@@ -1489,7 +1493,7 @@ summary.section-title.collapsible {
   color: var(--text);
   font-size: 12px;
   min-width: 3.5em;
-  text-align: right;
+  text-align: end;
 }
 
 /* My Tasks — checklists */
@@ -1574,7 +1578,7 @@ input[type='checkbox'] {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .track-control button {
@@ -1608,7 +1612,7 @@ input[type='checkbox'] {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 
 .subtask-list {
@@ -1744,7 +1748,7 @@ input[type='checkbox'] {
 .tool-row {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 8px 10px;
 }
 .tool-row-name {
@@ -1845,7 +1849,7 @@ input[type='checkbox'] {
   background: transparent;
   border: none;
   border-radius: 3px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   color: var(--text);
 }
@@ -1910,7 +1914,7 @@ input[type='checkbox'] {
 .tag-manager-name {
   flex: 1;
   min-width: 0;
-  text-align: left;
+  text-align: start;
   background: transparent;
   border: none;
   padding: 2px 0;
@@ -1923,7 +1927,7 @@ input[type='checkbox'] {
   color: var(--muted);
   font-size: 11px;
   min-width: 1.5rem;
-  text-align: right;
+  text-align: end;
 }
 
 /* Cookies + Storage tabs — key/value rows */
@@ -2145,7 +2149,7 @@ input[type='checkbox'] {
 }
 .search-context {
   display: inline-block;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 0 6px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -2183,7 +2187,7 @@ input[type='checkbox'] {
 }
 .guide-items {
   margin: 0 0 8px;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   line-height: 1.5;
 }
 .guide-items li + li {
@@ -2223,4 +2227,35 @@ kbd {
 }
 .icon-btn.active {
   color: var(--accent);
+}
+
+/* Right-to-left (Persian / Arabic UI). Layout already mirrors through logical
+   properties; these keep CODE and machine values readable: selectors, scripts,
+   JSON, URLs, numbers and ids are left-to-right in every language, and free
+   text fields follow whatever their content is written in. */
+:root[dir='rtl'] code,
+:root[dir='rtl'] pre,
+:root[dir='rtl'] .code-input,
+:root[dir='rtl'] .snippet-code,
+:root[dir='rtl'] .json-tree,
+:root[dir='rtl'] .mono,
+:root[dir='rtl'] input[type='url'],
+:root[dir='rtl'] input[type='email'],
+:root[dir='rtl'] input[type='number'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:root[dir='rtl'] input:not([type]),
+:root[dir='rtl'] input[type='text'],
+:root[dir='rtl'] input[type='search'],
+:root[dir='rtl'] textarea {
+  unicode-bidi: plaintext;
+}
+/* Message lines take their direction from their own text: a sentence that is
+   still English (or contains a URL / selector) inside a Persian/Arabic panel
+   reads left-to-right with its punctuation at the end, not ".This page…". */
+.error,
+.status,
+.hint {
+  unicode-bidi: plaintext;
 }

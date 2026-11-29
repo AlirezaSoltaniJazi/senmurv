@@ -18,6 +18,7 @@ import type {
   MeasureMode,
   Note,
   PageMode,
+  PageText,
   Prefs,
   RegionConfig,
   SavedScript,
@@ -31,6 +32,7 @@ import type {
 } from '@/shared/types';
 import type { QueryParamSet } from '@/shared/tools/query-params';
 import type { Scorecard, ScorecardTemplate } from '@/shared/tools/scorecard';
+import { isCodedFailure } from '@/shared/errors';
 import type { RecordedStep } from '@/shared/workflow';
 
 /**
@@ -45,7 +47,8 @@ export type RuntimeMessage =
   | { type: typeof MESSAGE_TYPES.ELEMENT_PICKED; payload: LocatorSet }
   | { type: typeof MESSAGE_TYPES.FIELD_PICKED; payload: { field: DetectedField } }
   | { type: typeof MESSAGE_TYPES.PICK_CANCELLED }
-  | { type: typeof MESSAGE_TYPES.START_RECORD }
+  // `text` (optional) carries the translated recording badge + its direction.
+  | { type: typeof MESSAGE_TYPES.START_RECORD; payload?: { text?: PageText } }
   | { type: typeof MESSAGE_TYPES.STOP_RECORD }
   | { type: typeof MESSAGE_TYPES.ACTION_RECORDED; payload: { step: RecordedStep } }
   | { type: typeof MESSAGE_TYPES.RUN_SCRIPT; payload: { code: string } }
@@ -78,7 +81,8 @@ export type RuntimeMessage =
   | {
       type: typeof MESSAGE_TYPES.START_TOOL_MODE;
       // measureMode carries the Measure sub-mode; other tool modes ignore it.
-      payload: { mode: ToolMode; measureMode?: MeasureMode };
+      // `text` (optional) is the translated words the mode draws on the page.
+      payload: { mode: ToolMode; measureMode?: MeasureMode; text?: PageText };
     }
   | { type: typeof MESSAGE_TYPES.STOP_TOOL_MODE; payload: { mode: PageMode | 'all' } }
   // tab → panel pushes: a live reading while dragging/hovering, and a committed
@@ -89,7 +93,7 @@ export type RuntimeMessage =
   // the panel fetches a row's locators lazily (source picks which tool owns them).
   // maxStops is the resolved tabOrderMaxStops pref, sent by the panel so the
   // content script never needs its own storage read.
-  | { type: typeof MESSAGE_TYPES.SCAN_TAB_ORDER; payload: { maxStops: number } }
+  | { type: typeof MESSAGE_TYPES.SCAN_TAB_ORDER; payload: { maxStops: number; text?: PageText } }
   | { type: typeof MESSAGE_TYPES.RUN_A11Y_SCAN; payload: { levels: WcagLevel[] } }
   | {
       type: typeof MESSAGE_TYPES.GET_STOP_LOCATORS;
@@ -266,7 +270,34 @@ export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
 
 /** Send a typed message to the extension (service worker / other extension pages). */
 export async function sendRuntimeMessage<T = unknown>(message: RuntimeMessage): Promise<T> {
-  return browser.runtime.sendMessage(message) as Promise<T>;
+  return localizeResult(await browser.runtime.sendMessage(message)) as T;
+}
+
+/**
+ * Turns a coded failure (`code` = `<namespace>:<key>`, see shared/errors.ts)
+ * into text in the UI language. Registered by the side panel's I18nProvider;
+ * unset (service worker, content scripts, tests) → errors stay English.
+ */
+export type ErrorLocalizer = (
+  code: string,
+  vars: Readonly<Record<string, string | number>> | undefined,
+  english: string
+) => string;
+
+let errorLocalizer: ErrorLocalizer | null = null;
+
+export function setErrorLocalizer(localizer: ErrorLocalizer | null): void {
+  errorLocalizer = localizer;
+}
+
+/**
+ * Replace a coded failure's `error` with its translation, in one place, so
+ * every `setError(res.error)` in the panel shows the UI language without each
+ * call site knowing about i18n. Anything else passes through untouched.
+ */
+export function localizeResult<T>(response: T): T {
+  if (!errorLocalizer || !isCodedFailure(response)) return response;
+  return { ...response, error: errorLocalizer(response.code, response.vars, response.error) };
 }
 
 /** Send a typed message to a specific tab's content script. */
@@ -274,5 +305,5 @@ export async function sendTabMessage<T = unknown>(
   tabId: number,
   message: RuntimeMessage
 ): Promise<T> {
-  return browser.tabs.sendMessage(tabId, message) as Promise<T>;
+  return localizeResult(await browser.tabs.sendMessage(tabId, message)) as T;
 }

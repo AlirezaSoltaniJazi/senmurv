@@ -1,9 +1,15 @@
+import EN_ERRORS from '@/locales/en/errors.json';
+import { failureFactory } from '@/shared/errors';
+import type { Failure } from '@/shared/errors';
 import type { CookieRow, CookieSameSite, Result } from '@/shared/types';
 
 /**
  * Pure URL/attribute logic for the Cookies tab. Chrome-free so it unit-tests
  * cleanly; the `browser.cookies` calls themselves live in the service worker.
  */
+
+/** Coded, translatable failures (see src/locales/en/errors.json). */
+const fail = failureFactory('errors', EN_ERRORS);
 
 /** Schemes browser.cookies can address. Anything else has no cookie jar to show. */
 const SUPPORTED_SCHEMES = ['http:', 'https:'] as const;
@@ -18,13 +24,10 @@ export function parseCookieUrl(rawUrl: string): Result<URL> {
   try {
     url = new URL(rawUrl);
   } catch {
-    return { ok: false, error: 'This tab has no address Senmurv can read cookies for.' };
+    return fail('cookies.noAddress');
   }
   if (!(SUPPORTED_SCHEMES as readonly string[]).includes(url.protocol)) {
-    return {
-      ok: false,
-      error: `Cookies are only available on http(s) pages — this tab is ${url.protocol}`,
-    };
+    return fail('cookies.httpOnly', { protocol: url.protocol });
   }
   return { ok: true, value: url };
 }
@@ -57,26 +60,27 @@ export const SAME_SITE_OPTIONS: { value: CookieSameSite; label: string }[] = [
 /**
  * Why a cookie write would be rejected by Chrome, or null when it looks valid.
  * These rules are enforced by the browser silently — surfacing them up front
- * turns a mystifying no-op into an explanation.
+ * turns a mystifying no-op into an explanation. Returned as a coded failure
+ * (`error` is the English text) so the panel can show it in the UI language.
  */
 export function cookieWriteWarning(
   edit: { name: string; secure: boolean; sameSite: CookieSameSite; path: string },
   url: URL
-): string | null {
-  if (edit.name.trim() === '') return 'Enter a cookie name.';
+): Failure | null {
+  if (edit.name.trim() === '') return fail('cookies.nameRequired');
   if (edit.sameSite === 'no_restriction' && !edit.secure) {
-    return 'SameSite=None requires Secure — tick Secure, or choose another SameSite.';
+    return fail('cookies.sameSiteNoneNeedsSecure');
   }
   if (edit.secure && url.protocol !== 'https:') {
-    return 'A Secure cookie can only be set on an https page.';
+    return fail('cookies.secureNeedsHttps');
   }
   // Cookie name prefixes are enforced by the browser, not advisory.
   if (edit.name.startsWith('__Secure-') && !edit.secure) {
-    return 'A “__Secure-” cookie must have Secure set.';
+    return fail('cookies.securePrefixNeedsSecure');
   }
   if (edit.name.startsWith('__Host-')) {
-    if (!edit.secure) return 'A “__Host-” cookie must have Secure set.';
-    if (edit.path !== '/') return 'A “__Host-” cookie must use path “/”.';
+    if (!edit.secure) return fail('cookies.hostPrefixNeedsSecure');
+    if (edit.path !== '/') return fail('cookies.hostPrefixNeedsRootPath');
   }
   return null;
 }

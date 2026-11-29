@@ -1,0 +1,16 @@
+{
+  "intro": "Hovra över ett element och klicka på det för att ta en ögonblicksbild av dess tillstånd — text, värde, ikryssat, aktiverat, synligt — och få assertioner redo att kopiera för ditt ramverk, riktade via dess rekommenderade lokaliserare. En inbyggt {disabled} kontroll går inte att klicka på för att välja (webbläsaren undertrycker dess händelser) — välj dess etikett, eller använd Bypass först.",
+  "nothingPicked": "Inget element valt ännu.",
+  "assertions": "Assertioner",
+  "locators": "Lokaliserare",
+  "row.element": "element",
+  "row.visible": "synligt",
+  "row.text": "text",
+  "row.value": "värde",
+  "row.checked": "ikryssat",
+  "row.enabled": "aktiverat",
+  "row.readonly": "skrivskyddat",
+  "yes": "ja",
+  "no": "nej",
+  "disabledNo": "nej (inaktiverat)"
+}

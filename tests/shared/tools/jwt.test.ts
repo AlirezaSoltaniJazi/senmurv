@@ -47,25 +47,42 @@ describe('decodeJwt', () => {
   it('rejects a token without three parts', () => {
     const res = decodeJwt('abc.def');
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/three/);
+    if (!res.ok) {
+      expect(res.error).toMatch(/three/);
+      expect(res.code).toBe('parts');
+    }
   });
 
   it('rejects an empty token', () => {
-    expect(decodeJwt('   ').ok).toBe(false);
+    const res = decodeJwt('   ');
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.code).toBe('empty');
+  });
+
+  it('flags an undecodable base64url segment with a part-specific code', () => {
+    const res = decodeJwt(`${seg({ alg: 'HS256' })}.a.sig`);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.code).toBe('payloadBase64');
   });
 
   it('rejects a segment that is not valid JSON', () => {
     const token = `${Buffer.from('not json').toString('base64url')}.${seg({ a: 1 })}.sig`;
     const res = decodeJwt(token);
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/Header/);
+    if (!res.ok) {
+      expect(res.error).toMatch(/Header/);
+      expect(res.code).toBe('headerJson');
+    }
   });
 
   it('rejects a payload that decodes to a JSON array, not an object', () => {
     const token = makeToken({ alg: 'HS256' }, [1, 2, 3]);
     const res = decodeJwt(token);
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/not a JSON object/);
+    if (!res.ok) {
+      expect(res.error).toMatch(/not a JSON object/);
+      expect(res.code).toBe('payloadNotObject');
+    }
   });
 });
 

@@ -29,6 +29,7 @@ import { PANEL_TABS } from '@/shared/panel-tabs';
 import type { PanelTabKey } from '@/shared/panel-tabs';
 import type { SearchTarget } from '@/shared/search';
 import type { SettingId } from '@/shared/settings-index';
+import type { UiLanguage } from '@/shared/i18n/languages';
 import { togglePinned, validPinnedTools } from '@/shared/tools';
 import type { ToolKey } from '@/shared/tools';
 import type {
@@ -41,6 +42,7 @@ import type {
 } from '@/shared/types';
 import type { RecorderSeed, WorkflowStep } from '@/shared/workflow';
 import type { AccountEditingState } from './components/AccountsTab';
+import { useI18n, useT } from './i18n';
 import { INITIAL_LOCATOR_TAB_STATE } from './locator-tab-state';
 import type { LocatorTabState } from './locator-tab-state';
 
@@ -95,6 +97,9 @@ function openFullPage(): void {
 }
 
 export function App(): ReactElement {
+  const { language, setLanguage } = useI18n();
+  const t = useT('common');
+  const tTabs = useT('tabs');
   const [tab, setTab] = useState<PanelTabKey>('data');
   const [recorderSeed, setRecorderSeed] = useState<RecorderSeed | null>(null);
   // Kept here so an in-progress recorded flow survives switching side-panel tabs.
@@ -311,6 +316,7 @@ export function App(): ReactElement {
     if (Object.keys(tagColors).length > 0) prefs.tagColors = tagColors;
     if (autoReloadOnChange) prefs.autoReloadOnChange = true;
     if (pinnedTools.length > 0) prefs.pinnedTools = pinnedTools;
+    if (language !== 'en') prefs.language = language;
     return prefs;
   }
   function persistPrefs(prefs: Prefs): void {
@@ -332,6 +338,16 @@ export function App(): ReactElement {
   function changeFontScale(scale: number): void {
     setFontScale(scale);
     persistPrefs({ ...currentPrefs(), fontScale: scale });
+  }
+
+  // The provider swaps the catalog (and dir) in once it loads; English is
+  // stored as "absent" so the pref stays clean for the default.
+  function changeLanguage(next: UiLanguage): void {
+    setLanguage(next);
+    const prefs = currentPrefs();
+    if (next !== 'en') prefs.language = next;
+    else delete prefs.language;
+    persistPrefs(prefs);
   }
 
   function changeHudSeconds(seconds: number): void {
@@ -515,8 +531,8 @@ export function App(): ReactElement {
               type="button"
               className={tab === 'search' ? 'icon-btn active' : 'icon-btn'}
               onClick={() => setTab('search')}
-              title="Search tabs, tools and settings (Ctrl/⌘ + K)"
-              aria-label="Search"
+              title={t('header.search')}
+              aria-label={t('header.searchAria')}
             >
               🔍
             </button>
@@ -524,8 +540,8 @@ export function App(): ReactElement {
               type="button"
               className="icon-btn"
               onClick={() => setReloadNonce((n) => n + 1)}
-              title="Refresh data from storage"
-              aria-label="Refresh"
+              title={t('header.refresh')}
+              aria-label={t('header.refreshAria')}
             >
               ↻
             </button>
@@ -533,28 +549,28 @@ export function App(): ReactElement {
               type="button"
               className="icon-btn"
               onClick={openFullPage}
-              title="Open in a full page"
-              aria-label="Open in full page"
+              title={t('header.fullPage')}
+              aria-label={t('header.fullPageAria')}
             >
               ⛶
             </button>
           </div>
         </div>
         <nav className="tabs">
-          {PANEL_TABS.map((t) => (
+          {PANEL_TABS.map((entry) => (
             <button
-              key={t.key}
+              key={entry.key}
               type="button"
-              className={tab === t.key ? 'tab-btn active' : 'tab-btn'}
-              onClick={() => setTab(t.key)}
+              className={tab === entry.key ? 'tab-btn active' : 'tab-btn'}
+              onClick={() => setTab(entry.key)}
             >
-              {t.label}
+              {tTabs.dyn(`${entry.key}.label`)}
             </button>
           ))}
         </nav>
       </header>
       <main className="app-body">
-        <Suspense fallback={<p className="hint">Loading…</p>}>
+        <Suspense fallback={<p className="hint">{t('loading')}</p>}>
           {tab === 'data' && (
             <GenerateDataTab randomNumberLengthDefault={randomNumberLengthDefault} />
           )}
@@ -661,6 +677,8 @@ export function App(): ReactElement {
               onLoginPrefillDelaySecondsChange={changeLoginPrefillDelaySeconds}
               locatorAddedConfirmSeconds={locatorAddedConfirmSeconds}
               onLocatorAddedConfirmSecondsChange={changeLocatorAddedConfirmSeconds}
+              language={language}
+              onLanguageChange={changeLanguage}
               focusSetting={settingsFocus}
               onFocusConsumed={clearSettingsFocus}
             />

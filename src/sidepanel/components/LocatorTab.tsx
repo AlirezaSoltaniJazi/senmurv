@@ -6,17 +6,19 @@ import { DEFAULT_GROUP_NAME, existingGroupNames } from '@/shared/accounts';
 import { parseLocatorInput } from '@/shared/locators';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
 import type { Account, AccountLocatorSeed, LocatorKind, MatchResult, Result } from '@/shared/types';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { IconActionButton } from './IconActionButton';
 import { LocatorKindToggle } from './LocatorKindToggle';
 import { FrameworkChips, LocatorSuggestions } from './LocatorSuggestions';
 import type { LocatorTabState } from '../locator-tab-state';
 
-const ACCOUNT_TARGETS: { field: AccountLocatorSeed['field']; label: string }[] = [
-  { field: 'username', label: 'Username field' },
-  { field: 'password', label: 'Password field' },
-  { field: 'loginButton', label: 'Login button' },
-  { field: 'otp', label: 'OTP field' },
-  { field: 'confirmOtpButton', label: 'Confirm OTP button' },
+// Display order; each label is `target.<field>` in the `locator` catalog.
+const ACCOUNT_TARGETS: AccountLocatorSeed['field'][] = [
+  'username',
+  'password',
+  'loginButton',
+  'otp',
+  'confirmOtpButton',
 ];
 
 interface Props {
@@ -28,7 +30,7 @@ interface Props {
   /** Apply a query+kind directly to an EXISTING saved account (as opposed to
    *  the in-progress editor draft `onAddToAccount` seeds) — persisted right
    *  away, no editor involved. */
-  onApplyToAccount: (id: string, seed: AccountLocatorSeed) => Promise<Result<void>>;
+  onApplyToAccount: (id: string, seed: AccountLocatorSeed) => Promise<Result<void>>; // i18n-ignore (type, not text)
   /** Cap on drawn match badges when highlighting every match of a query. */
   matchHighlightMax: number;
   /** Seconds the "Added!" confirmation stays visible after adding to an account. */
@@ -43,6 +45,9 @@ export function LocatorTab({
   matchHighlightMax,
   addedConfirmSeconds,
 }: Props): ReactElement {
+  const t = useT('locator');
+  const tc = useT('common');
+  const { dir } = useI18n();
   const {
     picking,
     result,
@@ -222,7 +227,7 @@ export function LocatorTab({
   async function addToAccount(field: AccountLocatorSeed['field']): Promise<void> {
     const parsed = parseLocatorInput(query);
     if (!parsed.query) return;
-    const label = ACCOUNT_TARGETS.find((t) => t.field === field)?.label ?? field;
+    const label = t(`target.${field}`);
 
     if (selectedAccountId !== '') {
       const target = accounts.find((a) => a.id === selectedAccountId);
@@ -232,7 +237,12 @@ export function LocatorTab({
         update({ error: res.error });
         return;
       }
-      showAdded(`Added to ${label} on "${target?.name || target?.address || 'account'}".`);
+      showAdded(
+        t('added.toAccount', {
+          field: label,
+          account: target?.name || target?.address || t('added.accountFallback'),
+        })
+      );
       return;
     }
 
@@ -240,7 +250,11 @@ export function LocatorTab({
     const group = selectedGroup.trim();
     if (group !== '') seed.group = group;
     onAddToAccount(seed);
-    showAdded(`Added to ${label}${group !== '' ? ` (group: ${group})` : ''}.`);
+    showAdded(
+      group !== ''
+        ? t('added.toDraftGroup', { field: label, group })
+        : t('added.toDraft', { field: label })
+    );
   }
 
   /** Scroll to the previous/next match (delta ±1), wrapping around. */
@@ -265,33 +279,34 @@ export function LocatorTab({
         {picking ? (
           <IconActionButton
             icon="✕"
-            label="Cancel pick (Esc)"
+            label={t('pick.cancel')}
             className="primary"
             onClick={() => void cancelPick()}
           />
         ) : (
           <IconActionButton
             icon="⌖"
-            label="Pick element"
+            label={t('pick.start')}
             className="primary"
             onClick={() => void startPick()}
           />
         )}
       </div>
-      {picking && <p className="hint">Hover the page and click an element…</p>}
+      {picking && <p className="hint">{t('pick.hint')}</p>}
       {error && <p className="error">{error}</p>}
 
       {/* Test a locator */}
       <div className="test-locator">
         <label className="field-label" htmlFor="loc-test">
-          Test a locator
+          {t('test.label')}
         </label>
         <div className="row">
           <LocatorKindToggle value={testKind} onChange={(kind) => update({ testKind: kind })} />
           <input
             id="loc-test"
             className="name-input"
-            placeholder="mat-label, //button[@type='submit'], or paste a snippet"
+            dir="ltr"
+            placeholder={t('test.placeholder')}
             value={query}
             onChange={(e) => changeQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -299,40 +314,36 @@ export function LocatorTab({
             }}
           />
           <button type="button" className="primary" onClick={() => void runTest()}>
-            Test
+            {t('test.button')}
           </button>
           <button
             type="button"
             className={highlighting ? 'primary' : ''}
             onClick={() => void toggleHighlight()}
           >
-            {highlighting ? 'Clear' : 'Highlight'}
+            {highlighting ? tc('clear') : t('highlight')}
           </button>
         </div>
         {query.trim() !== '' && (
           <div className="row">
-            <span className="hint">Add to account:</span>
-            {ACCOUNT_TARGETS.map((target) => (
-              <button
-                key={target.field}
-                type="button"
-                onClick={() => void addToAccount(target.field)}
-              >
-                {target.label}
+            <span className="hint">{t('addTo.label')}</span>
+            {ACCOUNT_TARGETS.map((field) => (
+              <button key={field} type="button" onClick={() => void addToAccount(field)}>
+                {t(`target.${field}`)}
               </button>
             ))}
             {existingGroups.length > 0 && (
               <select
-                aria-label="Target group"
+                aria-label={t('addTo.groupAria')}
                 value={selectedGroup}
                 onChange={(e) => {
                   setSelectedGroup(e.target.value);
                   setSelectedAccountId('');
                 }}
               >
-                <option value="">(current group)</option>
+                <option value="">{t('addTo.currentGroup')}</option>
                 {existingGroups.map((g) => (
-                  <option key={g} value={g}>
+                  <option key={g} value={g} dir="auto">
                     {g}
                   </option>
                 ))}
@@ -340,13 +351,13 @@ export function LocatorTab({
             )}
             {itemsInGroup.length > 0 && (
               <select
-                aria-label="Target account"
+                aria-label={t('addTo.accountAria')}
                 value={selectedAccountId}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
               >
-                <option value="">(new account)</option>
+                <option value="">{t('addTo.newAccount')}</option>
                 {itemsInGroup.map((a) => (
-                  <option key={a.id} value={a.id}>
+                  <option key={a.id} value={a.id} dir="auto">
                     {a.name || a.address}
                   </option>
                 ))}
@@ -354,39 +365,53 @@ export function LocatorTab({
             )}
           </div>
         )}
-        {addedMessage !== null && <p className="status">{addedMessage}</p>}
+        {addedMessage !== null && (
+          <p className="status" dir="auto">
+            {addedMessage}
+          </p>
+        )}
         {testCount !== null && (
           <p className={testCount === 1 ? 'status' : 'hint'}>
             {testCount === 0
-              ? 'No elements match.'
+              ? t('result.none')
               : testCount === 1
-                ? '1 element — unique ✓'
-                : `${testCount} elements match — not unique`}{' '}
+                ? t('result.unique')
+                : t('result.notUnique', { count: testCount })}{' '}
             <span className="dim">
-              ({testKind}: <code>{testedQuery}</code>)
+              {t.rich('result.tested', {
+                kind: testKind,
+                query: <code dir="ltr">{testedQuery}</code>,
+              })}
             </span>
           </p>
         )}
         {highlighting && matchInfo && (
           <div className="row match-nav">
             {matchInfo.count === 0 ? (
-              <span className="hint">No elements match — nothing to highlight.</span>
+              <span className="hint">{t('match.none')}</span>
             ) : (
               <>
-                <button type="button" onClick={() => stepMatch(-1)} aria-label="Previous match">
-                  ‹
+                <button
+                  type="button"
+                  onClick={() => stepMatch(-1)}
+                  aria-label={t('match.previous')}
+                >
+                  {dir === 'rtl' ? '›' : '‹'}
                 </button>
                 <span className="hint">
                   {matchInfo.selected >= 0
-                    ? `match ${matchInfo.selected + 1} of ${matchInfo.shown}`
-                    : `${matchInfo.shown} highlighted`}
+                    ? t('match.position', {
+                        current: matchInfo.selected + 1,
+                        total: matchInfo.shown,
+                      })
+                    : t('match.highlighted', { count: matchInfo.shown })}
                 </span>
-                <button type="button" onClick={() => stepMatch(1)} aria-label="Next match">
-                  ›
+                <button type="button" onClick={() => stepMatch(1)} aria-label={t('match.next')}>
+                  {dir === 'rtl' ? '‹' : '›'}
                 </button>
                 {matchInfo.count > matchInfo.shown && (
                   <span className="dim">
-                    (first {matchInfo.shown} of {matchInfo.count})
+                    {t('match.capped', { shown: matchInfo.shown, count: matchInfo.count })}
                   </span>
                 )}
               </>
@@ -399,12 +424,18 @@ export function LocatorTab({
       {result && (
         <>
           <div className="element-info">
-            <code>&lt;{result.element.tagName}&gt;</code>
+            <code dir="ltr">&lt;{result.element.tagName}&gt;</code>
             {result.element.textPreview && (
-              <span className="text-preview">“{result.element.textPreview}”</span>
+              <span className="text-preview">
+                {t.rich('element.textPreview', {
+                  text: <bdi>{result.element.textPreview}</bdi>,
+                })}
+              </span>
             )}
             {result.element.attributesPreview && (
-              <div className="attrs">{result.element.attributesPreview}</div>
+              <div className="attrs" dir="ltr">
+                {result.element.attributesPreview}
+              </div>
             )}
           </div>
 

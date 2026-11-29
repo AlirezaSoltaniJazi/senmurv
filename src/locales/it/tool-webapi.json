@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Questa pagina non è un modulo Dynamics: {xrm} non è presente, quindi non c’è alcun record da risolvere. Apri un modulo basato su modello e riprova.",
+  "intro": "Risolve il record corrente nel suo {webApiUrl}, ad es. {example}, usando il nome dell’entity set da {metadata}, non una pluralizzazione ingenua.",
+  "webApiUrlStrong": "URL della Dataverse Web API",
+  "resolve": "Risolvi record",
+  "resolving": "Risoluzione in corso…",
+  "entity": "Entità",
+  "recordId": "Id del record",
+  "webApiUrl": "URL della Web API",
+  "openNewTab": "Apri in una nuova scheda",
+  "refusedUrl": "Il browser ha rifiutato quell’URL."
+}

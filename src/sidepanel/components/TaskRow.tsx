@@ -11,6 +11,7 @@ import {
   toLocalInputValue,
 } from '@/shared/tasks';
 import type { TimeEntry, TimeInterval } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 import { AutocompleteInput } from './AutocompleteInput';
 import { IconActionButton } from './IconActionButton';
@@ -58,6 +59,8 @@ function TaskEditForm({
   onSave,
   onCancel,
 }: EditFormProps): ReactElement {
+  const t = useT('track');
+  const tc = useT('common');
   const [title, setTitle] = useState(entry.title);
   const [tag, setTag] = useState(entry.tag);
   const [rows, setRows] = useState<IntervalDraft[]>(() =>
@@ -87,11 +90,11 @@ function TaskEditForm({
     setRowError(null);
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setRowError('Title is required.');
+      setRowError(t('titleRequired'));
       return;
     }
     if (rows.length === 0) {
-      setRowError('At least one time interval is required.');
+      setRowError(t('edit.intervalRequired'));
       return;
     }
     const wasActive = entry.stoppedAt === null;
@@ -100,24 +103,24 @@ function TaskEditForm({
       const isLast = i === rows.length - 1;
       const start = fromLocalInputValue(row.start);
       if (Number.isNaN(start)) {
-        setRowError('Each interval needs a valid start time.');
+        setRowError(t('edit.startInvalid'));
         return;
       }
       let end: number | null;
       if (row.end === '') {
         if (!(isLast && wasActive)) {
-          setRowError('Only the last interval of a running task can be left open.');
+          setRowError(t('edit.onlyLastOpen'));
           return;
         }
         end = null;
       } else {
         end = fromLocalInputValue(row.end);
         if (Number.isNaN(end)) {
-          setRowError('Each end time must be valid.');
+          setRowError(t('edit.endInvalid'));
           return;
         }
         if (end < start) {
-          setRowError('End must be after start.');
+          setRowError(t('edit.endBeforeStart'));
           return;
         }
       }
@@ -132,16 +135,16 @@ function TaskEditForm({
     <div className="task-edit">
       <AutocompleteInput
         className="name-input"
-        placeholder="Task title"
-        ariaLabel="Task title"
+        placeholder={t('titleLabel')}
+        ariaLabel={t('titleLabel')}
         value={title}
         onChange={setTitle}
         options={titleOptions}
       />
       <AutocompleteInput
         className="name-input"
-        placeholder="Tag (optional)"
-        ariaLabel="Tag"
+        placeholder={t('edit.tagPlaceholder')}
+        ariaLabel={t('tagLabel')}
         value={tag}
         onChange={setTag}
         options={tagOptions}
@@ -163,23 +166,29 @@ function TaskEditForm({
               onChange={(e) => updateRow(i, 'end', e.target.value)}
             />
             {rows.length > 1 && (
-              <button type="button" className="remove" onClick={() => removeRow(i)}>
+              <button
+                type="button"
+                className="remove"
+                onClick={() => removeRow(i)}
+                aria-label={t('edit.removeInterval')}
+                title={t('edit.removeInterval')}
+              >
                 ✕
               </button>
             )}
           </div>
         ))}
         <button type="button" onClick={addRow}>
-          + Interval
+          {t('edit.addInterval')}
         </button>
       </div>
       {rowError && <p className="error">{rowError}</p>}
       <div className="row">
         <button type="button" className="primary" onClick={save}>
-          Save
+          {tc('save')}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {tc('cancel')}
         </button>
       </div>
     </div>
@@ -201,6 +210,8 @@ export function TaskRow({
   runLabel,
   onRerun,
 }: TaskRowProps): ReactElement {
+  const t = useT('track');
+  const tc = useT('common');
   const tagColors = useContext(TagColorsContext);
   if (isEditing) {
     return (
@@ -225,35 +236,39 @@ export function TaskRow({
         className={entry.important ? 'star-toggle active' : 'star-toggle'}
         onClick={() => onToggleImportant(entry)}
         aria-pressed={entry.important === true}
-        aria-label={entry.important ? 'Unmark as important' : 'Mark as important'}
-        title={entry.important ? 'Important' : 'Mark as important'}
+        aria-label={entry.important ? t('unmarkImportant') : t('markImportant')}
+        title={entry.important ? t('important') : t('markImportant')}
       >
         {entry.important ? '★' : '☆'}
       </button>
       {runLabel !== undefined ? (
-        <span className="run-time">{runLabel}</span>
+        <span className="run-time" dir="ltr">
+          {runLabel}
+        </span>
       ) : (
         <>
-          <span className={`task-tag ${tagColorClass(entry.tag, tagColors)}`}>
-            {entry.tag || 'untagged'}
+          <span className={`task-tag ${tagColorClass(entry.tag, tagColors)}`} dir="auto">
+            {entry.tag || t('untagged')}
           </span>
-          <span className="task-title">{entry.title}</span>
+          <span className="task-title" dir="auto">
+            {entry.title}
+          </span>
         </>
       )}
       <span className="task-duration">
-        {formatDuration(entryDurationMs(entry, now))}
-        {running && <span className="task-state is-running">running</span>}
-        {paused && <span className="task-state is-paused">paused</span>}
+        <span dir="ltr">{formatDuration(entryDurationMs(entry, now))}</span>
+        {running && <span className="task-state is-running">{t('running')}</span>}
+        {paused && <span className="task-state is-paused">{t('paused')}</span>}
       </span>
       <span className="task-actions">
         {onRerun && !isActive(entry) && (
-          <IconActionButton icon="↻" label="Re-run" onClick={() => onRerun(entry)} />
+          <IconActionButton icon="↻" label={t('rerun')} onClick={() => onRerun(entry)} />
         )}
         <button type="button" onClick={() => onStartEdit(entry.id)}>
-          Edit
+          {tc('edit')}
         </button>
         <button type="button" className="danger" onClick={() => onDelete(entry.id)}>
-          Delete
+          {tc('delete')}
         </button>
       </span>
     </div>

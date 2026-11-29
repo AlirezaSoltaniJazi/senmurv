@@ -11,6 +11,7 @@ import type {
   ValueProfile,
   WebStorageSnapshot,
 } from '@/shared/types';
+import { useErrorText, useT } from '@/sidepanel/i18n';
 import { reloadActiveTab } from '@/sidepanel/tab-reload';
 import { CopyButton } from './CopyButton';
 import { IconActionButton } from './IconActionButton';
@@ -44,6 +45,10 @@ interface Draft {
 }
 
 export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElement {
+  const t = useT('storage');
+  const tc = useT('common');
+  const tp = useT('profiles');
+  const errorText = useErrorText();
   const [area, setArea] = useState<StorageArea>('local');
   // The Profiles segment swaps the list out; `area` is remembered underneath so a
   // new profile still defaults to the area you were last looking at.
@@ -87,11 +92,13 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
   // later can't wipe the store (same pattern as the Site data tool).
   useEffect(() => {
     if (!armed) return undefined;
-    const t = setTimeout(() => setArmed(false), 3000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(timer);
   }, [armed]);
 
   const items: StorageItem[] = snapshot ? snapshot[area] : [];
+  // `localStorage` / `sessionStorage` — API names, never translated.
+  const areaLabel = AREAS.find((a) => a.value === area)?.label ?? area;
   const q = query.trim().toLowerCase();
   const shown = q
     ? items.filter((i) => i.key.toLowerCase().includes(q) || i.value.toLowerCase().includes(q))
@@ -125,7 +132,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
     if (!draft) return;
     const key = draft.key.trim();
     if (key === '') {
-      setError('Enter a key.');
+      setError(t('enterKey'));
       return;
     }
     const failure = await write(key, draft.value);
@@ -134,7 +141,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
       return;
     }
     setDraft(null);
-    setStatus(`Saved “${key}”.`);
+    setStatus(t('saved', { key }));
   }
 
   async function remove(key: string): Promise<void> {
@@ -143,7 +150,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
       payload: { area, key },
     });
     if (!res.ok) setError(res.error);
-    else setStatus(`Removed “${key}”.`);
+    else setStatus(t('removed', { key }));
     await afterChange(res.ok);
   }
 
@@ -154,7 +161,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
     });
     setArmed(false);
     if (!res.ok) setError(res.error);
-    else setStatus(`Cleared ${AREAS.find((a) => a.value === area)?.label}.`);
+    else setStatus(t('cleared', { area: areaLabel }));
     await afterChange(res.ok);
   }
 
@@ -163,7 +170,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
     if (!draft) return;
     const res = formatJson(draft.value);
     if (res.ok) setDraft({ ...draft, value: res.value });
-    else setError('That value is not valid JSON.');
+    else setError(t('invalidJson'));
   }
 
   // Profiles are listed across BOTH areas, so read each one's live value from the
@@ -200,42 +207,46 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
               setDraft(null);
             }}
           >
-            Profiles
+            {tp('view')}
           </button>
         </div>
         <IconActionButton
           icon="↻"
-          label="Refresh"
-          title="Re-read from the page"
+          label={tc('refresh')}
+          title={t('refreshTitle')}
           onClick={() => void refresh()}
         />
       </div>
 
-      {snapshot && <p className="hint dim">{snapshot.origin}</p>}
+      {snapshot && (
+        <p className="hint dim" dir="ltr">
+          {snapshot.origin}
+        </p>
+      )}
 
       {!showProfiles && (
         <div className="row">
           <input
             className="name-input"
-            placeholder="Search keys and values"
-            aria-label="Search storage"
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchAria')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <IconActionButton
             icon="+"
-            label="Add key"
+            label={t('addKey')}
             className="primary"
             onClick={() => setDraft({ key: '', value: '', isNew: true })}
           />
           {armed ? (
             <button type="button" className="danger" onClick={() => void clearArea()}>
-              Really clear — click again
+              {t('clearAllConfirm')}
             </button>
           ) : (
             <IconActionButton
               icon="✕"
-              label="Clear all"
+              label={t('clearAll')}
               disabled={items.length === 0}
               onClick={() => setArmed(true)}
             />
@@ -244,21 +255,18 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
       )}
 
       <div className="row">
-        <label
-          className="checkbox-inline"
-          title="Reload the page after every storage change, so the site picks up the new value"
-        >
+        <label className="checkbox-inline" title={t('autoReloadTitle')}>
           <input
             type="checkbox"
             checked={autoReload}
             onChange={(e) => onAutoReloadChange(e.target.checked)}
           />
-          Auto-reload page after change
+          {t('autoReload')}
         </label>
         <IconActionButton
           icon="↻"
-          label="Reload page"
-          title="Reload the page now"
+          label={t('reloadPage')}
+          title={t('reloadPageTitle')}
           onClick={reloadActiveTab}
         />
       </div>
@@ -267,8 +275,9 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
         <div className="profile-editor">
           <input
             className="name-input"
-            placeholder="Key"
-            aria-label="Storage key"
+            placeholder={t('keyPlaceholder')}
+            aria-label={t('keyAria')}
+            dir="ltr"
             value={draft.key}
             disabled={!draft.isNew}
             onChange={(e) => setDraft({ ...draft, key: e.target.value })}
@@ -277,20 +286,20 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
             className="code-input"
             rows={5}
             spellCheck={false}
-            aria-label="Storage value"
-            placeholder="Value"
+            aria-label={t('valueAria')}
+            placeholder={t('valuePlaceholder')}
             value={draft.value}
             onChange={(e) => setDraft({ ...draft, value: e.target.value })}
           />
           <div className="row">
             <button type="button" className="primary" onClick={() => void saveDraft()}>
-              Save
+              {tc('save')}
             </button>
             <button type="button" onClick={() => setDraft(null)}>
-              Cancel
+              {tc('cancel')}
             </button>
-            <button type="button" onClick={prettify} title="Pretty-print this value as JSON">
-              Pretty JSON
+            <button type="button" onClick={prettify} title={t('prettyJsonTitle')}>
+              {t('prettyJson')}
             </button>
           </div>
         </div>
@@ -298,9 +307,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
 
       {!showProfiles && snapshot && shown.length === 0 && (
         <p className="hint">
-          {items.length === 0
-            ? `Nothing in ${AREAS.find((a) => a.value === area)?.label} for this site.`
-            : 'No key or value matches that search.'}
+          {items.length === 0 ? t('nothingIn', { area: areaLabel }) : t('noMatch')}
         </p>
       )}
 
@@ -309,34 +316,34 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
           {shown.map((item) => (
             <li key={item.key} className="kv-row">
               <div className="kv-head">
-                <code className="kv-key" title={item.key}>
+                <code className="kv-key" dir="ltr" title={item.key}>
                   {item.key}
                 </code>
                 <span className="kv-actions">
                   <CopyButton text={item.value} />
                   <button
                     type="button"
-                    title="Create a switcher profile from this key (or add its value to the existing one)"
+                    title={t('profileTitle')}
                     onClick={() => {
                       setProfileSeed(profileFromEntry(area, item.key, item.value, nowMs()));
                       setShowProfiles(true); // jump to where the editor opens
                     }}
                   >
-                    + Profile
+                    {tp('fromRow')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setDraft({ key: item.key, value: item.value, isNew: false })}
                   >
-                    Edit
+                    {tc('edit')}
                   </button>
                   <button type="button" className="danger" onClick={() => void remove(item.key)}>
-                    Delete
+                    {tc('delete')}
                   </button>
                 </span>
               </div>
-              <code className="kv-value" title={item.value}>
-                {item.value || '(empty)'}
+              <code className="kv-value" dir="ltr" title={item.value}>
+                {item.value || t('emptyValue')}
               </code>
             </li>
           ))}
@@ -357,11 +364,14 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
         />
       )}
 
-      {snapshot?.warnings.map((w) => (
-        <p key={w} className="hint">
-          {w}
-        </p>
-      ))}
+      {snapshot?.warnings.map((w, i) => {
+        const coded = snapshot.warningCodes?.[i];
+        return (
+          <p key={w} className="hint">
+            {coded ? errorText({ error: w, ...coded }) : w}
+          </p>
+        );
+      })}
       {status && <p className="status">{status}</p>}
       {error && <p className="error">{error}</p>}
     </div>

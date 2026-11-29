@@ -1,0 +1,9 @@
+{
+  "intro": "Ricarica ogni N secondi la scheda attiva quando premi Avvia. Continua mentre usi altri strumenti del pannello e si ferma quando premi Interrompi o chiudi il pannello.",
+  "interval": "Intervallo (secondi)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervallo di aggiornamento automatico in secondi",
+  "stop": "■ Interrompi",
+  "start": "▶ Avvia",
+  "running": "Aggiornamento della scheda avviata ogni {seconds} s."
+}

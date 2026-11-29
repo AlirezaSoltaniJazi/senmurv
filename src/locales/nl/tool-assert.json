@@ -1,0 +1,16 @@
+{
+  "intro": "Hover over een element en klik erop om een momentopname van de staat te maken — tekst, waarde, aangevinkt, ingeschakeld, zichtbaar — en krijg asserties klaar om te kopiëren voor je framework, gericht via de aanbevolen locator. Een native {disabled} besturingselement kun je niet aanklikken om het te kiezen (de browser onderdrukt de events) — kies het label, of gebruik eerst Bypass.",
+  "nothingPicked": "Nog geen element gekozen.",
+  "assertions": "Asserties",
+  "locators": "Locators",
+  "row.element": "element",
+  "row.visible": "zichtbaar",
+  "row.text": "tekst",
+  "row.value": "waarde",
+  "row.checked": "aangevinkt",
+  "row.enabled": "ingeschakeld",
+  "row.readonly": "alleen-lezen",
+  "yes": "ja",
+  "no": "nee",
+  "disabledNo": "nee (uitgeschakeld)"
+}

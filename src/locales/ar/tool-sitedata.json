@@ -1,0 +1,63 @@
+{
+  "preset.bustCache": "تجاوز ذاكرة التخزين المؤقت",
+  "preset.freshVisitor": "زائر جديد",
+  "row.origin": "المصدر",
+  "row.quotaUsed": "الحصة المستخدمة",
+  "usageOfQuota": "{usage} من {quota}",
+  "row.cookiesNonHttpOnly": "ملفات تعريف الارتباط (غير HttpOnly)",
+  "count.store": {
+    "zero": "لا توجد مخازن",
+    "one": "مخزن واحد",
+    "two": "مخزنان",
+    "few": "{count} مخازن",
+    "many": "{count} مخزنًا",
+    "other": "{count} مخزن"
+  },
+  "count.database": {
+    "zero": "لا توجد قواعد بيانات",
+    "one": "قاعدة بيانات واحدة",
+    "two": "قاعدتا بيانات",
+    "few": "{count} قواعد بيانات",
+    "many": "{count} قاعدةَ بيانات",
+    "other": "{count} قاعدة بيانات"
+  },
+  "count.worker": {
+    "zero": "لا يوجد عمّال",
+    "one": "عامل واحد",
+    "two": "عاملان",
+    "few": "{count} عمّال",
+    "many": "{count} عاملًا",
+    "other": "{count} عامل"
+  },
+  "count.cookie": {
+    "zero": "لا توجد ملفات تعريف ارتباط",
+    "one": "ملف تعريف ارتباط واحد",
+    "two": "ملفّا تعريف ارتباط",
+    "few": "{count} ملفات تعريف ارتباط",
+    "many": "{count} ملفَّ تعريف ارتباط",
+    "other": "{count} ملف تعريف ارتباط"
+  },
+  "unknown": "غير معروف",
+  "insecureContext": "هذه الصفحة ليست سياقًا آمنًا، لذا فإن Cache Storage وservice workers وتقدير التخزين غير متاحة. ({localhost} يُعدّ آمنًا — أما معظم صفحات http العادية الأخرى فلا.)",
+  "whatToClear": "ما الذي يجب مسحه",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "التخزين المحلي (Local storage)",
+  "type.sessionStorage": "تخزين الجلسة (Session storage)",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "ملفات تعريف الارتباط",
+  "hardReload": "إعادة تحميل الصفحة بالكامل بعد ذلك",
+  "plan.clear": "مسح {types} لـ {origin}.",
+  "plan.httpOnlyCookies": "لا يمكن إزالة ملفات تعريف الارتباط المعلَّمة بـ HttpOnly من الصفحة وستبقى — فهي غير مرئية لأي سكربت.",
+  "plan.signsOut": "سيؤدي هذا على الأرجح إلى تسجيل خروجك من هذا الموقع.",
+  "plan.httpCacheUntouched": "لا تُمَسّ ذاكرة HTTP المؤقتة للمتصفح: لا يوفر Chrome أي طريقة للإضافات لمسحها لمصدر واحد. استخدم {button} لتجاوزها بدلًا من ذلك.",
+  "plan.empty": "اختر نوعًا واحدًا على الأقل من البيانات لمسحه.",
+  "reallyClear": "هل تريد المسح فعلًا؟ انقر مرة أخرى",
+  "clearAndReload": "مسح + إعادة تحميل كاملة",
+  "clear": "مسح بيانات الموقع",
+  "row.cleared": "ما مُسح",
+  "nothing": "لا شيء",
+  "row.page": "الصفحة",
+  "hardReloaded": "أُعيد تحميلها بالكامل",
+  "skipped": "تعذّر مسح {type}: {reason}"
+}

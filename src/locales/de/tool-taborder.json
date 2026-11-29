@@ -1,0 +1,17 @@
+{
+  "scan": "Tab-Reihenfolge scannen",
+  "rescan": "Neu scannen",
+  "clearOverlay": "Overlay entfernen",
+  "summary": {
+    "one": "{count} Stopp · {issues} mit Problemen",
+    "other": "{count} Stopps · {issues} mit Problemen"
+  },
+  "stale": "Die Seite hat sich seit dem letzten Scan geändert.",
+  "quotedName": "„{name}“",
+  "shadow": "Shadow",
+  "issue.positiveTabindex": "positiver tabindex",
+  "issue.noName": "kein Name",
+  "issue.offscreen": "außerhalb des Bildschirms",
+  "issue.orderMismatch": "Reihenfolge ≠ visuell",
+  "export": "Exportieren"
+}

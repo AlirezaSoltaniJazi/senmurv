@@ -17,6 +17,7 @@ import {
   totalsByDay,
 } from '@/shared/tasks';
 import type { Result, TimeEntry } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 import { AutocompleteInput } from './AutocompleteInput';
 import { TagColorsContext } from './TagColorsContext';
@@ -51,6 +52,7 @@ interface Props {
 }
 
 export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
+  const t = useT('track');
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [title, setTitle] = useState('');
   const [tag, setTag] = useState('');
@@ -112,7 +114,7 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
     setStatus(null);
     const trimmed = title.trim();
     if (!trimmed) {
-      setError('Title is required.');
+      setError(t('titleRequired'));
       return;
     }
     const at = nowMs();
@@ -187,13 +189,13 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
     setError(null);
     if (await persist({ ...entry, updatedAt: nowMs() })) {
       setEditingId(null);
-      setStatus('Saved.');
+      setStatus(t('saved'));
     }
   }
 
   async function clearAll(): Promise<void> {
     if (entries.length === 0) return;
-    if (!window.confirm(`Delete all ${entries.length} tracked task(s)? This cannot be undone.`)) {
+    if (!window.confirm(t('clearAllConfirm', { count: entries.length }))) {
       return;
     }
     setError(null);
@@ -202,7 +204,7 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
       setEntries(res.value);
       setEditingId(null);
       setExpanded(new Set());
-      setStatus('Cleared all tracked tasks.');
+      setStatus(t('clearedAll'));
     } else {
       setError(res.error);
     }
@@ -210,7 +212,7 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
 
   async function remove(id: string): Promise<void> {
     const target = entries.find((e) => e.id === id);
-    if (target && !window.confirm(`Delete “${target.title}”? This cannot be undone.`)) return;
+    if (target && !window.confirm(t('deleteConfirm', { title: target.title }))) return;
     const res = await sendRuntimeMessage<Result<TimeEntry[]>>({
       type: MESSAGE_TYPES.DELETE_TASK,
       payload: { id },
@@ -293,8 +295,8 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
       <div className="tab">
         <AutocompleteInput
           className="name-input"
-          placeholder="Task title (e.g. Write Test Case)"
-          ariaLabel="Task title"
+          placeholder={t('titlePlaceholder')}
+          ariaLabel={t('titleLabel')}
           value={title}
           onChange={setTitle}
           options={titles}
@@ -304,21 +306,21 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
           <AutocompleteInput
             className="name-input"
             wrapperClassName="tag-autocomplete"
-            placeholder="Tag (e.g. My Company)"
-            ariaLabel="Tag"
+            placeholder={t('tagPlaceholder')}
+            ariaLabel={t('tagLabel')}
             value={tag}
             onChange={setTag}
             options={tags}
             onEnter={() => void start()}
           />
           <button type="button" className="primary" onClick={() => void start()}>
-            ▶ Start
+            {t('start')}
           </button>
         </div>
 
         {activeEntries.length > 0 && (
           <>
-            <h3 className="section-title">Active</h3>
+            <h3 className="section-title">{t('active')}</h3>
             <ul className="running-list">
               {activeEntries.map((entry) => (
                 <li
@@ -330,30 +332,32 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
                     className={entry.important ? 'star-toggle active' : 'star-toggle'}
                     onClick={() => toggleImportant(entry)}
                     aria-pressed={entry.important === true}
-                    aria-label={entry.important ? 'Unmark as important' : 'Mark as important'}
-                    title={entry.important ? 'Important' : 'Mark as important'}
+                    aria-label={entry.important ? t('unmarkImportant') : t('markImportant')}
+                    title={entry.important ? t('important') : t('markImportant')}
                   >
                     {entry.important ? '★' : '☆'}
                   </button>
-                  <span className={`task-tag ${tagColorClass(entry.tag, tagColors)}`}>
-                    {entry.tag || 'untagged'}
+                  <span className={`task-tag ${tagColorClass(entry.tag, tagColors)}`} dir="auto">
+                    {entry.tag || t('untagged')}
                   </span>
-                  <span className="running-title">{entry.title}</span>
-                  <span className="running-elapsed">
+                  <span className="running-title" dir="auto">
+                    {entry.title}
+                  </span>
+                  <span className="running-elapsed" dir="ltr">
                     {formatDuration(entryDurationMs(entry, now))}
                   </span>
                   <span className="running-actions">
                     {isRunning(entry) ? (
                       <button type="button" onClick={() => void pause(entry)}>
-                        ❚❚ Pause
+                        {t('pause')}
                       </button>
                     ) : (
                       <button type="button" className="primary" onClick={() => void resume(entry)}>
-                        ▶ Resume
+                        {t('resume')}
                       </button>
                     )}
                     <button type="button" className="danger" onClick={() => void stop(entry)}>
-                      ■ Stop
+                      {t('stop')}
                     </button>
                   </span>
                 </li>
@@ -364,7 +368,7 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
 
         {importantEntries.length > 0 && (
           <>
-            <h3 className="section-title">Important</h3>
+            <h3 className="section-title">{t('important')}</h3>
             <ul className="task-list">
               {importantEntries.map((entry) => (
                 <TaskRow
@@ -394,9 +398,9 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
             className="danger"
             onClick={() => void clearAll()}
             disabled={entries.length === 0}
-            title="Delete every tracked task"
+            title={t('clearAllTitle')}
           >
-            Clear all
+            {t('clearAll')}
           </button>
         </div>
 
@@ -406,14 +410,14 @@ export function TrackTab({ reloadNonce, tagColors }: Props): ReactElement {
             className={view === 'list' ? 'chip active' : 'chip'}
             onClick={() => setView('list')}
           >
-            List
+            {t('view.list')}
           </button>
           <button
             type="button"
             className={view === 'calendar' ? 'chip active' : 'chip'}
             onClick={() => setView('calendar')}
           >
-            Calendar
+            {t('view.calendar')}
           </button>
         </div>
 

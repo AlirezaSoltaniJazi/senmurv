@@ -1,0 +1,15 @@
+{
+  "intro": "Liitä tekstiä, valitse muoto ja koodaa tai pura se paikallaan. Kaikki suoritetaan paikallisesti — mitään ei lähetetä minnekään.",
+  "placeholder": "Liitä tai kirjoita tekstiä…",
+  "format.html": "HTML-entiteetit",
+  "encode": "Koodaa →",
+  "decode": "← Pura",
+  "sample": "Esimerkki",
+  "error.emptyBase64": "Ei purettavaa — liitä Base64-tekstiä.",
+  "error.invalidBase64": "Virheellinen Base64-syöte.",
+  "error.urlEncodeSurrogate": "Tekstiä ei voitu URL-koodata — siinä on pariton sijaismerkki (surrogate).",
+  "error.invalidPercent": "Virheellinen prosenttikoodaus — \"%\"-merkkiä ei seuraa kaksi heksanumeroa.",
+  "error.emptyHex": "Ei purettavaa — liitä Hex-tekstiä.",
+  "error.invalidHex": "Ei kelvollinen Hex — vain 0-9 ja a-f ovat sallittuja.",
+  "error.oddHex": "Hex-syötteessä on oltava parillinen määrä numeroita."
+}

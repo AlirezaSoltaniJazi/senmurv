@@ -1,0 +1,30 @@
+{
+  "intro": "انقر على نقطة لرؤية كل العناصر المتراكبة تحتها، من الأعلى إلى الأسفل، وأيّها يتلقى النقرة فعليًا — لتتمكن من العثور على الطبقة التي تعترض نقرة يتوقع اختبارك أن تقع في مكان آخر.",
+  "empty": "لم تُفحص أي نقطة بعد.",
+  "intercepted": "تقع النقرة على طبقة غير تفاعلية {blocking} عنصرًا قابلًا للنقر تحتها — وهو السبب المعتاد لخطأ “element click intercepted / not clickable at point”. العنصر المعترِض معلَّم بـ {hit}.",
+  "blocking": "تحجب",
+  "layerCount": {
+    "zero": "لا توجد عناصر ({count}) عند ({x}, {y}).",
+    "one": "عنصر واحد عند ({x}, {y})، الأعلى أولًا.",
+    "two": "عنصران عند ({x}, {y})، الأعلى أولًا.",
+    "few": "{count} عناصر عند ({x}, {y})، الأعلى أولًا.",
+    "many": "{count} عنصرًا عند ({x}, {y})، الأعلى أولًا.",
+    "other": "{count} عنصر عند ({x}, {y})، الأعلى أولًا."
+  },
+  "rel.hit": "مُصاب",
+  "rel.clickThrough": "تمرير النقر",
+  "rel.blocked": "محجوب ✕",
+  "rel.below": "أسفل",
+  "clickable": "قابل للنقر",
+  "quality.high": "عالية",
+  "quality.medium": "متوسطة",
+  "quality.low": "منخفضة",
+  "strategy.formControl": "عنصر تحكم النموذج",
+  "strategy.attr": "القيمة",
+  "strategy.text": "النص",
+  "strategy.linkText": "نص الرابط",
+  "strategy.partialLinkText": "جزء من نص الرابط",
+  "strategy.css": "مُحدِّد CSS",
+  "strategy.xpath": "XPath (نسبي)",
+  "strategy.xpathAbsolute": "XPath (مطلق)"
+}

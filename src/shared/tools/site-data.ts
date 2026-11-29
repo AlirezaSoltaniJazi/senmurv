@@ -1,4 +1,9 @@
+import EN_ERRORS from '@/locales/en/errors.json';
+import { failureFactory } from '@/shared/errors';
 import type { ClearTypeId, Result } from '@/shared/types';
+
+/** Coded, translatable failures (see src/locales/en/errors.json). */
+const fail = failureFactory('errors', EN_ERRORS);
 
 /**
  * The Site-data safety kernel. Every invariant that stops an unrecoverable
@@ -63,11 +68,11 @@ const CLEAR_TYPE_SET = new Set<string>(CLEAR_TYPES);
 export function buildClearPlan(origin: string, types: readonly ClearTypeId[]): Result<ClearPlan> {
   const normalized = normalizeOrigin(origin);
   if (!normalized.ok) return normalized;
-  if (types.length === 0) return { ok: false, error: 'Pick at least one kind of data to clear.' };
+  if (types.length === 0) return fail('siteData.nothingSelected');
 
   const unknown = types.filter((t) => !CLEAR_TYPE_SET.has(t));
   if (unknown.length > 0) {
-    return { ok: false, error: `Cannot clear: ${unknown.join(', ')}.` };
+    return fail('siteData.unknownTypes', { types: unknown.join(', ') });
   }
   // Preserve CLEAR_TYPES order and drop duplicates, so the plan is canonical.
   return {
@@ -86,16 +91,36 @@ export function normalizeOrigin(input: string): Result<string> {
   try {
     url = new URL(input);
   } catch {
-    return { ok: false, error: 'That is not a valid page URL.' };
+    return fail('siteData.invalidUrl');
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return {
-      ok: false,
-      error: `Site data can only be cleared on http/https pages (got ${url.protocol}).`,
-    };
+    return fail('siteData.httpOnly', { protocol: url.protocol });
   }
   return { ok: true, value: url.origin };
 }
+
+/**
+ * The notices `describePlan` strings together, as stable ids, in order: what is
+ * cleared, then the two surprises, then the HTTP-cache caveat. The UI renders
+ * these in its own language; `describePlan` is the English rendering.
+ */
+export type PlanNotice = 'clear' | 'httpOnlyCookies' | 'signsOut' | 'httpCacheUntouched';
+
+export function planNotices(plan: ClearPlan): PlanNotice[] {
+  const notices: PlanNotice[] = ['clear'];
+  if (plan.types.includes('cookies')) notices.push('httpOnlyCookies');
+  if (isSessionDestroying(plan.types)) notices.push('signsOut');
+  notices.push('httpCacheUntouched');
+  return notices;
+}
+
+const PLAN_NOTICE_TEXT: Record<Exclude<PlanNotice, 'clear'>, string> = {
+  httpOnlyCookies:
+    'Cookies marked HttpOnly cannot be removed from the page and will be left behind — they are invisible to any script.',
+  signsOut: 'This will most likely sign you out of this site.',
+  httpCacheUntouched:
+    'The browser HTTP cache is not touched: Chrome exposes no way for an extension to clear it for one origin. Use Clear + hard reload to bypass it instead.',
+};
 
 /**
  * The sentence the user reads before destroying something. Unit-tested verbatim
@@ -103,33 +128,51 @@ export function normalizeOrigin(input: string): Result<string> {
  * not in a footnote nobody opens.
  */
 export function describePlan(plan: ClearPlan): string {
-  const names = plan.types.map((t) => CLEAR_TYPE_LABELS[t]).join(', ');
-  const parts = [`Clear ${names} for ${plan.origin}.`];
-
-  if (plan.types.includes('cookies')) {
-    parts.push(
-      'Cookies marked HttpOnly cannot be removed from the page and will be left behind — they are invisible to any script.'
-    );
-  }
-  if (isSessionDestroying(plan.types)) {
-    parts.push('This will most likely sign you out of this site.');
-  }
-  parts.push(
-    'The browser HTTP cache is not touched: Chrome exposes no way for an extension to clear it for one origin. Use Clear + hard reload to bypass it instead.'
-  );
-  return parts.join(' ');
+  return planNotices(plan)
+    .map((notice) =>
+      notice === 'clear'
+        ? `Clear ${plan.types.map((t) => CLEAR_TYPE_LABELS[t]).join(', ')} for ${plan.origin}.`
+        : PLAN_NOTICE_TEXT[notice]
+    )
+    .join(' ');
 }
 
-/** Human byte size. Uses KB/MB/GB (1024-based), matching what DevTools shows. */
-export function formatBytes(bytes: number | null): string {
-  if (bytes === null || !Number.isFinite(bytes)) return 'unknown';
-  if (bytes < 1024) return `${Math.max(0, Math.round(bytes))} B`;
-  const units = ['KB', 'MB', 'GB', 'TB'];
+/** A byte count scaled to its display unit (1024-based), before any formatting. */
+export interface ScaledBytes {
+  readonly value: number;
+  readonly unit: 'byte' | 'kilobyte' | 'megabyte' | 'gigabyte' | 'terabyte';
+  /** Decimal places to show: one below 10 of a scaled unit, none otherwise (and for bytes). */
+  readonly fractionDigits: 0 | 1;
+}
+
+/** Scale `bytes` to B/KB/MB/GB/TB the way DevTools does; null when unknown. */
+export function scaleBytes(bytes: number | null): ScaledBytes | null {
+  if (bytes === null || !Number.isFinite(bytes)) return null;
+  if (bytes < 1024)
+    return { value: Math.max(0, Math.round(bytes)), unit: 'byte', fractionDigits: 0 };
+  const units = ['kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
   let value = bytes / 1024;
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {
     value /= 1024;
     unit += 1;
   }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  return value < 10
+    ? { value, unit: units[unit] ?? 'terabyte', fractionDigits: 1 }
+    : { value: Math.round(value), unit: units[unit] ?? 'terabyte', fractionDigits: 0 };
+}
+
+const UNIT_SYMBOLS: Record<ScaledBytes['unit'], string> = {
+  byte: 'B',
+  kilobyte: 'KB',
+  megabyte: 'MB',
+  gigabyte: 'GB',
+  terabyte: 'TB',
+};
+
+/** Human byte size. Uses KB/MB/GB (1024-based), matching what DevTools shows. */
+export function formatBytes(bytes: number | null): string {
+  const scaled = scaleBytes(bytes);
+  if (scaled === null) return 'unknown';
+  return `${scaled.value.toFixed(scaled.fractionDigits)} ${UNIT_SYMBOLS[scaled.unit]}`;
 }

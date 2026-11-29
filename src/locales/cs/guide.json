@@ -1,0 +1,29 @@
+{
+  "section.start": "Začínáme",
+  "section.tabs": "Karty",
+  "section.tools": "Nástroje",
+  "section.settings": "Nastavení",
+  "intro": "Senmurv je sada nástrojů pro QA, která žije v bočním panelu prohlížeče, takže zůstává otevřená, zatímco pracujete na stránce. Nahoře vyberte kartu; karty, které pracují se stránkou, působí na kartu prohlížeče aktivní v tomto okně.",
+  "find.title": "Rychle najděte cokoli",
+  "find.shortcut": "{shortcut} nebo tlačítko 🔍 v záhlaví otevře Hledání — napište název karty, nástroje nebo nastavení (např. „bypass“) a stiskněte {enter}.",
+  "find.openButtons": "Každá položka v tomto průvodci má tlačítko Otevřít →, které vás tam přenese.",
+  "header.title": "Tlačítka v záhlaví a klávesové zkratky",
+  "header.search": "🔍 Hledat — přejděte na libovolnou kartu, nástroj nebo nastavení.",
+  "header.refresh": "↻ Obnovit — znovu načte uložená data (užitečné při více otevřených panelech).",
+  "header.fullPage": "⛶ Otevřít na celé stránce — celá sada nástrojů na kartě prohlížeče.",
+  "header.zoom": "{zoomKeys} mění přiblížení panelu, {resetKeys} ho obnoví.",
+  "limits.title": "Omezení, která je dobré znát",
+  "limits.pages": "Funkce pro stránky nefungují na stránkách prohlížeče (chrome://, about:, obchody s rozšířeními) a nedostanou se do iframe z jiného původu.",
+  "limits.csp": "Skripty a toky běží pod bezpečnostní politikou samotné stránky, takže web, který blokuje eval, zablokuje i je — stejně jako bookmarklet.",
+  "limits.data": "Vaše data zůstávají v tomto prohlížeči; k jejich přenosu nebo zálohování použijte Export/Import.",
+  "limits.language": "Jazyk panelu se nastavuje v Nastavení › Vzhled. Generovaná testovací data se řídí zemí vybranou na kartě Data.",
+  "toolsCount": {
+    "one": "Nástroje ({count})",
+    "few": "Nástroje ({count})",
+    "many": "Nástroje ({count})",
+    "other": "Nástroje ({count})"
+  },
+  "toolsHint": "Otevřete je z karty Nástroje. Každý uvádí svá omezení pod svým názvem.",
+  "open": "Otevřít →",
+  "openAria": "Otevřít: {name}"
+}

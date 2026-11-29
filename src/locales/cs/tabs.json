@@ -1,0 +1,114 @@
+{
+  "data.label": "Data",
+  "data.summary": "Realistická testovací data podle národního prostředí, která zkopírujete rovnou do formuláře.",
+  "data.items": [
+    "Jméno / příjmení, e-mail, telefon, adresa, PSČ, region/kraj a datum narození.",
+    "Přepněte zemi/národní prostředí; data se řídí jeho formáty (telefon, PSČ, region).",
+    "Zapněte nebo vypněte předvolbu země u telefonu.",
+    "Náhodné číslo s nastavitelným počtem číslic (výchozí hodnota v Nastavení › Data).",
+    "Zkopírujte libovolné pole nebo klikněte na Vygenerovat znovu pro novou osobu."
+  ],
+  "locator.label": "Lokátor",
+  "locator.summary": "Vyberte prvek na stránce a získejte seřazené lokátory připravené ke zkopírování.",
+  "locator.items": [
+    "Výběr prvku: najetí myší ho zvýrazní, kliknutí ho zachytí.",
+    "Lokátory seřazené data-testid › id › role + name › CSS › XPath, každý s živým počtem shod.",
+    "Úryvky kódu připravené ke zkopírování pro Playwright, WebdriverIO, Cypress, Selenium a Robot Framework.",
+    "Otestujte lokátor: vložte libovolný CSS/XPath, spočítejte jeho shody a zvýrazněte každou z nich.",
+    "Přidejte otestovaný lokátor do konceptu účtu nebo ho použijte na uložený účet."
+  ],
+  "recorder.label": "Záznamník",
+  "recorder.summary": "Nahrajte nebo sestavte tok kroků a pak ho přehrajte na stránce.",
+  "recorder.items": [
+    "Nahrávejte kliknutí, vstupy a výběry do upravitelného seznamu kroků, nebo přidávejte kroky ručně.",
+    "Kroky: kliknutí (text nebo selektor), vyplnění, výběr, zaškrtávací pole, přepínač, čekání, čekání na prvek, stisk klávesy, spuštění JS.",
+    "Spustit, Spustit od libovolného kroku nebo Zastavit; vyskakovací okno na stránce označí každý krok jako ok / selhal.",
+    "Uložte tok do Skriptů, zkopírujte ho jako skript nebo ho exportujte jako spec pro framework.",
+    "Ad-hoc vložení: vyberte najednou mnoho polí formuláře a vyplňte je živě nebo je přidejte jako kroky."
+  ],
+  "scripts.label": "Skripty",
+  "scripts.summary": "Správce bookmarkletů: ukládejte, organizujte a spouštějte vlastní JavaScript na stránce.",
+  "scripts.items": [
+    "Ukládejte, upravujte a formátujte skripty; seskupujte je do složek přetažením.",
+    "Importujte bookmarklety javascript: a dekódujte je zpět na čitelný kód.",
+    "Spusťte skript na stránce (MAIN world), volitelně s emulovaným regionem.",
+    "Uložené toky ze Záznamníku běží s vaším aktuálním nastavením časování toků.",
+    "Upravte uložený tok nebo vyplňovací skript zpět v Záznamníku."
+  ],
+  "accounts.label": "Účty",
+  "accounts.summary": "Uložená přihlášení k webům s přihlášením jedním kliknutím; hesla šifrovaná vaším PINem.",
+  "accounts.items": [
+    "Uložte adresu, uživatelské jméno, heslo a lokátory pro každé přihlašovací pole a tlačítko.",
+    "Přihlášení jedním kliknutím: přejde na stránku, vyplní a odešle za vás.",
+    "Hesla jsou šifrována 6–15místným PINem, který se nikdy neukládá; zůstaňte odemčeni po nastavenou dobu.",
+    "Výchozí heslo, skupiny (přejmenování / změna pořadí), duplikování a popis při najetí myší.",
+    "PIN můžete kdykoli změnit."
+  ],
+  "tools.label": "Nástroje",
+  "tools.summary": "Nástroje pro kontrolu stránky a užitečné pomůcky, od Obejití po dekodér JWT.",
+  "tools.items": [
+    "Vyberte nástroj ze spouštěče nebo ho vyhledejte podle názvu.",
+    "Připněte oblíbené nástroje nahoru (limit nastavíte v Nastavení › Nástroje).",
+    "Každý nástroj uvádí svá omezení pod svým názvem.",
+    "Úplný seznam najdete v části Nástroje tohoto průvodce."
+  ],
+  "cookies.label": "Cookies",
+  "cookies.summary": "Zobrazení a úprava cookies aktuálního webu, včetně HttpOnly.",
+  "cookies.items": [
+    "Výpis, úprava, přidání a mazání cookies aktuálního webu.",
+    "Ukládejte profily hodnot pro hodnoty, mezi kterými často přepínáte, a použijte je jedním kliknutím.",
+    "Volitelně po změně znovu načtěte stránku, aby ji web převzal."
+  ],
+  "storage.label": "Úložiště",
+  "storage.summary": "Zobrazení a úprava localStorage a sessionStorage webu.",
+  "storage.items": [
+    "Výpis, úprava, přidání a mazání položek localStorage / sessionStorage.",
+    "Profily hodnot, stejně jako u Cookies.",
+    "Volitelně po změně znovu načtěte stránku."
+  ],
+  "track.label": "Sledování",
+  "track.summary": "Stopky se štítky pro evidenci času stráveného prací v QA.",
+  "track.items": [
+    "Spusťte úkol s názvem a štítkem; pozastavte, pokračujte nebo zastavte. Může běžet více časovačů najednou.",
+    "Historie jako Seznam (seskupený podle dnů se součty) nebo Kalendář.",
+    "Upravujte nebo mažte záznamy a znovu spusťte zastavený úkol.",
+    "Barvy a názvy štítků se spravují v Nastavení › Štítky sledování."
+  ],
+  "mytasks.label": "Moje úkoly",
+  "mytasks.summary": "Úkoly ve formě kontrolního seznamu s podúkoly, procentem dokončení a termíny.",
+  "mytasks.items": [
+    "Úkoly s kontrolním seznamem podúkolů a procentem dokončení pro každý úkol i celkově.",
+    "Přesný termín s odznakem zbývajících dnů.",
+    "Spusťte úkol nebo podúkol a začněte jeho čas měřit ve Sledování."
+  ],
+  "notes.label": "Poznámky",
+  "notes.summary": "Rychlé volné poznámky, nejnovější nahoře.",
+  "notes.items": [
+    "Volitelný nadpis a text.",
+    "Koncepty se automaticky uloží po krátké nečinnosti (Nastavení › Poznámky)."
+  ],
+  "settings.label": "Nastavení",
+  "settings.summary": "Vzhled panelu, časování a limity pro všechny funkce.",
+  "settings.items": [
+    "Předvolby velikosti písma a posuvník pro jemné doladění.",
+    "Časování toků, časování přihlášení k účtům, limity Nástrojů a Lokátoru, výchozí hodnoty Dat.",
+    "Všechny volby najdete v části Nastavení tohoto průvodce."
+  ],
+  "dataio.label": "Export/Import",
+  "dataio.summary": "Zálohujte nebo přeneste svá data mezi prohlížeči jako JSON.",
+  "dataio.items": [
+    "Exportujte nebo importujte Skripty (se složkami), profily hodnot, sady parametrů dotazu, Poznámky, Moje úkoly a Účty.",
+    "Vyberte jednotlivé položky a při konfliktu zvolte Přepsat nebo Ponechat obojí.",
+    "Export účtů znovu vyžaduje váš PIN; import účtů vyžaduje nastavený PIN."
+  ],
+  "search.label": "Hledat",
+  "search.summary": "Najděte libovolnou kartu, nástroj nebo nastavení a rovnou na ně přejděte.",
+  "search.items": [
+    "Napište název nebo co chcete udělat, např. „bypass“, „jwt“, „timeout“.",
+    "Kliknutím na výsledek (nebo pomocí ↑ ↓ a Enter) ho otevřete.",
+    "Otevřete odkudkoli tlačítkem 🔍 v záhlaví nebo pomocí Ctrl/⌘ + K."
+  ],
+  "guide.label": "Průvodce",
+  "guide.summary": "Co dělá každá karta, nástroj a nastavení.",
+  "guide.items": ["Tato stránka. Každá položka má tlačítko Otevřít, které vás tam přenese."]
+}

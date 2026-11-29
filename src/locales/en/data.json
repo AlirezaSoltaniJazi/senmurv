@@ -1,0 +1,19 @@
+{
+  "locale": "Locale",
+  "regenerate": "Regenerate",
+  "phoneWithCode": "Phone with country code ({code})",
+  "randomNumberLength": "Random number length",
+  "field.firstName": "First name",
+  "field.lastName": "Last name",
+  "field.phone": "Phone",
+  "field.address": "Address",
+  "field.city": "City",
+  "field.postalCode": "Postal code",
+  "field.region": "Region / County",
+  "field.email": "Email",
+  "field.dateOfBirth": "Date of birth",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Random number",
+  "phoneNoCode": "No code",
+  "phoneWithCodeShort": "+Code"
+}

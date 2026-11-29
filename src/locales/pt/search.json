@@ -1,0 +1,10 @@
+{
+  "placeholder": "Pesquisar separadores, ferramentas e definições…",
+  "intro": "Encontre qualquer separador, ferramenta ou definição e vá diretamente para lá. Use {up} {down} e {enter}, ou clique num resultado. Abra a pesquisa a partir de qualquer lado com {shortcut}.",
+  "noMatch": "Nada corresponde a “{query}”.",
+  "results": { "one": "{count} resultado", "other": "{count} resultados" },
+  "kind.tab": "Separador",
+  "kind.tool": "Ferramenta",
+  "kind.setting": "Definições › {section}",
+  "examples": ["bypass", "jwt", "timeout", "cookie", "exportar", "número aleatório"]
+}

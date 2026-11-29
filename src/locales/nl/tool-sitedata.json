@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Cache omzeilen",
+  "preset.freshVisitor": "Nieuwe bezoeker",
+  "row.origin": "origin",
+  "row.quotaUsed": "gebruikt quotum",
+  "usageOfQuota": "{usage} van {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (niet-HttpOnly)",
+  "count.store": {
+    "one": "{count} store",
+    "other": "{count} stores"
+  },
+  "count.database": {
+    "one": "{count} database",
+    "other": "{count} databases"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "other": "{count} cookies"
+  },
+  "unknown": "onbekend",
+  "insecureContext": "Deze pagina is geen beveiligde context, dus Cache Storage, service workers en de opslagschatting zijn niet beschikbaar. ({localhost} telt als beveiligd — de meeste andere gewone http-pagina's niet.)",
+  "whatToClear": "Wat wissen",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "De pagina daarna hard herladen",
+  "plan.clear": "{types} wissen voor {origin}.",
+  "plan.httpOnlyCookies": "Cookies met HttpOnly kunnen niet vanuit de pagina worden verwijderd en blijven achter — ze zijn onzichtbaar voor elk script.",
+  "plan.signsOut": "Hierdoor word je hoogstwaarschijnlijk uitgelogd op deze site.",
+  "plan.httpCacheUntouched": "De HTTP-cache van de browser wordt niet aangeraakt: Chrome biedt extensies geen manier om die voor één origin te wissen. Gebruik in plaats daarvan {button} om hem te omzeilen.",
+  "plan.empty": "Kies minstens één soort gegevens om te wissen.",
+  "reallyClear": "Echt wissen — klik nogmaals",
+  "clearAndReload": "Wissen + hard herladen",
+  "clear": "Sitegegevens wissen",
+  "row.cleared": "gewist",
+  "nothing": "niets",
+  "row.page": "pagina",
+  "hardReloaded": "hard herladen",
+  "skipped": "{type} kon niet worden gewist: {reason}"
+}

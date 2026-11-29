@@ -1,0 +1,24 @@
+{
+  "intro": "Vložte JSON, hezky ho naformátujte nebo minifikujte a procházejte ho jako sbalitelný strom. Vše běží lokálně — nic se nikam neodesílá.",
+  "format": "Formátovat",
+  "minify": "Minifikovat",
+  "sample": "Ukázka",
+  "view.formatted": "Naformátováno",
+  "view.tree": "Strom",
+  "summary.items": {
+    "one": "{count} položka",
+    "few": "{count} položky",
+    "many": "{count} položky",
+    "other": "{count} položek"
+  },
+  "summary.keys": {
+    "one": "{count} klíč",
+    "few": "{count} klíče",
+    "many": "{count} klíče",
+    "other": "{count} klíčů"
+  },
+  "emptyArray": "(prázdné pole)",
+  "emptyObject": "(prázdný objekt)",
+  "error.empty": "Není co parsovat — vložte nějaký JSON.",
+  "error.invalid": "Neplatný JSON."
+}

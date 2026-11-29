@@ -1,0 +1,26 @@
+{
+  "intro": "Klik op een punt om elk element te zien dat eronder gestapeld ligt, van boven naar beneden, en welk element de klik echt ontvangt — zo vind je de overlay die een klik onderschept die je test ergens anders verwacht.",
+  "empty": "Nog geen punt geïnspecteerd.",
+  "intercepted": "De klik komt terecht op een niet-interactieve overlay die een klikbaar element eronder {blocking} — de gebruikelijke oorzaak van een fout “element click intercepted / not clickable at point”. De onderschepper is gemarkeerd met {hit}.",
+  "blocking": "blokkeert",
+  "layerCount": {
+    "one": "{count} element op ({x}, {y}), bovenste eerst.",
+    "other": "{count} elementen op ({x}, {y}), bovenste eerst."
+  },
+  "rel.hit": "raak",
+  "rel.clickThrough": "klikt door",
+  "rel.blocked": "geblokkeerd ✕",
+  "rel.below": "eronder",
+  "clickable": "klikbaar",
+  "quality.high": "hoog",
+  "quality.medium": "gemiddeld",
+  "quality.low": "laag",
+  "strategy.formControl": "formulierveld",
+  "strategy.attr": "waarde",
+  "strategy.text": "tekst",
+  "strategy.linkText": "linktekst",
+  "strategy.partialLinkText": "gedeeltelijke linktekst",
+  "strategy.css": "CSS-selector",
+  "strategy.xpath": "XPath (relatief)",
+  "strategy.xpathAbsolute": "XPath (absoluut)"
+}

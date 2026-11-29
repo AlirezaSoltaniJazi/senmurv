@@ -48,6 +48,7 @@ describe('parseBulkUrls', () => {
       raw: 'not a url',
       url: null,
       error: 'Not a valid URL.',
+      code: 'errors-import:url.invalid',
     });
     expect(parseBulkUrls('https://example.com/some path')[0]?.url).toBeNull();
   });
@@ -66,7 +67,12 @@ describe('parseBulkUrls', () => {
   it('validates and normalizes independently of surrounding valid/invalid lines', () => {
     const result = parseBulkUrls('https://a.com\nnot a url\nb.com');
     expect(result[0]).toEqual({ raw: 'https://a.com', url: 'https://a.com', error: null });
-    expect(result[1]).toEqual({ raw: 'not a url', url: null, error: 'Not a valid URL.' });
+    expect(result[1]).toEqual({
+      raw: 'not a url',
+      url: null,
+      error: 'Not a valid URL.',
+      code: 'errors-import:url.invalid',
+    });
     expect(result[2]).toEqual({ raw: 'b.com', url: 'https://b.com', error: null });
   });
 });

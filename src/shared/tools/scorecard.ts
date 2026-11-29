@@ -108,6 +108,17 @@ export function totalScore(
   return categories.reduce((sum, c) => sum + clampScore(scores[c.id] ?? 0, c.max), 0);
 }
 
+/** The report's two fixed lines, so the UI can render them in its own language. */
+export interface ScorecardTextLabels {
+  readonly template: (templateName: string) => string;
+  readonly total: (score: number, max: number) => string;
+}
+
+const ENGLISH_SCORECARD_LABELS: ScorecardTextLabels = {
+  template: (templateName) => `Template: ${templateName}`,
+  total: (score, max) => `Total: ${score}/${max}`,
+};
+
 /**
  * The candidate/report header, the template it was scored against (when
  * any), one "Category: score/max" line per category, and a trailing
@@ -118,16 +129,17 @@ export function formatScorecardText(
   categories: readonly ScorecardCategory[],
   scores: Readonly<Record<string, number>>,
   name = '',
-  templateName = ''
+  templateName = '',
+  labels: ScorecardTextLabels = ENGLISH_SCORECARD_LABELS
 ): string {
   const header = [
     name.trim() === '' ? null : name.trim(),
-    templateName.trim() === '' ? null : `Template: ${templateName.trim()}`,
+    templateName.trim() === '' ? null : labels.template(templateName.trim()),
   ].filter((line): line is string => line !== null);
   const lines = categories.map(
     (c) => `${c.name}: ${clampScore(scores[c.id] ?? 0, c.max)}/${c.max}`
   );
-  lines.push(`Total: ${totalScore(categories, scores)}/${totalMax(categories)}`);
+  lines.push(labels.total(totalScore(categories, scores), totalMax(categories)));
   return (header.length === 0 ? '' : `${header.join('\n')}\n`) + lines.join('\n');
 }
 

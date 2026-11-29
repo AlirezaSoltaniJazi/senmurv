@@ -1,0 +1,63 @@
+{
+  "intro": "روی یک فیلد فرم (input، select، textarea) کلیک کنید تا همه‌ی قواعد اعتبارسنجی‌ای که اعمال می‌کند — و یک چک‌لیست پیشنهادی برای آزمون مقادیر مرزی — را ببینید. فقط محدودیت‌های اعلام‌شده‌ی سمت کلاینت؛ سرور همچنان می‌تواند قواعد بیشتری اعمال کند.",
+  "empty": "هنوز فیلدی انتخاب نشده است.",
+  "notFormField": "این فیلد فرم نیست، پس هیچ محدودیتی اعلام نمی‌کند — یک input، select یا textarea انتخاب کنید.",
+  "row.field": "فیلد",
+  "row.validityNow": "اعتبار کنونی",
+  "valid": "معتبر ✓",
+  "invalid": "نامعتبر — {flags}",
+  "unknownFlag": "نامشخص",
+  "pattern.exactDigits": {
+    "one": "دقیقاً {count} رقم",
+    "other": "دقیقاً {count} رقم"
+  },
+  "pattern.digitRange": {
+    "one": "{min} تا {count} رقم",
+    "other": "{min} تا {count} رقم"
+  },
+  "pattern.minDigits": {
+    "one": "دست‌کم {count} رقم",
+    "other": "دست‌کم {count} رقم"
+  },
+  "pattern.digitsOnly": "فقط رقم",
+  "pattern.digitsOnlyOptional": "فقط رقم (می‌تواند خالی باشد)",
+  "pattern.lettersOnly": "فقط حروف",
+  "pattern.lettersDigits": "فقط حروف و رقم",
+  "pattern.lettersDigitsSpaces": "حروف، رقم و فاصله",
+  "pattern.minChars": {
+    "one": "دست‌کم {count} نویسه",
+    "other": "دست‌کم {count} نویسه"
+  },
+  "pattern.charRange": {
+    "one": "{min} تا {count} نویسه",
+    "other": "{min} تا {count} نویسه"
+  },
+  "pattern.emailLike": "مقداری به شکل ایمیل",
+  "pattern.wholeMatch": "کل مقدار باید با /{regex}/ مطابقت داشته باشد",
+  "pattern.containsMatch": "مقدار باید شامل تطابقی برای /{regex}/ باشد",
+  "checklist": "چک‌لیست مقادیر مرزی",
+  "copyChecklist": "کپی چک‌لیست",
+  "copyValue": "کپی مقدار",
+  "checklistTitle": "چک‌لیست اعتبارسنجی — {field}",
+  "expect.reject": "رد",
+  "expect.accept": "پذیرش",
+  "expect.review": "بازبینی",
+  "case.empty": "خالی",
+  "case.whitespaceOnly": "فقط فاصله‌ی سفید",
+  "case.exactMaxlength": "دقیقاً برابر maxlength ({n})",
+  "case.overMaxlength": "بیشتر از maxlength ({n}، با چسباندن)",
+  "case.underMinlength": "کمتر از minlength ({n})",
+  "case.exactMinlength": "دقیقاً برابر minlength ({n})",
+  "case.belowMin": "کمتر از min ({n})",
+  "case.atMin": "برابر min ({n})",
+  "case.atMax": "برابر max ({n})",
+  "case.aboveMax": "بیشتر از max ({n})",
+  "case.offStep": "خارج از step ({n})",
+  "case.patternMismatch": "عدم تطابق با pattern",
+  "case.invalidEmail": "بدون @ (ایمیل نامعتبر)",
+  "case.validEmail": "ایمیل معتبر",
+  "case.nonNumeric": "غیرعددی",
+  "case.notUrl": "URL نیست",
+  "case.unicode": "یونیکد / ایموجی",
+  "locators": "لوکیتورها"
+}

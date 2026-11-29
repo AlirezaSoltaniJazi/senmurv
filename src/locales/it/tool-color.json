@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Preleva un colore dallo schermo",
+  "noEyedropper": "Il contagocce dello schermo non è disponibile in questo browser (non su Linux Wayland, Android o versioni di Chrome meno recenti). Passa invece il mouse sulla pagina per leggere i colori degli elementi.",
+  "pickedPixel": "Pixel prelevato",
+  "hoverHint": "Passa il mouse su un elemento per vederne i colori e il contrasto WCAG; fai clic per fissarlo.",
+  "nothingInspected": "Nessun elemento ancora ispezionato.",
+  "locators": "Locator",
+  "contrast": "Contrasto",
+  "largeText": "testo grande",
+  "normalText": "testo normale",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA testo grande {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA testo grande {mark}",
+  "otherColours": "Altri colori",
+  "role.text": "testo",
+  "role.background": "sfondo",
+  "role.border": "bordo",
+  "role.outline": "contorno",
+  "role.effectiveBackground": "sfondo effettivo",
+  "role.pixel": "pixel"
+}

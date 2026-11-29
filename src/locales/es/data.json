@@ -1,0 +1,19 @@
+{
+  "locale": "Configuración regional",
+  "regenerate": "Regenerar",
+  "phoneWithCode": "Teléfono con prefijo del país ({code})",
+  "randomNumberLength": "Longitud del número aleatorio",
+  "field.firstName": "Nombre",
+  "field.lastName": "Apellido",
+  "field.phone": "Teléfono",
+  "field.address": "Dirección",
+  "field.city": "Ciudad",
+  "field.postalCode": "Código postal",
+  "field.region": "Región / Provincia",
+  "field.email": "Correo electrónico",
+  "field.dateOfBirth": "Fecha de nacimiento",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Número aleatorio",
+  "phoneNoCode": "Sin prefijo",
+  "phoneWithCodeShort": "+Prefijo"
+}

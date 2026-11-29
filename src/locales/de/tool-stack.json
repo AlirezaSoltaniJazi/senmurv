@@ -1,0 +1,26 @@
+{
+  "intro": "Klicke auf einen Punkt, um alle darunter gestapelten Elemente von oben nach unten zu sehen und welches den Klick tatsächlich erhält – so findest du das Overlay, das einen Klick abfängt, den dein Test woanders erwartet.",
+  "empty": "Noch kein Punkt untersucht.",
+  "intercepted": "Der Klick landet auf einem nicht interaktiven Overlay, das ein klickbares Element darunter {blocking} – die übliche Ursache eines „element click intercepted / not clickable at point“-Fehlers. Der Abfänger ist mit {hit} markiert.",
+  "blocking": "blockiert",
+  "layerCount": {
+    "one": "{count} Element bei ({x}, {y}), oberstes zuerst.",
+    "other": "{count} Elemente bei ({x}, {y}), oberstes zuerst."
+  },
+  "rel.hit": "Treffer",
+  "rel.clickThrough": "durchklickbar",
+  "rel.blocked": "blockiert ✕",
+  "rel.below": "darunter",
+  "clickable": "klickbar",
+  "quality.high": "hoch",
+  "quality.medium": "mittel",
+  "quality.low": "niedrig",
+  "strategy.formControl": "Formularfeld",
+  "strategy.attr": "Wert",
+  "strategy.text": "Text",
+  "strategy.linkText": "Linktext",
+  "strategy.partialLinkText": "Teil-Linktext",
+  "strategy.css": "CSS-Selektor",
+  "strategy.xpath": "XPath (relativ)",
+  "strategy.xpathAbsolute": "XPath (absolut)"
+}

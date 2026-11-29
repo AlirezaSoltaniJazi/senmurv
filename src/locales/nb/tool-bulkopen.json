@@ -1,0 +1,15 @@
+{
+  "confirmOpen": { "one": "Åpne {count} ny fane?", "other": "Åpne {count} nye faner?" },
+  "opened": { "one": "Åpnet {count} fane.", "other": "Åpnet {count} faner." },
+  "openedWithFailures": {
+    "one": "Åpnet {count} fane; {failed} mislyktes: {urls}",
+    "other": "Åpnet {count} faner; {failed} mislyktes: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} linje ser ugyldig ut og blir hoppet over: {lines}",
+    "other": "{count} linjer ser ugyldige ut og blir hoppet over: {lines}"
+  },
+  "opening": "Åpner…",
+  "open": { "one": "Åpne {count} fane", "other": "Åpne {count} faner" },
+  "sample": "Eksempel"
+}

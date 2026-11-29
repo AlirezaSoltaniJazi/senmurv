@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Diese Seite ist kein Dynamics-Formular – {xrm} ist nicht vorhanden, daher gibt es keinen Datensatz aufzulösen. Öffne ein modellgesteuertes Formular und versuche es erneut.",
+  "intro": "Löst den aktuellen Datensatz in seine {webApiUrl} auf – z. B. {example} – anhand des Entitätssatznamens aus {metadata}, nicht durch naive Pluralbildung.",
+  "webApiUrlStrong": "Dataverse-Web-API-URL",
+  "resolve": "Datensatz auflösen",
+  "resolving": "Wird aufgelöst …",
+  "entity": "Entität",
+  "recordId": "Datensatz-ID",
+  "webApiUrl": "Web-API-URL",
+  "openNewTab": "In neuem Tab öffnen",
+  "refusedUrl": "Der Browser hat diese URL abgelehnt."
+}

@@ -1,0 +1,63 @@
+{
+  "intro": "Fai clic su un campo del modulo (input, select, textarea) per leggere ogni regola di convalida che impone, più una checklist suggerita di test sui valori limite. Solo vincoli dichiarati lato client; il server può comunque imporne altri.",
+  "empty": "Nessun campo ancora scelto.",
+  "notFormField": "Questo non è un campo del modulo, quindi non dichiara vincoli: scegli un input, un select o una textarea.",
+  "row.field": "campo",
+  "row.validityNow": "validità attuale",
+  "valid": "valido ✓",
+  "invalid": "non valido — {flags}",
+  "unknownFlag": "sconosciuto",
+  "pattern.exactDigits": {
+    "one": "esattamente {count} cifra",
+    "other": "esattamente {count} cifre"
+  },
+  "pattern.digitRange": {
+    "one": "da {min} a {count} cifra",
+    "other": "da {min} a {count} cifre"
+  },
+  "pattern.minDigits": {
+    "one": "almeno {count} cifra",
+    "other": "almeno {count} cifre"
+  },
+  "pattern.digitsOnly": "solo cifre",
+  "pattern.digitsOnlyOptional": "solo cifre (può essere vuoto)",
+  "pattern.lettersOnly": "solo lettere",
+  "pattern.lettersDigits": "solo lettere e cifre",
+  "pattern.lettersDigitsSpaces": "lettere, cifre e spazi",
+  "pattern.minChars": {
+    "one": "almeno {count} carattere",
+    "other": "almeno {count} caratteri"
+  },
+  "pattern.charRange": {
+    "one": "da {min} a {count} carattere",
+    "other": "da {min} a {count} caratteri"
+  },
+  "pattern.emailLike": "un valore in formato email",
+  "pattern.wholeMatch": "l’intero valore deve corrispondere a /{regex}/",
+  "pattern.containsMatch": "il valore deve contenere una corrispondenza per /{regex}/",
+  "checklist": "Checklist dei valori limite",
+  "copyChecklist": "Copia checklist",
+  "copyValue": "Copia valore",
+  "checklistTitle": "Checklist di convalida — {field}",
+  "expect.reject": "rifiuta",
+  "expect.accept": "accetta",
+  "expect.review": "verifica",
+  "case.empty": "Vuoto",
+  "case.whitespaceOnly": "Solo spazi",
+  "case.exactMaxlength": "Esattamente maxlength ({n})",
+  "case.overMaxlength": "Oltre maxlength ({n}, tramite incolla)",
+  "case.underMinlength": "Sotto minlength ({n})",
+  "case.exactMinlength": "Esattamente minlength ({n})",
+  "case.belowMin": "Sotto min ({n})",
+  "case.atMin": "Uguale a min ({n})",
+  "case.atMax": "Uguale a max ({n})",
+  "case.aboveMax": "Sopra max ({n})",
+  "case.offStep": "Fuori step ({n})",
+  "case.patternMismatch": "Non corrisponde al pattern",
+  "case.invalidEmail": "Manca @ (email non valida)",
+  "case.validEmail": "Email valida",
+  "case.nonNumeric": "Non numerico",
+  "case.notUrl": "Non è un URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Locator"
+}

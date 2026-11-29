@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Kringgå cache",
+  "preset.freshVisitor": "Ny besökare",
+  "row.origin": "ursprung",
+  "row.quotaUsed": "använd kvot",
+  "usageOfQuota": "{usage} av {quota}",
+  "row.cookiesNonHttpOnly": "Kakor (ej HttpOnly)",
+  "count.store": {
+    "one": "{count} lager",
+    "other": "{count} lager"
+  },
+  "count.database": {
+    "one": "{count} databas",
+    "other": "{count} databaser"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} kaka",
+    "other": "{count} kakor"
+  },
+  "unknown": "okänt",
+  "insecureContext": "Den här sidan är inte en säker kontext, så Cache Storage, service workers och lagringsuppskattningen är inte tillgängliga. ({localhost} räknas som säker — de flesta andra vanliga http-sidor gör det inte.)",
+  "whatToClear": "Vad som ska rensas",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Kakor",
+  "hardReload": "Gör en hård omladdning av sidan efteråt",
+  "plan.clear": "Rensa {types} för {origin}.",
+  "plan.httpOnlyCookies": "Kakor som är markerade HttpOnly kan inte tas bort från sidan och lämnas kvar — de är osynliga för alla skript.",
+  "plan.signsOut": "Detta loggar troligen ut dig från den här webbplatsen.",
+  "plan.httpCacheUntouched": "Webbläsarens HTTP-cache påverkas inte: Chrome erbjuder inget sätt för ett tillägg att rensa den för ett enskilt ursprung. Använd {button} för att kringgå den i stället.",
+  "plan.empty": "Välj minst en typ av data att rensa.",
+  "reallyClear": "Rensa verkligen — klicka igen",
+  "clearAndReload": "Rensa + hård omladdning",
+  "clear": "Rensa webbplatsdata",
+  "row.cleared": "rensat",
+  "nothing": "ingenting",
+  "row.page": "sida",
+  "hardReloaded": "hårt omladdad",
+  "skipped": "{type} kunde inte rensas: {reason}"
+}

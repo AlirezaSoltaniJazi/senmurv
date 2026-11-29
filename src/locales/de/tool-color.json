@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Bildschirmfarbe aufnehmen",
+  "noEyedropper": "Die Bildschirm-Pipette ist in diesem Browser nicht verfügbar (nicht unter Linux Wayland, Android oder älterem Chrome). Fahre stattdessen über die Seite, um Elementfarben zu lesen.",
+  "pickedPixel": "Aufgenommenes Pixel",
+  "hoverHint": "Fahre über ein Element für seine Farben und den WCAG-Kontrast; klicke, um es festzuhalten.",
+  "nothingInspected": "Noch kein Element untersucht.",
+  "locators": "Locators",
+  "contrast": "Kontrast",
+  "largeText": "großer Text",
+  "normalText": "normaler Text",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA groß {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA groß {mark}",
+  "otherColours": "Weitere Farben",
+  "role.text": "Text",
+  "role.background": "Hintergrund",
+  "role.border": "Rahmen",
+  "role.outline": "Outline",
+  "role.effectiveBackground": "effektiver Hintergrund",
+  "role.pixel": "Pixel"
+}

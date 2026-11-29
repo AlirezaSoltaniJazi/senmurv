@@ -1,9 +1,17 @@
 import { useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
-import { formatJson, jsonKind, minifyJson, parseJson } from '@/shared/tools/json-format';
+import {
+  formatJson,
+  JSON_FORMAT_ERRORS,
+  jsonKind,
+  minifyJson,
+  parseJson,
+} from '@/shared/tools/json-format';
 import type { JsonKind } from '@/shared/tools/json-format';
 import type { Result } from '@/shared/types';
 import { CopyButton } from '@/sidepanel/components/CopyButton';
+import { useT } from '@/sidepanel/i18n';
+import type { TFunction } from '@/sidepanel/i18n';
 
 const SAMPLE =
   '{"name":"Ada Lovelace","age":36,"skills":["maths","code"],"active":true,"meta":{"id":1,"tags":null}}';
@@ -18,11 +26,18 @@ function entriesOf(value: unknown): [string, unknown][] {
 }
 
 /** One-line summary of a branch node, e.g. "{} 3 keys" / "[] 2 items". */
-function summarize(value: unknown, kind: JsonKind): string {
-  const n = entriesOf(value).length;
+function summarize(t: TFunction<'tool-json'>, value: unknown, kind: JsonKind): string {
+  const count = entriesOf(value).length;
   return kind === 'array'
-    ? `[ ] ${n} item${n === 1 ? '' : 's'}`
-    : `{ } ${n} key${n === 1 ? '' : 's'}`;
+    ? `[ ] ${t('summary.items', { count })}`
+    : `{ } ${t('summary.keys', { count })}`;
+}
+
+/** The module's own errors translate by code; a `JSON.parse` message is shown as-is. */
+function errorText(t: TFunction<'tool-json'>, message: string): string {
+  if (message === JSON_FORMAT_ERRORS.empty) return t('error.empty');
+  if (message === JSON_FORMAT_ERRORS.invalid) return t('error.invalid');
+  return message;
 }
 
 /** Display text for a primitive leaf (strings keep their quotes). */
@@ -42,6 +57,7 @@ function TreeNode({
   value: unknown;
   depth: number;
 }): ReactElement {
+  const t = useT('tool-json');
   const kind = jsonKind(value);
   const branch = kind === 'object' || kind === 'array';
   // Open the first two levels by default; deeper stays collapsed for big trees.
@@ -69,12 +85,12 @@ function TreeNode({
       >
         <span className="json-caret">{open ? '▾' : '▸'}</span>
         {label !== null && <span className="json-key">{label}:</span>}
-        <span className="json-summary">{summarize(value, kind)}</span>
+        <span className="json-summary">{summarize(t, value, kind)}</span>
       </button>
       {open &&
         (entries.length === 0 ? (
           <div className="json-node" style={{ paddingLeft: `${(depth + 1) * 12}px` }}>
-            <span className="dim">{kind === 'array' ? '(empty array)' : '(empty object)'}</span>
+            <span className="dim">{kind === 'array' ? t('emptyArray') : t('emptyObject')}</span>
           </div>
         ) : (
           entries.map(([k, v]) => <TreeNode key={k} label={k} value={v} depth={depth + 1} />)
@@ -84,6 +100,8 @@ function TreeNode({
 }
 
 export function JsonFormatterTool(): ReactElement {
+  const t = useT('tool-json');
+  const tc = useT('common');
   const [input, setInput] = useState('');
   const [view, setView] = useState<'text' | 'tree'>('text');
 
@@ -104,10 +122,7 @@ export function JsonFormatterTool(): ReactElement {
 
   return (
     <>
-      <p className="hint">
-        Paste JSON to pretty-print or minify it, and explore it as a collapsible tree. Everything
-        runs locally — nothing is sent anywhere.
-      </p>
+      <p className="hint">{t('intro')}</p>
       <textarea
         className="name-input"
         style={{ width: '100%', minHeight: '110px', fontFamily: 'monospace', resize: 'vertical' }}
@@ -115,24 +130,25 @@ export function JsonFormatterTool(): ReactElement {
         value={input}
         onChange={(e) => setInput(e.target.value)}
         spellCheck={false}
+        dir="ltr"
       />
       <div className="row">
         <button type="button" className="primary" onClick={() => apply(formatJson(input))}>
-          Format
+          {t('format')}
         </button>
         <button type="button" onClick={() => apply(minifyJson(input))}>
-          Minify
+          {t('minify')}
         </button>
         <button type="button" onClick={() => setInput(SAMPLE)}>
-          Sample
+          {t('sample')}
         </button>
         <button type="button" onClick={() => setInput('')}>
-          Clear
+          {tc('clear')}
         </button>
         <CopyButton text={input} className="copy-btn-lg" />
       </div>
 
-      {parsed !== null && !parsed.ok && <p className="error">{parsed.error}</p>}
+      {parsed !== null && !parsed.ok && <p className="error">{errorText(t, parsed.error)}</p>}
 
       {parsed !== null && parsed.ok && (
         <>
@@ -143,19 +159,19 @@ export function JsonFormatterTool(): ReactElement {
                 className={view === 'text' ? 'chip active' : 'chip'}
                 onClick={() => setView('text')}
               >
-                Formatted
+                {t('view.formatted')}
               </button>
               <button
                 type="button"
                 className={view === 'tree' ? 'chip active' : 'chip'}
                 onClick={() => setView('tree')}
               >
-                Tree
+                {t('view.tree')}
               </button>
             </div>
           </div>
           {view === 'text' ? (
-            <pre className="snippet-code json-formatted">
+            <pre className="snippet-code json-formatted" dir="ltr">
               {formatted !== null && formatted.ok ? formatted.value : ''}
             </pre>
           ) : (

@@ -1,0 +1,14 @@
+{
+  "intro": "Cole JSON para o formatar ou minificar, e explore-o como uma árvore expansível. Tudo é executado localmente — nada é enviado para lado nenhum.",
+  "format": "Formatar",
+  "minify": "Minificar",
+  "sample": "Exemplo",
+  "view.formatted": "Formatado",
+  "view.tree": "Árvore",
+  "summary.items": { "one": "{count} item", "other": "{count} itens" },
+  "summary.keys": { "one": "{count} chave", "other": "{count} chaves" },
+  "emptyArray": "(array vazio)",
+  "emptyObject": "(objeto vazio)",
+  "error.empty": "Nada para analisar — cole algum JSON.",
+  "error.invalid": "JSON inválido."
+}

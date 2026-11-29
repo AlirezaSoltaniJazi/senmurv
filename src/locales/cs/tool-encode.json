@@ -1,0 +1,15 @@
+{
+  "intro": "Vložte text, vyberte formát a pak ho na místě zakódujte nebo dekódujte. Vše běží lokálně — nic se nikam neodesílá.",
+  "placeholder": "Vložte nebo napište nějaký text…",
+  "format.html": "HTML entity",
+  "encode": "Zakódovat →",
+  "decode": "← Dekódovat",
+  "sample": "Ukázka",
+  "error.emptyBase64": "Není co dekódovat — vložte nějaký Base64.",
+  "error.invalidBase64": "Neplatný vstup Base64.",
+  "error.urlEncodeSurrogate": "Tento text nelze zakódovat do URL — obsahuje nepárový surrogate.",
+  "error.invalidPercent": "Neplatné procentové kódování — za „%“ nenásledují dvě hexadecimální číslice.",
+  "error.emptyHex": "Není co dekódovat — vložte nějaký hex.",
+  "error.invalidHex": "Neplatný hex — povoleny jsou pouze 0-9 a a-f.",
+  "error.oddHex": "Vstup hex musí mít sudý počet číslic."
+}

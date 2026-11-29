@@ -1,0 +1,63 @@
+{
+  "intro": "Clique num campo de formulário (input, select, textarea) para ler todas as regras de validação que impõe — e uma lista sugerida de testes de limites. Apenas restrições declaradas do lado do cliente; o servidor pode ainda impor mais.",
+  "empty": "Ainda não foi escolhido nenhum campo.",
+  "notFormField": "Isto não é um campo de formulário, por isso não declara restrições — escolha um input, select ou textarea.",
+  "row.field": "campo",
+  "row.validityNow": "validade atual",
+  "valid": "válido ✓",
+  "invalid": "inválido — {flags}",
+  "unknownFlag": "desconhecido",
+  "pattern.exactDigits": {
+    "one": "exatamente {count} dígito",
+    "other": "exatamente {count} dígitos"
+  },
+  "pattern.digitRange": {
+    "one": "de {min} a {count} dígito",
+    "other": "de {min} a {count} dígitos"
+  },
+  "pattern.minDigits": {
+    "one": "pelo menos {count} dígito",
+    "other": "pelo menos {count} dígitos"
+  },
+  "pattern.digitsOnly": "apenas dígitos",
+  "pattern.digitsOnlyOptional": "apenas dígitos (pode estar vazio)",
+  "pattern.lettersOnly": "apenas letras",
+  "pattern.lettersDigits": "apenas letras e dígitos",
+  "pattern.lettersDigitsSpaces": "letras, dígitos e espaços",
+  "pattern.minChars": {
+    "one": "pelo menos {count} carácter",
+    "other": "pelo menos {count} caracteres"
+  },
+  "pattern.charRange": {
+    "one": "de {min} a {count} carácter",
+    "other": "de {min} a {count} caracteres"
+  },
+  "pattern.emailLike": "um valor com formato de email",
+  "pattern.wholeMatch": "o valor completo tem de corresponder a /{regex}/",
+  "pattern.containsMatch": "o valor tem de conter uma correspondência para /{regex}/",
+  "checklist": "Lista de testes de limites",
+  "copyChecklist": "Copiar lista",
+  "copyValue": "Copiar valor",
+  "checklistTitle": "Lista de validação — {field}",
+  "expect.reject": "rejeitar",
+  "expect.accept": "aceitar",
+  "expect.review": "rever",
+  "case.empty": "Vazio",
+  "case.whitespaceOnly": "Apenas espaços em branco",
+  "case.exactMaxlength": "Exatamente o maxlength ({n})",
+  "case.overMaxlength": "Acima do maxlength ({n}, colando)",
+  "case.underMinlength": "Abaixo do minlength ({n})",
+  "case.exactMinlength": "Exatamente o minlength ({n})",
+  "case.belowMin": "Abaixo do min ({n})",
+  "case.atMin": "No min ({n})",
+  "case.atMax": "No max ({n})",
+  "case.aboveMax": "Acima do max ({n})",
+  "case.offStep": "Fora do step ({n})",
+  "case.patternMismatch": "Não corresponde ao pattern",
+  "case.invalidEmail": "Falta @ (email inválido)",
+  "case.validEmail": "Email válido",
+  "case.nonNumeric": "Não numérico",
+  "case.notUrl": "Não é um URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Localizadores"
+}

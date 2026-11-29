@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Velg en farge fra skjermen",
+  "noEyedropper": "Pipetten for skjermen er ikke tilgjengelig i denne nettleseren (ikke på Linux Wayland, Android eller eldre Chrome). Hold pekeren over siden for å lese elementfarger i stedet.",
+  "pickedPixel": "Valgt piksel",
+  "hoverHint": "Hold pekeren over et element for å se fargene og WCAG-kontrasten; klikk for å feste det.",
+  "nothingInspected": "Ingen element inspisert ennå.",
+  "locators": "Lokatorer",
+  "contrast": "Kontrast",
+  "largeText": "stor tekst",
+  "normalText": "normal tekst",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA stor {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA stor {mark}",
+  "otherColours": "Andre farger",
+  "role.text": "tekst",
+  "role.background": "bakgrunn",
+  "role.border": "kantlinje",
+  "role.outline": "omriss",
+  "role.effectiveBackground": "effektiv bakgrunn",
+  "role.pixel": "piksel"
+}

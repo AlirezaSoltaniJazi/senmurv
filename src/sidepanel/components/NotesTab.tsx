@@ -4,6 +4,7 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import { matchesNoteQuery, sortNotes } from '@/shared/notes';
 import type { Note, Result } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { newId } from '@/utils/id';
 
 interface Props {
@@ -18,14 +19,16 @@ function nowMs(): number {
   return Date.now();
 }
 
-/** Display heading: the title, else the note's first non-empty line, else a fallback. */
-function noteHeading(note: Note): string {
+/** Display heading: the title, else the note's first non-empty line, else `fallback`. */
+function noteHeading(note: Note, fallback: string): string {
   if (note.title.trim()) return note.title.trim();
   const firstLine = note.body.split('\n').find((line) => line.trim());
-  return firstLine?.trim() || 'Untitled note';
+  return firstLine?.trim() || fallback;
 }
 
 export function NotesTab({ reloadNonce, autosaveMs }: Props): ReactElement {
+  const t = useT('notes');
+  const tc = useT('common');
   const [notes, setNotes] = useState<Note[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -160,7 +163,7 @@ export function NotesTab({ reloadNonce, autosaveMs }: Props): ReactElement {
     setError(null);
     setStatus(null);
     if (!title.trim() && !body.trim()) {
-      setError('Write a title or some text first.');
+      setError(t('writeFirst'));
       return;
     }
     const wasEditingExisting = editingId !== null;
@@ -173,17 +176,17 @@ export function NotesTab({ reloadNonce, autosaveMs }: Props): ReactElement {
     setNotes(res.value);
     if (wasEditingExisting) {
       setEditingId(id);
-      setStatus('Saved.');
+      setStatus(t('saved'));
     } else {
       // A brand-new note: clear the form back to blank instead of silently
       // flipping into edit mode (also cancels any pending autosave timer).
       resetEditor();
-      setStatus('Saved.');
+      setStatus(t('saved'));
     }
   }
 
   async function remove(id: string): Promise<void> {
-    if (!window.confirm('Delete this note? This cannot be undone.')) return;
+    if (!window.confirm(t('deleteConfirm'))) return;
     const res = await sendRuntimeMessage<Result<Note[]>>({
       type: MESSAGE_TYPES.DELETE_NOTE,
       payload: { id },
@@ -261,7 +264,7 @@ export function NotesTab({ reloadNonce, autosaveMs }: Props): ReactElement {
               className="expand-toggle"
               onClick={() => toggleExpand(note.id)}
               aria-expanded={isExpanded}
-              aria-label={isExpanded ? 'Collapse note' : 'Expand note'}
+              aria-label={isExpanded ? t('collapseNote') : t('expandNote')}
             >
               {isExpanded ? '▾' : '▸'}
             </button>
@@ -271,55 +274,66 @@ export function NotesTab({ reloadNonce, autosaveMs }: Props): ReactElement {
             className={note.favorite ? 'star-toggle active' : 'star-toggle'}
             onClick={() => void toggleFavorite(note)}
             aria-pressed={note.favorite === true}
-            aria-label={note.favorite ? 'Unfavorite note' : 'Favorite note'}
-            title={note.favorite ? 'Unfavorite' : 'Favorite'}
+            aria-label={note.favorite ? t('unfavoriteNote') : t('favoriteNote')}
+            title={note.favorite ? t('unfavorite') : t('favorite')}
           >
             {note.favorite ? '★' : '☆'}
           </button>
-          <span className="note-title">{noteHeading(note)}</span>
+          <span className="note-title" dir="auto">
+            {noteHeading(note, t('untitled'))}
+          </span>
           <span className="note-actions">
             <button type="button" onClick={() => editNote(note)}>
-              Edit
+              {tc('edit')}
             </button>
             <button type="button" className="danger" onClick={() => void remove(note.id)}>
-              Delete
+              {tc('delete')}
             </button>
           </span>
         </div>
-        {hasBody && <p className={isExpanded ? 'note-body' : 'note-body collapsed'}>{note.body}</p>}
+        {hasBody && (
+          <p className={isExpanded ? 'note-body' : 'note-body collapsed'} dir="auto">
+            {note.body}
+          </p>
+        )}
       </li>
     );
   }
 
   return (
     <div className="tab">
-      <h3 className="section-title">{editingId ? 'Edit note' : 'New note'}</h3>
+      <h3 className="section-title">{editingId ? t('editNote') : t('newNote')}</h3>
       <input
         className="name-input"
-        placeholder="Title (optional)"
+        placeholder={t('titlePlaceholder')}
+        aria-label={t('titleLabel')}
+        dir="auto"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
       <textarea
         className="note-input"
-        placeholder="Write a note…"
+        placeholder={t('bodyPlaceholder')}
+        aria-label={t('bodyLabel')}
+        dir="auto"
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
       <div className="row">
         <button type="button" className="primary" onClick={() => void save()}>
-          {editingId ? 'Save' : 'Add note'}
+          {editingId ? tc('save') : t('addNote')}
         </button>
         <button type="button" onClick={resetEditor}>
-          New
+          {t('new')}
         </button>
       </div>
 
       <div className="row">
         <input
           className="name-input"
-          placeholder="Search notes"
-          aria-label="Search notes"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchPlaceholder')}
+          dir="auto"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -328,31 +342,29 @@ export function NotesTab({ reloadNonce, autosaveMs }: Props): ReactElement {
       {sorted.length > 0 && (
         <div className="row">
           <button type="button" onClick={expandAll}>
-            Expand all
+            {t('expandAll')}
           </button>
           <button type="button" onClick={collapseAll}>
-            Collapse all
+            {t('collapseAll')}
           </button>
         </div>
       )}
 
       {favoriteNotes.length > 0 && (
         <>
-          <h3 className="section-title">Favorites</h3>
+          <h3 className="section-title">{t('favorites')}</h3>
           <ul className="note-list">{favoriteNotes.map(renderNoteCard)}</ul>
         </>
       )}
 
       {shown.length === 0 ? (
         <ul className="note-list">
-          <li className="hint">
-            {notes.length === 0 ? 'No notes yet.' : 'No note matches that search.'}
-          </li>
+          <li className="hint">{notes.length === 0 ? t('empty') : t('noMatch')}</li>
         </ul>
       ) : (
         otherNotes.length > 0 && (
           <>
-            {favoriteNotes.length > 0 && <h3 className="section-title">All notes</h3>}
+            {favoriteNotes.length > 0 && <h3 className="section-title">{t('allNotes')}</h3>}
             <ul className="note-list">{otherNotes.map(renderNoteCard)}</ul>
           </>
         )

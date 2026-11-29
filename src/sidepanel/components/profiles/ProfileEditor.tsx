@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { parseValues, validateProfile, valuesToText, wrapValue } from '@/shared/profiles';
+import {
+  parseValues,
+  PROFILE_TARGET_LABELS,
+  profileProblem,
+  validateProfile,
+  valuesToText,
+  wrapValue,
+} from '@/shared/profiles';
 import type { ValueProfile } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 
 interface Props {
   initial: ValueProfile;
@@ -15,6 +23,8 @@ interface Props {
  * written — the wrapping is otherwise invisible until you use it.
  */
 export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElement {
+  const t = useT('profiles');
+  const tc = useT('common');
   const [draft, setDraft] = useState<ValueProfile>(initial);
   const [valuesText, setValuesText] = useState(valuesToText(initial.values));
   const [showPrefix, setShowPrefix] = useState(typeof initial.prefix === 'string');
@@ -23,7 +33,7 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
 
   const isCookie = draft.target === 'cookie';
   const values = parseValues(valuesText);
-  const sample = values[0] ?? '<value>';
+  const sample = values[0] ?? t('sampleValue');
   const preview = wrapValue(
     {
       ...(showPrefix ? { prefix: draft.prefix ?? '' } : {}),
@@ -40,7 +50,8 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
     else delete next.suffix;
     const checked = validateProfile(next);
     if (!checked.ok) {
-      setError(checked.error);
+      const problem = profileProblem(next);
+      setError(problem ? t(`error.${problem}`) : checked.error);
       return;
     }
     onSave(checked.value);
@@ -50,36 +61,38 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
     <div className="profile-editor">
       <input
         className="name-input"
-        placeholder="Profile name, e.g. Locale"
-        aria-label="Profile name"
+        placeholder={t('namePlaceholder')}
+        aria-label={t('nameAria')}
         value={draft.name}
         onChange={(e) => setDraft({ ...draft, name: e.target.value })}
       />
       <div className="step-target">
         {!isCookie && (
           <select
-            aria-label="Storage area"
+            aria-label={t('areaAria')}
             value={draft.target}
             onChange={(e) =>
               setDraft({ ...draft, target: e.target.value as ValueProfile['target'] })
             }
           >
-            <option value="local">localStorage</option>
-            <option value="session">sessionStorage</option>
+            <option value="local">{PROFILE_TARGET_LABELS.local}</option>
+            <option value="session">{PROFILE_TARGET_LABELS.session}</option>
           </select>
         )}
         <input
           className="name-input"
-          placeholder={isCookie ? 'Cookie name' : 'Storage key'}
-          aria-label={isCookie ? 'Cookie name' : 'Storage key'}
+          placeholder={isCookie ? t('cookieName') : t('storageKey')}
+          aria-label={isCookie ? t('cookieName') : t('storageKey')}
+          dir="ltr"
           value={draft.key}
           onChange={(e) => setDraft({ ...draft, key: e.target.value })}
         />
         {isCookie && (
           <input
             className="name-input"
-            placeholder="Path (default /)"
-            aria-label="Cookie path"
+            placeholder={t('pathPlaceholder')}
+            aria-label={t('pathAria')}
+            dir="ltr"
             value={draft.path ?? ''}
             onChange={(e) => setDraft({ ...draft, path: e.target.value })}
           />
@@ -89,8 +102,8 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
         className="code-input"
         rows={4}
         spellCheck={false}
-        aria-label="Candidate values, one per line"
-        placeholder={'One value per line, e.g.\nen_GB\nde_DE\nfr_FR'}
+        aria-label={t('valuesAria')}
+        placeholder={t('valuesPlaceholder')}
         value={valuesText}
         onChange={(e) => setValuesText(e.target.value)}
       />
@@ -98,25 +111,24 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
       <div className="row">
         {!showPrefix && (
           <button type="button" onClick={() => setShowPrefix(true)}>
-            + Add prefix
+            {t('addPrefix')}
           </button>
         )}
         {!showSuffix && (
           <button type="button" onClick={() => setShowSuffix(true)}>
-            + Add suffix
+            {t('addSuffix')}
           </button>
         )}
-        {!showPrefix && !showSuffix && (
-          <span className="hint">Wrap each value before it is written — e.g. JSON quoting.</span>
-        )}
+        {!showPrefix && !showSuffix && <span className="hint">{t('wrapHint')}</span>}
       </div>
       {(showPrefix || showSuffix) && (
         <div className="step-target">
           {showPrefix && (
             <input
               className="name-input"
-              placeholder="Prefix"
-              aria-label="Value prefix"
+              placeholder={t('prefixPlaceholder')}
+              aria-label={t('prefixAria')}
+              dir="ltr"
               value={draft.prefix ?? ''}
               onChange={(e) => setDraft({ ...draft, prefix: e.target.value })}
             />
@@ -124,16 +136,17 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
           {showSuffix && (
             <input
               className="name-input"
-              placeholder="Suffix"
-              aria-label="Value suffix"
+              placeholder={t('suffixPlaceholder')}
+              aria-label={t('suffixAria')}
+              dir="ltr"
               value={draft.suffix ?? ''}
               onChange={(e) => setDraft({ ...draft, suffix: e.target.value })}
             />
           )}
           <button
             type="button"
-            title="Remove wrapping"
-            aria-label="Remove wrapping"
+            title={t('removeWrapping')}
+            aria-label={t('removeWrapping')}
             onClick={() => {
               setShowPrefix(false);
               setShowSuffix(false);
@@ -144,17 +157,15 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
         </div>
       )}
       {(showPrefix || showSuffix) && (
-        <p className="hint dim">
-          Written as <code>{preview}</code>
-        </p>
+        <p className="hint dim">{t.rich('writtenAs', { preview: <code>{preview}</code> })}</p>
       )}
 
       <div className="row">
         <button type="button" className="primary" onClick={save}>
-          Save profile
+          {t('saveProfile')}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {tc('cancel')}
         </button>
         <label className="checkbox-inline">
           <input
@@ -162,7 +173,7 @@ export function ProfileEditor({ initial, onSave, onCancel }: Props): ReactElemen
             checked={draft.enabled}
             onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
           />
-          Enabled
+          {t('enabled')}
         </label>
       </div>
       {error && <p className="error">{error}</p>}

@@ -1,0 +1,22 @@
+{
+  "intro": "Hover over tekst om de typografie te lezen en het lettertype dat echt wordt weergegeven; klik om het vast te zetten.",
+  "nothingInspected": "Nog geen tekst geïnspecteerd.",
+  "locators": "Locators",
+  "source.web": "weblettertype",
+  "source.local": "lokaal / systeem",
+  "source.generic": "generieke fallback",
+  "source.unknown": "fallback (niet beschikbaar)",
+  "copyName": "Naam kopiëren",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "lettertypestapel",
+  "row.size": "grootte",
+  "row.weight": "gewicht",
+  "row.style": "stijl",
+  "row.lineHeight": "regelhoogte",
+  "row.letterSpacing": "letterafstand",
+  "row.wordSpacing": "woordafstand",
+  "row.textTransform": "teksttransformatie",
+  "row.fontVariant": "lettertypevariant",
+  "row.colour": "kleur",
+  "cssShorthand": "CSS-verkorte notatie"
+}

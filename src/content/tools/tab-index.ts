@@ -3,6 +3,8 @@ import { notifyQuiet } from '@/content/context';
 import { isOurHost } from '@/content/overlay';
 import { drawBoxes, clearOverlay, destroyOverlay } from '@/content/overlay';
 import type { OverlayBox, OverlayTone } from '@/content/overlay';
+import { PageFailureError } from '@/content/page-text';
+import { failTool, toolText } from '@/content/tools/page-text';
 import { buildLocatorSet } from '@/shared/locators';
 import { computeTabOrder } from '@/shared/tools/tab-order';
 import type { DomEnv } from '@/shared/tools/tab-order';
@@ -133,18 +135,16 @@ export function scanTabOrder(maxStops: number = TAB_ORDER_MAX_STOPS_DEFAULT): Ta
   elements = result.elements.slice(0, maxStops);
   stops = result.stops.slice(0, maxStops);
 
-  const warnings: string[] = [
-    'Computed from the DOM (Chrome, top frame only). Closed shadow roots, cross-origin frames, roving tabindex and JS focus managers are not visible.',
-  ];
+  const warnings: string[] = [toolText('tabOrder.coverage')];
   if (result.elements.length > maxStops) {
-    warnings.push(`Showing the first ${maxStops} of ${result.elements.length} stops.`);
+    warnings.push(
+      toolText('tabOrder.truncated', { shown: maxStops, total: result.elements.length })
+    );
   }
   // A subtree observer on documentElement does NOT see mutations inside shadow
   // roots — say so rather than silently miss them.
   if (elements.some((el) => el.getRootNode() !== document)) {
-    warnings.push(
-      'Some stops are inside shadow roots; changes there will not trigger the stale prompt.'
-    );
+    warnings.push(toolText('tabOrder.shadowRoots'));
   }
 
   drawBadges();
@@ -159,7 +159,7 @@ export function scanTabOrder(maxStops: number = TAB_ORDER_MAX_STOPS_DEFAULT): Ta
  */
 export function stopLocators(index: number): LocatorSet {
   const el = elements[index - 1];
-  if (!el) throw new Error('That tab stop no longer exists — rescan the page.');
+  if (!el) throw new PageFailureError(failTool('error.tabStopGone'));
   selected = index - 1;
   el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
   drawBadges();

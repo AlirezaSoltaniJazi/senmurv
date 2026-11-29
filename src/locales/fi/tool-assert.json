@@ -1,0 +1,16 @@
+{
+  "intro": "Osoita elementtiä ja napsauta sitä tallentaaksesi sen tilan — teksti, arvo, valittu, käytössä, näkyvä — ja saat kopiointivalmiit väittämät kehyksellesi, kohdistettuna suositellulla lokaattorilla. Natiivisti {disabled}-tilassa olevaa ohjainta ei voi valita napsauttamalla (selain estää sen tapahtumat) — valitse sen nimiö tai käytä ensin Ohitusta.",
+  "nothingPicked": "Elementtiä ei ole vielä valittu.",
+  "assertions": "Väittämät",
+  "locators": "Lokaattorit",
+  "row.element": "elementti",
+  "row.visible": "näkyvä",
+  "row.text": "teksti",
+  "row.value": "arvo",
+  "row.checked": "valittu",
+  "row.enabled": "käytössä",
+  "row.readonly": "vain luku",
+  "yes": "kyllä",
+  "no": "ei",
+  "disabledNo": "ei (poissa käytöstä)"
+}

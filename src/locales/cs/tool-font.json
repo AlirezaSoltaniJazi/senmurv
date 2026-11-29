@@ -1,0 +1,22 @@
+{
+  "intro": "Najeďte na text a zobrazte jeho typografii a písmo, které se skutečně vykresluje; kliknutím ho připnete.",
+  "nothingInspected": "Zatím nebyl prozkoumán žádný text.",
+  "locators": "Lokátory",
+  "source.web": "webové písmo",
+  "source.local": "lokální / systémové",
+  "source.generic": "obecná záloha",
+  "source.unknown": "záloha (nedostupné)",
+  "copyName": "Kopírovat název",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "sada písem",
+  "row.size": "velikost",
+  "row.weight": "řez (tloušťka)",
+  "row.style": "styl",
+  "row.lineHeight": "výška řádku",
+  "row.letterSpacing": "prostrkání písmen",
+  "row.wordSpacing": "mezery mezi slovy",
+  "row.textTransform": "transformace textu",
+  "row.fontVariant": "varianta písma",
+  "row.colour": "barva",
+  "cssShorthand": "Zkrácený zápis CSS"
+}

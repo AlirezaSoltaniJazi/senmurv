@@ -1,0 +1,12 @@
+{
+  "intro": "Lim inn tekst, og velg deretter en skrivemåte for å konvertere den på stedet. Alt kjøres lokalt — ingenting sendes noe sted.",
+  "placeholder": "Lim inn eller skriv litt tekst…",
+  "case.upper": "STORE BOKSTAVER",
+  "case.lower": "små bokstaver",
+  "case.capitalized": "Stor Forbokstav I Hvert Ord",
+  "case.title": "Tittelformat (Title Case)",
+  "case.sentence": "Setningsformat",
+  "case.alternating": "vEkSlEnDe BoKsTaVeR",
+  "case.inverse": "InVeRtErT SkRiVeMåTe",
+  "sample": "Eksempel"
+}

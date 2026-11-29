@@ -505,8 +505,12 @@ describe('data-io: accounts', () => {
     const account = { ...sampleImportedAccount };
     delete (account as { password?: string }).password;
     const res = parseAccountsImport(JSON.stringify({ accounts: [account] }));
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toContain('accounts[0]');
+    expect(res).toEqual({
+      ok: false,
+      error: 'accounts[0] needs a password, or useDefaultPassword: true',
+      code: 'errors-import:account.needsPassword',
+      vars: { path: 'accounts[0]' },
+    });
   });
 
   it('reports the offending item with an index', () => {
@@ -522,6 +526,15 @@ describe('data-io: accounts', () => {
   it('rejects bad JSON and content without an accounts array', () => {
     expect(parseAccountsImport('{not json').ok).toBe(false);
     expect(parseAccountsImport(JSON.stringify({ foo: 1 })).ok).toBe(false);
+    expect(parseAccountsImport('42')).toEqual({
+      ok: false,
+      error: 'Expected an accounts bundle or an array of accounts.',
+      code: 'errors-import:bundle.expected.accounts',
+    });
+    expect(parseAccountsImport('[]')).toMatchObject({
+      error: 'No accounts found to import.',
+      code: 'errors-import:empty.accounts',
+    });
   });
 
   it('rejects a non-object item and a bogus locator kind', () => {

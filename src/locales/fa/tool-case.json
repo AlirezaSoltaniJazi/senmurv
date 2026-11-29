@@ -1,0 +1,12 @@
+{
+  "intro": "متنی را بچسبانید، سپس یک حالت حروف انتخاب کنید تا همان‌جا تبدیل شود. همه‌چیز به‌صورت محلی اجرا می‌شود — چیزی به جایی ارسال نمی‌شود.",
+  "placeholder": "متنی را بچسبانید یا بنویسید…",
+  "case.upper": "UPPER CASE",
+  "case.lower": "lower case",
+  "case.capitalized": "Capitalized Case",
+  "case.title": "Title Case",
+  "case.sentence": "Sentence case",
+  "case.alternating": "aLtErNaTiNg cAsE",
+  "case.inverse": "InVeRsE CaSe",
+  "sample": "نمونه"
+}

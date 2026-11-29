@@ -1,0 +1,16 @@
+{
+  "intro": "Survolez un élément et cliquez dessus pour capturer son état — texte, valeur, coché, activé, visible — et obtenir des assertions prêtes à copier pour votre framework, ciblées par son localisateur recommandé. Un contrôle nativement {disabled} ne peut pas être sélectionné par clic (le navigateur supprime ses événements) — sélectionnez son libellé ou utilisez d’abord Bypass.",
+  "nothingPicked": "Aucun élément sélectionné pour l’instant.",
+  "assertions": "Assertions",
+  "locators": "Localisateurs",
+  "row.element": "élément",
+  "row.visible": "visible",
+  "row.text": "texte",
+  "row.value": "valeur",
+  "row.checked": "coché",
+  "row.enabled": "activé",
+  "row.readonly": "lecture seule",
+  "yes": "oui",
+  "no": "non",
+  "disabledNo": "non (désactivé)"
+}

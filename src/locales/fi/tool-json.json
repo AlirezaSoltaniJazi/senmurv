@@ -1,0 +1,14 @@
+{
+  "intro": "Liitä JSONia muotoillaksesi tai pienentääksesi sen ja tutki sitä kutistettavana puuna. Kaikki suoritetaan paikallisesti — mitään ei lähetetä minnekään.",
+  "format": "Muotoile",
+  "minify": "Pienennä",
+  "sample": "Esimerkki",
+  "view.formatted": "Muotoiltu",
+  "view.tree": "Puu",
+  "summary.items": { "one": "{count} kohde", "other": "{count} kohdetta" },
+  "summary.keys": { "one": "{count} avain", "other": "{count} avainta" },
+  "emptyArray": "(tyhjä taulukko)",
+  "emptyObject": "(tyhjä objekti)",
+  "error.empty": "Ei jäsennettävää — liitä JSONia.",
+  "error.invalid": "Virheellinen JSON."
+}

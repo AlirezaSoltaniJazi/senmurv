@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Deze pagina is geen Dynamics-formulier — {xrm} is niet aanwezig, dus er zijn geen logische namen om te lezen. Open een modelgestuurd formulier en probeer het opnieuw.",
+  "intro": "Labelt elk besturingselement met zijn {logicalName} — de naam die de Web API, Xrm-scripts en {dataId}-selectors gebruiken. Weergavenamen zijn gelokaliseerd en een beheerder kan ze wijzigen; logische namen veranderen niet.",
+  "logicalName": "logische naam",
+  "show": "Namen tonen",
+  "reading": "Bezig met lezen…",
+  "fields": "Velden",
+  "tabs": "Tabbladen",
+  "sections": "Secties",
+  "labelled": "{labelled} van {total} gelabeld.",
+  "labelledPartial": "{labelled} van {total} gelabeld. De rest staat op een tabblad dat niet open is en heeft dus geen vak om te labelen."
+}

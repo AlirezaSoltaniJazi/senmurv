@@ -12,6 +12,7 @@ import {
   wrapValue,
 } from '@/shared/profiles';
 import type { ProfileTarget, Result, ValueProfile } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { ProfileEditor } from './ProfileEditor';
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
   /** Current live value for a profile's key, or null when unset. */
   currentValue: (profile: ValueProfile) => string | null;
   /** Write a (already wrapped) value; resolves to an error string or null. */
-  onApply: (profile: ValueProfile, value: string) => Promise<string | null>;
+  onApply: (profile: ValueProfile, value: string) => Promise<string | null>; // i18n-ignore (TS generic, not text)
   /** Bumped by the tab whenever the underlying store changed, to re-render chips. */
   valuesNonce: number;
   /**
@@ -53,6 +54,8 @@ export function ProfileList({
   seed,
   onSeedConsumed,
 }: Props): ReactElement {
+  const t = useT('profiles');
+  const tc = useT('common');
   const [profiles, setProfiles] = useState<ValueProfile[]>([]);
   const [editing, setEditing] = useState<ValueProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -100,7 +103,7 @@ export function ProfileList({
   }
 
   async function remove(profile: ValueProfile): Promise<void> {
-    if (!window.confirm(`Delete the profile “${profile.name}”? Your data is not changed.`)) return;
+    if (!window.confirm(t('confirmDelete', { name: profile.name }))) return;
     const res = await sendRuntimeMessage<Result<ValueProfile[]>>({
       type: MESSAGE_TYPES.DELETE_PROFILE,
       payload: { id: profile.id },
@@ -124,7 +127,7 @@ export function ProfileList({
             className="primary"
             onClick={() => setEditing(newProfile(newTarget, nowMs()))}
           >
-            + New profile
+            {t('newProfile')}
           </button>
         )}
       </div>
@@ -137,11 +140,7 @@ export function ProfileList({
           onCancel={() => setEditing(null)}
         />
       ) : mine.length === 0 ? (
-        <p className="hint">
-          A profile saves one key plus the values you switch between while testing (locales, feature
-          flags, auth states) — then it is one click to apply each. Use <strong>+ Profile</strong>{' '}
-          on any row to start from what is already there.
-        </p>
+        <p className="hint">{t.rich('emptyHint', { button: <strong>{t('fromRow')}</strong> })}</p>
       ) : (
         <ul className="profile-list">
           {mine.map((p) => {
@@ -150,16 +149,20 @@ export function ProfileList({
             return (
               <li key={p.id} className={p.enabled ? 'profile-row' : 'profile-row disabled'}>
                 <div className="profile-head">
-                  <span className="profile-name">{p.name}</span>
+                  <span className="profile-name" dir="auto">
+                    {p.name}
+                  </span>
                   {showTarget && (
-                    <span className="badge dim">{PROFILE_TARGET_LABELS[p.target]}</span>
+                    <span className="badge dim">
+                      {p.target === 'cookie' ? t('target.cookie') : PROFILE_TARGET_LABELS[p.target]}
+                    </span>
                   )}
                   <code className="profile-key">{p.key}</code>
                   <span className="profile-actions">
                     <button
                       type="button"
-                      title={p.enabled ? 'Disable profile' : 'Enable profile'}
-                      aria-label={p.enabled ? 'Disable profile' : 'Enable profile'}
+                      title={p.enabled ? t('disable') : t('enable')}
+                      aria-label={p.enabled ? t('disable') : t('enable')}
                       aria-pressed={p.enabled}
                       className={p.enabled ? 'toggle-step on' : 'toggle-step'}
                       onClick={() => void save({ ...p, enabled: !p.enabled })}
@@ -167,16 +170,16 @@ export function ProfileList({
                       ⏻
                     </button>
                     <button type="button" onClick={() => setEditing(p)}>
-                      Edit
+                      {tc('edit')}
                     </button>
                     <button type="button" className="danger" onClick={() => void remove(p)}>
-                      Delete
+                      {tc('delete')}
                     </button>
                   </span>
                 </div>
                 <div className="profile-current">
-                  <span className="field-label">now</span>
-                  <code>{current === null ? '(not set)' : current || '(empty)'}</code>
+                  <span className="field-label">{t('now')}</span>
+                  <code>{current === null ? t('notSet') : current || t('emptyValue')}</code>
                 </div>
                 <div className="chips" data-nonce={valuesNonce}>
                   {p.values.map((v) => (
@@ -185,7 +188,8 @@ export function ProfileList({
                       type="button"
                       className={live === v ? 'chip active' : 'chip'}
                       disabled={!p.enabled}
-                      title={`Set ${p.key} = ${wrapValue(p, v)}`}
+                      dir="auto"
+                      title={t('setValueTitle', { key: p.key, value: wrapValue(p, v) })}
                       onClick={() => void apply(p, v)}
                     >
                       {v}
