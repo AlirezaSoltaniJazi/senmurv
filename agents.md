@@ -203,6 +203,24 @@ Never use deep relative paths (`../../`) — always use `@/` aliases.
 - Block script injection / picking on `chrome://`, `chrome-extension://`, `edge://`, `moz-extension://`, Chrome Web Store, `addons.mozilla.org`, and `about:` URLs (`BLOCKED_URL_PREFIXES` in `src/shared/constants.ts`).
 - Shadow DOM isolation for the picker overlay.
 
+## Pull Requests
+
+Every PR gets its labels and milestone **when it is opened**, not later. Pass them to `gh pr create --label … --milestone …`, or add them right away with `gh pr edit <n> --add-label … --milestone …`.
+
+| Change                                                                           | Labels                                       |
+| -------------------------------------------------------------------------------- | -------------------------------------------- |
+| `feat`: new user-facing feature                                                  | `release:minor` + `enhancement`              |
+| `fix`: bug fix in the shipped extension                                          | `release:patch` + `bug`                      |
+| Breaking change (feature removed, export/storage format changed, new permission) | `release:major` + `enhancement` or `bug`     |
+| `chore(deps)`: dependency bumps                                                  | `release:patch` + `dependencies`             |
+| Docs, tests, CI or tooling only (the shipped extension doesn't change)           | `documentation` for docs, and no `release:*` |
+
+- **Exactly one `release:*` label when the change ships.** When a PR with one merges, the Release workflow bumps the version, tags it, creates the GitHub Release and publishes to the Chrome Web Store. Without one, nothing is released, so a docs- or CI-only PR doesn't publish an identical build.
+- **Milestone: the current major version**, `v` plus the major part of `version` in `package.json` (currently `v1`). A `release:major` PR uses the next major's milestone; create it if it's missing: `gh api repos/AlirezaSoltaniJazi/senmurv/milestones -f title=v2`.
+- Labels that don't exist yet are created with `gh label create`, not skipped.
+- `.github/dependabot.yml` labels Dependabot PRs. Add a `release:*` label only if merging one should publish.
+- Merge a PR only when the maintainer asks, one release at a time: wait for the previous release run to finish, because it pushes a version-bump commit to `main`.
+
 ## Known Gotchas
 
 - **`vite-plugin-web-extension` (and `@samrum/vite-plugin-web-extension`) are NOT viable for the Firefox build on this stack.** This project's Vite 8 uses the Rolldown bundler engine by default, not classic Rollup. `vite-plugin-web-extension@4.5.1`'s background-script build requests `output.format: 'iife'` together with code-splitting, which Rolldown rejects outright (Rollup was more permissive); it also ignores the configured `outDir` and writes into the shared `dist/`, clobbering the Chrome build, regardless of config or CLI override. Both were reproduced directly, not inferred. `vite.config.firefox.ts` uses plain `rollupOptions` instead — no extension-specific plugin. Re-verify against Rolldown compatibility before ever reaching for one of these plugins again.
