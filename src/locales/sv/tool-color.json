@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Välj en färg på skärmen",
+  "noEyedropper": "Pipetten för skärmen är inte tillgänglig i den här webbläsaren (inte på Linux Wayland, Android eller äldre Chrome). Hovra över sidan för att läsa elementens färger i stället.",
+  "pickedPixel": "Vald pixel",
+  "hoverHint": "Hovra över ett element för dess färger och WCAG-kontrast; klicka för att fästa det.",
+  "nothingInspected": "Inget element inspekterat ännu.",
+  "locators": "Lokaliserare",
+  "contrast": "Kontrast",
+  "largeText": "stor text",
+  "normalText": "normal text",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA stor {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA stor {mark}",
+  "otherColours": "Övriga färger",
+  "role.text": "text",
+  "role.background": "bakgrund",
+  "role.border": "kantlinje",
+  "role.outline": "kontur",
+  "role.effectiveBackground": "faktisk bakgrund",
+  "role.pixel": "pixel"
+}

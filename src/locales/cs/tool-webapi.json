@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Tato stránka není formulář Dynamics — {xrm} není k dispozici, takže není co převést. Otevřete modelem řízený formulář a zkuste to znovu.",
+  "intro": "Převede aktuální záznam na jeho {webApiUrl} — např. {example} — s použitím názvu sady entit z {metadata}, ne naivním vytvořením množného čísla.",
+  "webApiUrlStrong": "URL v Dataverse Web API",
+  "resolve": "Převést záznam",
+  "resolving": "Převádění…",
+  "entity": "Entita",
+  "recordId": "Id záznamu",
+  "webApiUrl": "URL ve Web API",
+  "openNewTab": "Otevřít na nové kartě",
+  "refusedUrl": "Prohlížeč tuto URL odmítl."
+}

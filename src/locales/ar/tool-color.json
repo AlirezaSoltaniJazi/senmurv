@@ -1,0 +1,22 @@
+{
+  "pickScreen": "اختيار لون من الشاشة",
+  "noEyedropper": "قطّارة الشاشة غير متاحة في هذا المتصفح (غير متوفرة على Linux Wayland أو Android أو إصدارات Chrome القديمة). مرّر المؤشر فوق الصفحة لقراءة ألوان العناصر بدلًا من ذلك.",
+  "pickedPixel": "البكسل المختار",
+  "hoverHint": "مرّر المؤشر فوق عنصر لعرض ألوانه وتباينه وفق WCAG؛ وانقر لتثبيته.",
+  "nothingInspected": "لم يُفحص أي عنصر بعد.",
+  "locators": "المُحدِّدات",
+  "contrast": "التباين",
+  "largeText": "نص كبير",
+  "normalText": "نص عادي",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA نص كبير {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA نص كبير {mark}",
+  "otherColours": "ألوان أخرى",
+  "role.text": "النص",
+  "role.background": "الخلفية",
+  "role.border": "الحد",
+  "role.outline": "الإطار الخارجي",
+  "role.effectiveBackground": "الخلفية الفعلية",
+  "role.pixel": "البكسل"
+}

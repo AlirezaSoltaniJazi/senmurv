@@ -1,0 +1,89 @@
+{
+  "kind.scripts": "اسکریپت‌ها",
+  "kind.profiles": "پروفایل‌ها",
+  "kind.queryParams": "پارامترهای کوئری",
+  "kind.notes": "یادداشت‌ها",
+  "kind.checklists": "کارهای من",
+  "kind.accounts": "حساب‌ها",
+  "intro": "یک نوع داده را در بالا انتخاب کنید، سپس موارد علامت‌خورده را (یا اگر چیزی علامت نخورده، همه را) به‌صورت یک فایل JSON خروجی بگیرید — یا فایلی را وارد کنید و پیش از تأیید، محتوایش را بررسی کنید.",
+  "exportCount": "خروجی ({count})",
+  "accountsNeedPin": "برای خروجی گرفتن یا وارد کردن حساب‌ها، ابتدا در زبانه‌ی حساب‌ها یک پین تعیین کنید.",
+  "pinPlaceholder": "برای خروجی گرفتن پین خود را وارد کنید",
+  "pinAria": "پین برای خروجی گرفتن از حساب‌ها",
+  "confirmExport": "تأیید خروجی",
+  "importHeading": { "one": "وارد کردن {count} مورد", "other": "وارد کردن {count} مورد" },
+  "importHint": "هر چه در فایل پیدا شود به‌طور پیش‌فرض انتخاب شده است — علامت هر موردی را که نمی‌خواهید وارد شود بردارید.",
+  "someExist": "برخی از قبل وجود دارند:",
+  "modeOption.overwrite": "بازنویسی موارد موجود",
+  "modeOption.keepBoth": "نگه‌داشتن هر دو",
+  "importDefaultPassword": "گذرواژه‌ی پیش‌فرض را هم وارد کن (گذرواژه‌ی فعلی را بازنویسی می‌کند)",
+  "selectGroup": "انتخاب/لغو انتخاب کل این گروه",
+  "exists": "موجود است",
+  "importCount": "وارد کردن {count}",
+  "accountsHint": "حساب‌ها را تک‌تک علامت بزنید تا فقط همان‌ها خروجی گرفته شوند، یا کادر یک گروه را تا همه‌ی اعضایش انتخاب شوند — برای خروجی گرفتن از همه، هیچ موردی را علامت نزنید.",
+  "selectForExport": "انتخاب برای خروجی",
+  "selectFolderForExport": "انتخاب پوشه و اسکریپت‌هایش برای خروجی",
+  "selectGroupForExport": "انتخاب/لغو انتخاب کل این گروه برای خروجی",
+  "defaultGroup": "پیش‌فرض",
+  "untitled": "(بی‌عنوان)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "کوکی",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "هنوز اسکریپتی ذخیره نشده است.",
+  "empty.profiles": "هنوز پروفایلی ذخیره نشده است.",
+  "empty.queryParams": "هنوز مجموعه‌ی پارامتر کوئری ذخیره نشده است.",
+  "empty.notes": "هنوز یادداشتی ذخیره نشده است.",
+  "empty.checklists": "هنوز کاری ذخیره نشده است.",
+  "empty.accounts": "هنوز حسابی ذخیره نشده است.",
+  "exported.scripts": {
+    "one": "خروجی {count} اسکریپت گرفته شد.",
+    "other": "خروجی {count} اسکریپت گرفته شد."
+  },
+  "exported.profiles": {
+    "one": "خروجی {count} پروفایل گرفته شد.",
+    "other": "خروجی {count} پروفایل گرفته شد."
+  },
+  "exported.queryParams": {
+    "one": "خروجی {count} مجموعه‌ی پارامتر کوئری گرفته شد.",
+    "other": "خروجی {count} مجموعه‌ی پارامتر کوئری گرفته شد."
+  },
+  "exported.notes": {
+    "one": "خروجی {count} یادداشت گرفته شد.",
+    "other": "خروجی {count} یادداشت گرفته شد."
+  },
+  "exported.checklists": {
+    "one": "خروجی {count} چک‌لیست گرفته شد.",
+    "other": "خروجی {count} چک‌لیست گرفته شد."
+  },
+  "exported.accounts": {
+    "one": "خروجی {count} حساب گرفته شد.",
+    "other": "خروجی {count} حساب گرفته شد."
+  },
+  "mode.overwrite": "بازنویسی",
+  "mode.keepBoth": "نگه‌داشتن هر دو",
+  "imported.scripts": {
+    "one": "{count} اسکریپت وارد شد ({mode}).",
+    "other": "{count} اسکریپت وارد شد ({mode})."
+  },
+  "imported.profiles": {
+    "one": "{count} پروفایل وارد شد ({mode}).",
+    "other": "{count} پروفایل وارد شد ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "{count} مجموعه‌ی پارامتر کوئری وارد شد ({mode}).",
+    "other": "{count} مجموعه‌ی پارامتر کوئری وارد شد ({mode})."
+  },
+  "imported.notes": {
+    "one": "{count} یادداشت وارد شد ({mode}).",
+    "other": "{count} یادداشت وارد شد ({mode})."
+  },
+  "imported.checklists": {
+    "one": "{count} چک‌لیست وارد شد ({mode}).",
+    "other": "{count} چک‌لیست وارد شد ({mode})."
+  },
+  "imported.accounts": {
+    "one": "{count} حساب وارد شد.",
+    "other": "{count} حساب وارد شد."
+  }
+}

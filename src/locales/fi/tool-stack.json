@@ -1,0 +1,26 @@
+{
+  "intro": "Napsauta kohtaa nähdäksesi kaikki sen alle pinoutuneet elementit ylhäältä alas ja sen, mikä niistä todella saa napsautuksen — näin löydät peiton, joka sieppaa napsautuksen, jonka testisi odottaa osuvan muualle.",
+  "empty": "Kohtaa ei ole vielä tarkasteltu.",
+  "intercepted": "Napsautus osuu ei-interaktiiviseen peittoon, joka {blocking} sen alla olevan napsautettavan elementin — tavallinen syy ”element click intercepted / not clickable at point” -virheeseen. Sieppaaja on merkitty: {hit}.",
+  "blocking": "peittää",
+  "layerCount": {
+    "one": "{count} elementti kohdassa ({x}, {y}), ylin ensin.",
+    "other": "{count} elementtiä kohdassa ({x}, {y}), ylin ensin."
+  },
+  "rel.hit": "osuma",
+  "rel.clickThrough": "läpinapsautus",
+  "rel.blocked": "estetty ✕",
+  "rel.below": "alla",
+  "clickable": "napsautettava",
+  "quality.high": "korkea",
+  "quality.medium": "keskitaso",
+  "quality.low": "matala",
+  "strategy.formControl": "lomakekenttä",
+  "strategy.attr": "arvo",
+  "strategy.text": "teksti",
+  "strategy.linkText": "linkkiteksti",
+  "strategy.partialLinkText": "osittainen linkkiteksti",
+  "strategy.css": "CSS-valitsin",
+  "strategy.xpath": "XPath (suhteellinen)",
+  "strategy.xpathAbsolute": "XPath (absoluuttinen)"
+}

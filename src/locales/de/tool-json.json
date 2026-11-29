@@ -1,0 +1,14 @@
+{
+  "intro": "Füge JSON ein, um es zu formatieren oder zu minifizieren und als einklappbaren Baum zu erkunden. Alles läuft lokal – nichts wird irgendwohin gesendet.",
+  "format": "Formatieren",
+  "minify": "Minifizieren",
+  "sample": "Beispiel",
+  "view.formatted": "Formatiert",
+  "view.tree": "Baum",
+  "summary.items": { "one": "{count} Element", "other": "{count} Elemente" },
+  "summary.keys": { "one": "{count} Schlüssel", "other": "{count} Schlüssel" },
+  "emptyArray": "(leeres Array)",
+  "emptyObject": "(leeres Objekt)",
+  "error.empty": "Nichts zu parsen – füge JSON ein.",
+  "error.invalid": "Ungültiges JSON."
+}

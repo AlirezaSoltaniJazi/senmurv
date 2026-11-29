@@ -1,0 +1,12 @@
+{
+  "notDynamics": "هذه الصفحة ليست نموذج Dynamics — {xrm} غير موجود، لذا لا يوجد سجل لتحويله. افتح نموذجًا قائمًا على النموذج (model-driven) وحاول مجددًا.",
+  "intro": "يحوّل السجل الحالي إلى {webApiUrl} الخاص به — مثل {example} — باستخدام اسم مجموعة الكيانات من {metadata}، وليس بجمع الاسم بشكل ساذج.",
+  "webApiUrlStrong": "عنوان URL في Dataverse Web API",
+  "resolve": "تحويل السجل",
+  "resolving": "جارٍ التحويل…",
+  "entity": "الكيان",
+  "recordId": "معرّف السجل",
+  "webApiUrl": "عنوان URL في Web API",
+  "openNewTab": "فتح في علامة تبويب جديدة",
+  "refusedUrl": "رفض المتصفح عنوان URL هذا."
+}

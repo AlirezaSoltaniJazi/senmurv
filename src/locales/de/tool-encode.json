@@ -1,0 +1,15 @@
+{
+  "intro": "Text einfügen, ein Format wählen und dann direkt kodieren oder dekodieren. Alles läuft lokal – nichts wird irgendwohin gesendet.",
+  "placeholder": "Text einfügen oder eingeben …",
+  "format.html": "HTML-Entities",
+  "encode": "Kodieren →",
+  "decode": "← Dekodieren",
+  "sample": "Beispiel",
+  "error.emptyBase64": "Nichts zu dekodieren – füge Base64 ein.",
+  "error.invalidBase64": "Ungültige Base64-Eingabe.",
+  "error.urlEncodeSurrogate": "Dieser Text lässt sich nicht URL-kodieren – er enthält ein ungepaartes Surrogat.",
+  "error.invalidPercent": "Ungültige Prozentkodierung – auf ein \"%\" folgen keine zwei Hex-Ziffern.",
+  "error.emptyHex": "Nichts zu dekodieren – füge Hex ein.",
+  "error.invalidHex": "Kein gültiges Hex – nur 0-9 und a-f sind erlaubt.",
+  "error.oddHex": "Hex-Eingabe muss eine gerade Anzahl Ziffern haben."
+}

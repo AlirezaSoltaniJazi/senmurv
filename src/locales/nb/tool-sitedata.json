@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Omgå hurtigbuffer",
+  "preset.freshVisitor": "Ny besøkende",
+  "row.origin": "opprinnelse",
+  "row.quotaUsed": "brukt kvote",
+  "usageOfQuota": "{usage} av {quota}",
+  "row.cookiesNonHttpOnly": "Informasjonskapsler (ikke HttpOnly)",
+  "count.store": {
+    "one": "{count} lager",
+    "other": "{count} lagre"
+  },
+  "count.database": {
+    "one": "{count} database",
+    "other": "{count} databaser"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} informasjonskapsel",
+    "other": "{count} informasjonskapsler"
+  },
+  "unknown": "ukjent",
+  "insecureContext": "Denne siden er ikke en sikker kontekst, så Cache Storage, service workers og lagringsestimatet er ikke tilgjengelige. ({localhost} regnes som sikker — de fleste andre rene http-sider gjør ikke det.)",
+  "whatToClear": "Hva som skal tømmes",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Informasjonskapsler",
+  "hardReload": "Gjør en hard omlasting av siden etterpå",
+  "plan.clear": "Tøm {types} for {origin}.",
+  "plan.httpOnlyCookies": "Informasjonskapsler merket HttpOnly kan ikke fjernes fra siden og blir liggende igjen — de er usynlige for alle skript.",
+  "plan.signsOut": "Dette vil mest sannsynlig logge deg ut av dette nettstedet.",
+  "plan.httpCacheUntouched": "Nettleserens HTTP-hurtigbuffer berøres ikke: Chrome gir ingen mulighet for en utvidelse til å tømme den for én opprinnelse. Bruk {button} for å omgå den i stedet.",
+  "plan.empty": "Velg minst én type data som skal tømmes.",
+  "reallyClear": "Vil du virkelig tømme — klikk igjen",
+  "clearAndReload": "Tøm + hard omlasting",
+  "clear": "Tøm nettstedsdata",
+  "row.cleared": "tømt",
+  "nothing": "ingenting",
+  "row.page": "side",
+  "hardReloaded": "hard omlasting utført",
+  "skipped": "{type} kunne ikke tømmes: {reason}"
+}

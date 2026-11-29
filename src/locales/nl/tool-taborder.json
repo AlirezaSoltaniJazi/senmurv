@@ -1,0 +1,17 @@
+{
+  "scan": "Tabvolgorde scannen",
+  "rescan": "Opnieuw scannen",
+  "clearOverlay": "Overlay wissen",
+  "summary": {
+    "one": "{count} stop · {issues} met problemen",
+    "other": "{count} stops · {issues} met problemen"
+  },
+  "stale": "De pagina is gewijzigd sinds de laatste scan.",
+  "quotedName": "“{name}”",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "positieve tabindex",
+  "issue.noName": "geen naam",
+  "issue.offscreen": "buiten beeld",
+  "issue.orderMismatch": "volgorde ≠ visueel",
+  "export": "Exporteren"
+}

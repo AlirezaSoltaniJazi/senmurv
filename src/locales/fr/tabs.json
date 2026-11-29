@@ -1,0 +1,114 @@
+{
+  "data.label": "Données",
+  "data.summary": "Des données de test réalistes, adaptées aux paramètres régionaux, à copier directement dans un formulaire.",
+  "data.items": [
+    "Prénom / nom, e-mail, téléphone, adresse, code postal, région/département et date de naissance.",
+    "Changez de pays/paramètres régionaux ; les données suivent leurs formats (téléphone, code postal, région).",
+    "Activez ou désactivez l’indicatif pays du téléphone.",
+    "Nombre aléatoire avec un nombre de chiffres configurable (valeur par défaut dans Paramètres › Données).",
+    "Copiez n’importe quel champ, ou Régénérez pour obtenir une nouvelle personne."
+  ],
+  "locator.label": "Localisateur",
+  "locator.summary": "Sélectionnez un élément de la page et obtenez des localisateurs classés, prêts à copier.",
+  "locator.items": [
+    "Sélectionnez un élément : le survol le met en surbrillance, le clic le capture.",
+    "Localisateurs classés data-testid › id › role + nom › CSS › XPath, chacun avec son nombre de correspondances en direct.",
+    "Extraits de code prêts à copier pour Playwright, WebdriverIO, Cypress, Selenium et Robot Framework.",
+    "Tester un localisateur : collez n’importe quel CSS/XPath pour compter ses correspondances et les surligner toutes.",
+    "Ajoutez un localisateur testé à un brouillon de compte, ou appliquez-le à un compte enregistré."
+  ],
+  "recorder.label": "Enregistreur",
+  "recorder.summary": "Enregistrez ou construisez un flux d’étapes, puis rejouez-le sur la page.",
+  "recorder.items": [
+    "Enregistrez les clics, saisies et sélections dans une liste d’étapes modifiable, ou ajoutez des étapes à la main.",
+    "Étapes : clic (texte ou sélecteur), remplir, sélectionner, case à cocher, bouton radio, attendre, attendre l’élément, appuyer sur une touche, exécuter du JS.",
+    "Exécutez, exécutez à partir de n’importe quelle étape ou arrêtez ; une fenêtre sur la page indique pour chaque étape OK / échec.",
+    "Enregistrez le flux dans Scripts, copiez-le comme script ou exportez-le comme spec de framework.",
+    "Insertion ad hoc : sélectionnez plusieurs champs de formulaire à la fois pour les remplir en direct ou les ajouter comme étapes."
+  ],
+  "scripts.label": "Scripts",
+  "scripts.summary": "Un gestionnaire de bookmarklets : enregistrez, organisez et exécutez votre propre JavaScript dans la page.",
+  "scripts.items": [
+    "Enregistrez, modifiez et formatez des scripts ; regroupez-les dans des dossiers par glisser-déposer.",
+    "Importez des bookmarklets javascript: et décodez-les en code lisible.",
+    "Exécutez un script dans la page (MAIN world), éventuellement avec une région émulée.",
+    "Les flux enregistrés depuis l’enregistreur s’exécutent avec vos réglages de temporisation de flux actuels.",
+    "Personnalisez un flux ou un script de remplissage enregistré dans l’enregistreur."
+  ],
+  "accounts.label": "Comptes",
+  "accounts.summary": "Identifiants de sites enregistrés avec connexion en un clic ; mots de passe chiffrés avec votre code PIN.",
+  "accounts.items": [
+    "Enregistrez l’adresse, le nom d’utilisateur, le mot de passe et les localisateurs de chaque champ et bouton de connexion.",
+    "Connexion en un clic : navigation, remplissage et envoi faits pour vous.",
+    "Les mots de passe sont chiffrés avec un code PIN de 6 à 15 chiffres qui n’est jamais stocké ; restez déverrouillé pendant une durée définie.",
+    "Mot de passe par défaut, groupes (renommer / réordonner), duplication et description au survol.",
+    "Changez de code PIN à tout moment."
+  ],
+  "tools.label": "Outils",
+  "tools.summary": "Outils d’inspection de page et utilitaires, de Bypass à un décodeur JWT.",
+  "tools.items": [
+    "Choisissez un outil dans le lanceur, ou recherchez-le par son nom.",
+    "Épinglez vos outils favoris en haut (limite définie dans Paramètres › Outils).",
+    "Chaque outil indique ses propres limites sous son titre.",
+    "Consultez la section Outils de ce guide pour la liste complète."
+  ],
+  "cookies.label": "Cookies",
+  "cookies.summary": "Affichez et modifiez les cookies du site actuel, y compris les cookies HttpOnly.",
+  "cookies.items": [
+    "Listez, modifiez, ajoutez et supprimez les cookies du site actuel.",
+    "Enregistrez des profils de valeurs pour les valeurs entre lesquelles vous basculez souvent, et appliquez-en un en un clic.",
+    "Rechargez éventuellement la page après une modification pour que le site la prenne en compte."
+  ],
+  "storage.label": "Stockage",
+  "storage.summary": "Affichez et modifiez le localStorage et le sessionStorage du site.",
+  "storage.items": [
+    "Listez, modifiez, ajoutez et supprimez les entrées localStorage / sessionStorage.",
+    "Profils de valeurs, comme dans Cookies.",
+    "Rechargez éventuellement la page après une modification."
+  ],
+  "track.label": "Suivi",
+  "track.summary": "Un chronomètre avec étiquettes pour consigner le temps passé sur le travail QA.",
+  "track.items": [
+    "Démarrez une tâche avec un titre et une étiquette ; mettez en pause, reprenez ou arrêtez. Plusieurs chronomètres peuvent tourner en même temps.",
+    "Historique sous forme de liste (groupée par jour avec totaux) ou de calendrier.",
+    "Modifiez ou supprimez des entrées, et relancez une tâche arrêtée.",
+    "Les couleurs et noms des étiquettes se gèrent dans Paramètres › Étiquettes de suivi."
+  ],
+  "mytasks.label": "Mes tâches",
+  "mytasks.summary": "Tâches sous forme de liste de contrôle avec sous-tâches, pourcentage d’avancement et échéances.",
+  "mytasks.items": [
+    "Tâches avec une liste de sous-tâches et un pourcentage d’avancement par tâche / global.",
+    "Une échéance précise avec un badge indiquant les jours restants.",
+    "Démarrez une tâche ou une sous-tâche pour commencer à la chronométrer dans Suivi."
+  ],
+  "notes.label": "Notes",
+  "notes.summary": "Notes libres et rapides, les plus récentes en premier.",
+  "notes.items": [
+    "Titre facultatif et texte.",
+    "Les brouillons s’enregistrent automatiquement après un court délai d’inactivité (Paramètres › Notes)."
+  ],
+  "settings.label": "Paramètres",
+  "settings.summary": "Apparence du panneau, temporisations et limites de chaque fonctionnalité.",
+  "settings.items": [
+    "Préréglages de taille de police et curseur d’ajustement fin.",
+    "Temporisations des flux, temporisations de connexion des comptes, limites des outils et du localisateur, valeurs par défaut des données.",
+    "Consultez la section Paramètres de ce guide pour toutes les options."
+  ],
+  "dataio.label": "Exporter/Importer",
+  "dataio.summary": "Sauvegardez ou déplacez vos données entre navigateurs au format JSON.",
+  "dataio.items": [
+    "Exportez ou importez des scripts (avec dossiers), des profils de valeurs, des ensembles de paramètres d’URL, des notes, Mes tâches et des comptes.",
+    "Choisissez des éléments individuels, et Remplacer ou Conserver les deux en cas de conflit.",
+    "L’export des comptes redemande votre code PIN ; l’import de comptes nécessite qu’un code PIN soit défini."
+  ],
+  "search.label": "Recherche",
+  "search.summary": "Trouvez n’importe quel onglet, outil ou paramètre et accédez-y directement.",
+  "search.items": [
+    "Saisissez un nom ou ce que vous voulez faire, p. ex. « bypass », « jwt », « délai ».",
+    "Cliquez sur un résultat (ou utilisez ↑ ↓ et Enter) pour l’ouvrir.",
+    "Ouvrez-la de n’importe où avec le bouton 🔍 de l’en-tête ou Ctrl/⌘ + K."
+  ],
+  "guide.label": "Guide",
+  "guide.summary": "Ce que fait chaque onglet, outil et paramètre.",
+  "guide.items": ["Cette page. Chaque entrée comporte un bouton Ouvrir qui vous y emmène."]
+}

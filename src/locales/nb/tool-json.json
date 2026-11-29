@@ -1,0 +1,14 @@
+{
+  "intro": "Lim inn JSON for å formatere den pent eller minimere den, og utforsk den som et sammenleggbart tre. Alt kjøres lokalt — ingenting sendes noe sted.",
+  "format": "Formater",
+  "minify": "Minimer",
+  "sample": "Eksempel",
+  "view.formatted": "Formatert",
+  "view.tree": "Tre",
+  "summary.items": { "one": "{count} element", "other": "{count} elementer" },
+  "summary.keys": { "one": "{count} nøkkel", "other": "{count} nøkler" },
+  "emptyArray": "(tom matrise)",
+  "emptyObject": "(tomt objekt)",
+  "error.empty": "Ingenting å parse — lim inn litt JSON.",
+  "error.invalid": "Ugyldig JSON."
+}

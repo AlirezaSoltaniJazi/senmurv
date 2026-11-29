@@ -1,0 +1,10 @@
+{
+  "placeholder": "Buscar pestañas, herramientas y ajustes…",
+  "intro": "Encuentra cualquier pestaña, herramienta o ajuste y ve directamente a él. Usa {up} {down} y {enter}, o haz clic en un resultado. Abre la búsqueda desde cualquier lugar con {shortcut}.",
+  "noMatch": "Nada coincide con «{query}».",
+  "results": { "one": "{count} resultado", "other": "{count} resultados" },
+  "kind.tab": "Pestaña",
+  "kind.tool": "Herramienta",
+  "kind.setting": "Ajustes › {section}",
+  "examples": ["bypass", "jwt", "tiempo de espera", "cookie", "exportar", "número aleatorio"]
+}

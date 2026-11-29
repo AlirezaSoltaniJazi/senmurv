@@ -1,0 +1,114 @@
+{
+  "data.label": "Dados",
+  "data.summary": "Dados de teste realistas e adaptados à região, prontos a copiar para um formulário.",
+  "data.items": [
+    "Nome próprio / apelido, email, telefone, morada, código postal, região/distrito e data de nascimento.",
+    "Mude de país/região; os dados seguem os respetivos formatos (telefone, código postal, região).",
+    "Ative ou desative o indicativo do país no telefone.",
+    "Número aleatório com um número de dígitos configurável (predefinição em Definições › Dados).",
+    "Copie qualquer campo individualmente, ou use Gerar novamente para obter uma nova pessoa."
+  ],
+  "locator.label": "Localizador",
+  "locator.summary": "Escolha um elemento na página e obtenha localizadores ordenados, prontos a copiar.",
+  "locator.items": [
+    "Escolha um elemento: ao passar o rato é realçado, ao clicar é capturado.",
+    "Localizadores ordenados data-testid › id › role + nome › CSS › XPath, cada um com uma contagem de correspondências em tempo real.",
+    "Excertos de código prontos a copiar para Playwright, WebdriverIO, Cypress, Selenium e Robot Framework.",
+    "Testar um localizador: cole qualquer CSS/XPath para contar as correspondências e realçar cada uma.",
+    "Adicione um localizador testado a um rascunho em Contas, ou aplique-o a uma conta guardada."
+  ],
+  "recorder.label": "Gravador",
+  "recorder.summary": "Grave ou construa um fluxo de passos e reproduza-o na página.",
+  "recorder.items": [
+    "Grave cliques, introduções de texto e seleções numa lista de passos editável, ou adicione passos manualmente.",
+    "Passos: clicar (texto ou seletor), preencher, selecionar, caixa de verificação, botão de opção, aguardar, aguardar elemento, premir tecla, executar JS.",
+    "Executar, Executar a partir de qualquer passo, ou Parar; um popup na página marca cada passo como ok / falhado.",
+    "Guarde o fluxo em Scripts, copie-o como script ou exporte-o como spec de uma framework.",
+    "Inserção ad hoc: escolha vários campos de formulário de uma vez para preencher em direto ou adicionar como passos."
+  ],
+  "scripts.label": "Scripts",
+  "scripts.summary": "Um gestor de bookmarklets: guarde, organize e execute o seu próprio JavaScript na página.",
+  "scripts.items": [
+    "Guarde, edite e formate scripts; agrupe-os em pastas arrastando e largando.",
+    "Importe bookmarklets javascript: e descodifique-os de volta para código legível.",
+    "Execute um script na página (MAIN world), opcionalmente com uma região emulada.",
+    "Os fluxos guardados do Gravador são executados com as suas definições atuais de tempos do fluxo.",
+    "Personalize um fluxo guardado ou um script de preenchimento novamente no Gravador."
+  ],
+  "accounts.label": "Contas",
+  "accounts.summary": "Credenciais de sites guardadas com início de sessão num clique; palavras-passe cifradas com o seu PIN.",
+  "accounts.items": [
+    "Guarde o endereço, nome de utilizador, palavra-passe e os localizadores de cada campo e botão de início de sessão.",
+    "Iniciar sessão num clique: navega, preenche e submete por si.",
+    "As palavras-passe são cifradas com um PIN de 6–15 dígitos que nunca é guardado; mantenha o desbloqueio durante um tempo definido.",
+    "Palavra-passe predefinida, grupos (mudar o nome / reordenar), duplicar e uma descrição ao passar o rato.",
+    "Altere o PIN a qualquer momento."
+  ],
+  "tools.label": "Ferramentas",
+  "tools.summary": "Ferramentas de inspeção de páginas e utilitários, do Bypass a um descodificador de JWT.",
+  "tools.items": [
+    "Escolha uma ferramenta no iniciador, ou pesquise-a pelo nome.",
+    "Afixe as suas ferramentas favoritas no topo (limite definido em Definições › Ferramentas).",
+    "Cada ferramenta indica as suas próprias limitações sob o título.",
+    "Consulte a secção Ferramentas deste guia para ver a lista completa."
+  ],
+  "cookies.label": "Cookies",
+  "cookies.summary": "Veja e edite os cookies do site atual, incluindo os HttpOnly.",
+  "cookies.items": [
+    "Liste, edite, adicione e elimine cookies do site atual.",
+    "Guarde perfis de valores para os valores que alterna com frequência e aplique um com um clique.",
+    "Opcionalmente, recarregue a página após uma alteração para que o site a reconheça."
+  ],
+  "storage.label": "Armazenamento",
+  "storage.summary": "Veja e edite o localStorage e o sessionStorage do site.",
+  "storage.items": [
+    "Liste, edite, adicione e elimine entradas de localStorage / sessionStorage.",
+    "Perfis de valores, tal como em Cookies.",
+    "Opcionalmente, recarregue a página após uma alteração."
+  ],
+  "track.label": "Tempo",
+  "track.summary": "Um cronómetro com etiquetas para registar o tempo gasto em trabalho de QA.",
+  "track.items": [
+    "Inicie uma tarefa com um título e uma etiqueta; pause, retome ou pare. Podem correr vários temporizadores ao mesmo tempo.",
+    "Histórico em Lista (agrupado por dia com totais) ou em Calendário.",
+    "Edite ou elimine registos, e volte a iniciar uma tarefa parada.",
+    "As cores e os nomes das etiquetas são geridos em Definições › Etiquetas de tempo."
+  ],
+  "mytasks.label": "As minhas tarefas",
+  "mytasks.summary": "Tarefas em lista de verificação com subtarefas, % de conclusão e prazos.",
+  "mytasks.items": [
+    "Tarefas com uma lista de subtarefas e % de conclusão por tarefa / global.",
+    "Um prazo exato com um indicador de dias restantes.",
+    "Inicie uma tarefa ou subtarefa para começar a cronometrá-la em Tempo."
+  ],
+  "notes.label": "Notas",
+  "notes.summary": "Notas rápidas de texto livre, as mais recentes primeiro.",
+  "notes.items": [
+    "Título opcional e corpo.",
+    "Os rascunhos são guardados automaticamente após um breve período de inatividade (Definições › Notas)."
+  ],
+  "settings.label": "Definições",
+  "settings.summary": "Aspeto do painel, tempos e limites de cada funcionalidade.",
+  "settings.items": [
+    "Tamanhos de letra predefinidos e um controlo de deslize para ajuste fino.",
+    "Tempos do fluxo, tempos de início de sessão em Contas, limites de Ferramentas e Localizador, predefinições de Dados.",
+    "Consulte a secção Definições deste guia para ver todas as opções."
+  ],
+  "dataio.label": "Exportar/Importar",
+  "dataio.summary": "Faça cópia de segurança ou transfira os seus dados entre navegadores em JSON.",
+  "dataio.items": [
+    "Exporte ou importe Scripts (com pastas), perfis de valores, conjuntos de parâmetros de consulta, Notas, As minhas tarefas e Contas.",
+    "Escolha itens individuais, e Substituir ou Manter ambos em caso de conflito.",
+    "A exportação de Contas volta a pedir o seu PIN; importar contas requer que esteja definido um PIN."
+  ],
+  "search.label": "Pesquisa",
+  "search.summary": "Encontre qualquer separador, ferramenta ou definição e vá diretamente para lá.",
+  "search.items": [
+    "Escreva um nome ou o que pretende fazer, p. ex. \"bypass\", \"jwt\", \"timeout\".",
+    "Clique num resultado (ou use ↑ ↓ e Enter) para o abrir.",
+    "Abra-a a partir de qualquer lado com o botão 🔍 do cabeçalho ou Ctrl/⌘ + K."
+  ],
+  "guide.label": "Guia",
+  "guide.summary": "O que faz cada separador, ferramenta e definição.",
+  "guide.items": ["Esta página. Cada entrada tem um botão Abrir que o leva até lá."]
+}

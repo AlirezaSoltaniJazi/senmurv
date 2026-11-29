@@ -1,0 +1,19 @@
+{
+  "locale": "Národní prostředí",
+  "regenerate": "Vygenerovat znovu",
+  "phoneWithCode": "Telefon s předvolbou země ({code})",
+  "randomNumberLength": "Délka náhodného čísla",
+  "field.firstName": "Jméno",
+  "field.lastName": "Příjmení",
+  "field.phone": "Telefon",
+  "field.address": "Adresa",
+  "field.city": "Město",
+  "field.postalCode": "PSČ",
+  "field.region": "Region / kraj",
+  "field.email": "E-mail",
+  "field.dateOfBirth": "Datum narození",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Náhodné číslo",
+  "phoneNoCode": "Bez předvolby",
+  "phoneWithCodeShort": "+Předvolba"
+}

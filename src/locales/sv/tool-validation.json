@@ -1,0 +1,63 @@
+{
+  "intro": "Klicka på ett formulärfält (input, select, textarea) för att läsa alla valideringsregler det tillämpar — och få en föreslagen checklista för gränsvärdestester. Endast deklarerade villkor på klientsidan; servern kan fortfarande kräva mer.",
+  "empty": "Inget fält valt ännu.",
+  "notFormField": "Detta är inte ett formulärfält, så det deklarerar inga villkor — välj en input, select eller textarea.",
+  "row.field": "fält",
+  "row.validityNow": "giltighet nu",
+  "valid": "giltigt ✓",
+  "invalid": "ogiltigt — {flags}",
+  "unknownFlag": "okänt",
+  "pattern.exactDigits": {
+    "one": "exakt {count} siffra",
+    "other": "exakt {count} siffror"
+  },
+  "pattern.digitRange": {
+    "one": "{min} till {count} siffra",
+    "other": "{min} till {count} siffror"
+  },
+  "pattern.minDigits": {
+    "one": "minst {count} siffra",
+    "other": "minst {count} siffror"
+  },
+  "pattern.digitsOnly": "endast siffror",
+  "pattern.digitsOnlyOptional": "endast siffror (får vara tomt)",
+  "pattern.lettersOnly": "endast bokstäver",
+  "pattern.lettersDigits": "endast bokstäver och siffror",
+  "pattern.lettersDigitsSpaces": "bokstäver, siffror och mellanslag",
+  "pattern.minChars": {
+    "one": "minst {count} tecken",
+    "other": "minst {count} tecken"
+  },
+  "pattern.charRange": {
+    "one": "{min} till {count} tecken",
+    "other": "{min} till {count} tecken"
+  },
+  "pattern.emailLike": "ett värde i e-postformat",
+  "pattern.wholeMatch": "hela värdet måste matcha /{regex}/",
+  "pattern.containsMatch": "värdet måste innehålla en träff för /{regex}/",
+  "checklist": "Checklista för gränsvärden",
+  "copyChecklist": "Kopiera checklista",
+  "copyValue": "Kopiera värde",
+  "checklistTitle": "Checklista för validering — {field}",
+  "expect.reject": "avvisa",
+  "expect.accept": "godta",
+  "expect.review": "granska",
+  "case.empty": "Tomt",
+  "case.whitespaceOnly": "Endast blanksteg",
+  "case.exactMaxlength": "Exakt maxlength ({n})",
+  "case.overMaxlength": "Över maxlength ({n}, via inklistring)",
+  "case.underMinlength": "Under minlength ({n})",
+  "case.exactMinlength": "Exakt minlength ({n})",
+  "case.belowMin": "Under min ({n})",
+  "case.atMin": "Vid min ({n})",
+  "case.atMax": "Vid max ({n})",
+  "case.aboveMax": "Över max ({n})",
+  "case.offStep": "Utanför step ({n})",
+  "case.patternMismatch": "Matchar inte pattern",
+  "case.invalidEmail": "Saknar @ (ogiltig e-post)",
+  "case.validEmail": "Giltig e-post",
+  "case.nonNumeric": "Icke-numeriskt",
+  "case.notUrl": "Inte en URL",
+  "case.unicode": "Unicode/emoji",
+  "locators": "Lokaliserare"
+}

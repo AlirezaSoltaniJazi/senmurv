@@ -1,0 +1,10 @@
+{
+  "placeholder": "Cerca schede, strumenti e impostazioni…",
+  "intro": "Trova qualsiasi scheda, strumento o impostazione e vai direttamente lì. Usa {up} {down} e {enter}, oppure fai clic su un risultato. Apri la ricerca da qualsiasi punto con {shortcut}.",
+  "noMatch": "Nessun risultato per “{query}”.",
+  "results": { "one": "{count} risultato", "other": "{count} risultati" },
+  "kind.tab": "Scheda",
+  "kind.tool": "Strumento",
+  "kind.setting": "Impostazioni › {section}",
+  "examples": ["bypass", "jwt", "timeout", "cookie", "esporta", "numero casuale"]
+}

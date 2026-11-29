@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Escolher uma cor do ecrã",
+  "noEyedropper": "O conta-gotas de ecrã não está disponível neste navegador (não existe em Linux Wayland, Android nem em versões antigas do Chrome). Em alternativa, passe o rato pela página para ler as cores dos elementos.",
+  "pickedPixel": "Píxel escolhido",
+  "hoverHint": "Passe o rato sobre um elemento para ver as suas cores e o contraste WCAG; clique para o fixar.",
+  "nothingInspected": "Ainda não foi inspecionado nenhum elemento.",
+  "locators": "Localizadores",
+  "contrast": "Contraste",
+  "largeText": "texto grande",
+  "normalText": "texto normal",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA grande {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA grande {mark}",
+  "otherColours": "Outras cores",
+  "role.text": "texto",
+  "role.background": "fundo",
+  "role.border": "contorno",
+  "role.outline": "outline",
+  "role.effectiveBackground": "fundo efetivo",
+  "role.pixel": "píxel"
+}

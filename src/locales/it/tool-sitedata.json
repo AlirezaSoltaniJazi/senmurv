@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Svuota cache",
+  "preset.freshVisitor": "Nuovo visitatore",
+  "row.origin": "origine",
+  "row.quotaUsed": "quota utilizzata",
+  "usageOfQuota": "{usage} di {quota}",
+  "row.cookiesNonHttpOnly": "Cookie (non HttpOnly)",
+  "count.store": {
+    "one": "{count} archivio",
+    "other": "{count} archivi"
+  },
+  "count.database": {
+    "one": "{count} database",
+    "other": "{count} database"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} worker"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "other": "{count} cookie"
+  },
+  "unknown": "sconosciuto",
+  "insecureContext": "Questa pagina non è un contesto sicuro, quindi Cache Storage, service worker e la stima dell’archiviazione non sono disponibili. ({localhost} conta come sicuro; la maggior parte delle altre pagine in semplice http no.)",
+  "whatToClear": "Cosa cancellare",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service worker",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookie",
+  "hardReload": "Ricarica forzatamente la pagina dopo",
+  "plan.clear": "Cancella {types} per {origin}.",
+  "plan.httpOnlyCookies": "I cookie contrassegnati HttpOnly non possono essere rimossi dalla pagina e resteranno: sono invisibili a qualsiasi script.",
+  "plan.signsOut": "Molto probabilmente verrai disconnesso da questo sito.",
+  "plan.httpCacheUntouched": "La cache HTTP del browser non viene toccata: Chrome non offre alle estensioni alcun modo per cancellarla per una singola origine. Usa invece {button} per aggirarla.",
+  "plan.empty": "Scegli almeno un tipo di dati da cancellare.",
+  "reallyClear": "Cancellare davvero? Fai di nuovo clic",
+  "clearAndReload": "Cancella + ricaricamento forzato",
+  "clear": "Cancella dati del sito",
+  "row.cleared": "cancellati",
+  "nothing": "niente",
+  "row.page": "pagina",
+  "hardReloaded": "ricaricata forzatamente",
+  "skipped": "Impossibile cancellare {type}: {reason}"
+}

@@ -1,0 +1,26 @@
+{
+  "intro": "Klicka på en punkt för att se alla element som ligger staplade under den, uppifrån och ned, och vilket som faktiskt tar emot klicket — så att du kan hitta överlägget som fångar ett klick som ditt test förväntar sig ska hamna någon annanstans.",
+  "empty": "Ingen punkt inspekterad ännu.",
+  "intercepted": "Klicket hamnar på ett icke-interaktivt överlägg som {blocking} ett klickbart element under det — den vanliga orsaken till ett ”element click intercepted / not clickable at point”-fel. Elementet som fångar klicket är markerat {hit}.",
+  "blocking": "blockerar",
+  "layerCount": {
+    "one": "{count} element vid ({x}, {y}), översta först.",
+    "other": "{count} element vid ({x}, {y}), översta först."
+  },
+  "rel.hit": "träff",
+  "rel.clickThrough": "klick igenom",
+  "rel.blocked": "blockerat ✕",
+  "rel.below": "under",
+  "clickable": "klickbart",
+  "quality.high": "hög",
+  "quality.medium": "medel",
+  "quality.low": "låg",
+  "strategy.formControl": "formulärkontroll",
+  "strategy.attr": "värde",
+  "strategy.text": "text",
+  "strategy.linkText": "länktext",
+  "strategy.partialLinkText": "partiell länktext",
+  "strategy.css": "CSS-selektor",
+  "strategy.xpath": "XPath (relativ)",
+  "strategy.xpathAbsolute": "XPath (absolut)"
+}

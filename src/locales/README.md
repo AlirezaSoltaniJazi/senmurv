@@ -57,7 +57,7 @@ t.dyn(`${tool.key}.label`); // computed key (untyped; English fallback)
 
 ## Rules (best practice, enforced by review and `tests/shared/i18n.test.ts`)
 
-1. **English first.** Add the key to `en/<ns>.json`, use it, and the other languages fall back to English until translated. Never hard-code user-visible text in a component.
+1. **English first.** Add the key to `en/<ns>.json`, use it, and the other languages fall back to English until translated. Never hard-code user-visible text in a component — `npm run i18n:check` flags leftovers.
 2. **Whole sentences, never fragments.** `"Deleted {count} cookies."`, not `"Deleted " + n + " cookies."` — word order differs per language (Persian/Arabic put the verb last or first; German moves it).
 3. **Placeholders are `{name}`** and must appear, unchanged, in every translation of that key. Never translate the name inside the braces.
 4. **Plurals are objects**, keyed by CLDR category: `{ "one": "{count} item", "other": "{count} items" }`. `other` is required. Languages need different categories — Arabic uses `zero one two few many other`, Czech `one few many other`, Persian only `one other`. Selection uses `Intl.PluralRules`, so a translation may add the categories its language needs.

@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "دور زدن کش",
+  "preset.freshVisitor": "بازدیدکننده‌ی تازه",
+  "row.origin": "origin",
+  "row.quotaUsed": "سهمیه‌ی مصرف‌شده",
+  "usageOfQuota": "{usage} از {quota}",
+  "row.cookiesNonHttpOnly": "کوکی‌ها (غیر HttpOnly)",
+  "count.store": {
+    "one": "{count} store",
+    "other": "{count} store"
+  },
+  "count.database": {
+    "one": "{count} پایگاه داده",
+    "other": "{count} پایگاه داده"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} worker"
+  },
+  "count.cookie": {
+    "one": "{count} کوکی",
+    "other": "{count} کوکی"
+  },
+  "unknown": "نامشخص",
+  "insecureContext": "این صفحه یک secure context نیست، پس Cache Storage، service workerها و برآورد فضای ذخیره‌سازی در دسترس نیستند. ({localhost} امن به حساب می‌آید — بیشتر صفحه‌های http ساده‌ی دیگر نه.)",
+  "whatToClear": "چه چیزهایی پاک شود",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workerها",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "کوکی‌ها",
+  "hardReload": "پس از آن صفحه را به‌طور کامل دوباره بارگذاری کن",
+  "plan.clear": "پاک کردن {types} برای {origin}.",
+  "plan.httpOnlyCookies": "کوکی‌های دارای HttpOnly از سمت صفحه قابل حذف نیستند و باقی می‌مانند — هیچ اسکریپتی آن‌ها را نمی‌بیند.",
+  "plan.signsOut": "به احتمال زیاد این کار شما را از این سایت خارج می‌کند.",
+  "plan.httpCacheUntouched": "به کش HTTP مرورگر دست زده نمی‌شود: Chrome هیچ راهی برای پاک کردن آن برای یک origin در اختیار افزونه‌ها نمی‌گذارد. به‌جای آن از {button} برای دور زدنش استفاده کنید.",
+  "plan.empty": "دست‌کم یک نوع داده را برای پاک کردن انتخاب کنید.",
+  "reallyClear": "واقعاً پاک شود؟ دوباره کلیک کنید",
+  "clearAndReload": "پاک کردن + بارگذاری دوباره‌ی کامل",
+  "clear": "پاک کردن داده‌های سایت",
+  "row.cleared": "پاک‌شده",
+  "nothing": "هیچ",
+  "row.page": "صفحه",
+  "hardReloaded": "به‌طور کامل دوباره بارگذاری شد",
+  "skipped": "{type} پاک نشد: {reason}"
+}

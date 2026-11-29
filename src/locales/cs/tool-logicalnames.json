@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Tato stránka není formulář Dynamics — {xrm} není k dispozici, takže není z čeho číst logické názvy. Otevřete modelem řízený formulář a zkuste to znovu.",
+  "intro": "Ke každému ovládacímu prvku připíše jeho {logicalName} — ten, který používají Web API, skripty Xrm a selektory {dataId}. Zobrazované názvy jsou lokalizované a správce je může přejmenovat; logické názvy se nemění.",
+  "logicalName": "logický název",
+  "show": "Zobrazit názvy",
+  "reading": "Načítání…",
+  "fields": "Pole",
+  "tabs": "Karty",
+  "sections": "Oddíly",
+  "labelled": "Označeno {labelled} z {total}.",
+  "labelledPartial": "Označeno {labelled} z {total}. Ostatní jsou na kartě, která není otevřená, takže nemají žádný rámeček k označení."
+}

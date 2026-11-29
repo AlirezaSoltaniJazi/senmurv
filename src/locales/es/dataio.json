@@ -1,0 +1,89 @@
+{
+  "kind.scripts": "Scripts",
+  "kind.profiles": "Perfiles",
+  "kind.queryParams": "Parámetros de consulta",
+  "kind.notes": "Notas",
+  "kind.checklists": "Mis tareas",
+  "kind.accounts": "Cuentas",
+  "intro": "Elige un tipo de datos arriba y luego exporta los elementos marcados (o todos, si no hay ninguno marcado) como archivo JSON, o importa uno y revisa su contenido antes de confirmar.",
+  "exportCount": "Exportar ({count})",
+  "accountsNeedPin": "Configura primero un PIN en la pestaña Cuentas para exportar o importar cuentas.",
+  "pinPlaceholder": "Introduce tu PIN para exportar",
+  "pinAria": "PIN para exportar cuentas",
+  "confirmExport": "Confirmar exportación",
+  "importHeading": { "one": "Importar {count} elemento", "other": "Importar {count} elementos" },
+  "importHint": "Todo lo que se encuentre en el archivo está seleccionado por defecto: desmarca abajo lo que no quieras importar.",
+  "someExist": "Algunos ya existen:",
+  "modeOption.overwrite": "Sobrescribir los existentes",
+  "modeOption.keepBoth": "Conservar ambos",
+  "importDefaultPassword": "Importar también la contraseña predeterminada (sobrescribe la actual)",
+  "selectGroup": "Seleccionar/deseleccionar todo este grupo",
+  "exists": "existe",
+  "importCount": "Importar {count}",
+  "accountsHint": "Marca cuentas sueltas para exportar solo esas, o la casilla de un grupo para seleccionar todo lo que contiene; deja todo sin marcar para exportarlas todas.",
+  "selectForExport": "Seleccionar para exportar",
+  "selectFolderForExport": "Seleccionar la carpeta y sus scripts para exportar",
+  "selectGroupForExport": "Seleccionar/deseleccionar todo este grupo para exportar",
+  "defaultGroup": "Predeterminado",
+  "untitled": "(sin título)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Aún no hay scripts guardados.",
+  "empty.profiles": "Aún no hay perfiles guardados.",
+  "empty.queryParams": "Aún no hay conjuntos de parámetros de consulta guardados.",
+  "empty.notes": "Aún no hay notas guardadas.",
+  "empty.checklists": "Aún no hay tareas guardadas.",
+  "empty.accounts": "Aún no hay cuentas guardadas.",
+  "exported.scripts": {
+    "one": "Se ha exportado {count} script.",
+    "other": "Se han exportado {count} scripts."
+  },
+  "exported.profiles": {
+    "one": "Se ha exportado {count} perfil.",
+    "other": "Se han exportado {count} perfiles."
+  },
+  "exported.queryParams": {
+    "one": "Se ha exportado {count} conjunto de parámetros de consulta.",
+    "other": "Se han exportado {count} conjuntos de parámetros de consulta."
+  },
+  "exported.notes": {
+    "one": "Se ha exportado {count} nota.",
+    "other": "Se han exportado {count} notas."
+  },
+  "exported.checklists": {
+    "one": "Se ha exportado {count} lista de tareas.",
+    "other": "Se han exportado {count} listas de tareas."
+  },
+  "exported.accounts": {
+    "one": "Se ha exportado {count} cuenta.",
+    "other": "Se han exportado {count} cuentas."
+  },
+  "mode.overwrite": "sobrescribir",
+  "mode.keepBoth": "conservar ambos",
+  "imported.scripts": {
+    "one": "Se ha importado {count} script ({mode}).",
+    "other": "Se han importado {count} scripts ({mode})."
+  },
+  "imported.profiles": {
+    "one": "Se ha importado {count} perfil ({mode}).",
+    "other": "Se han importado {count} perfiles ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "Se ha importado {count} conjunto de parámetros de consulta ({mode}).",
+    "other": "Se han importado {count} conjuntos de parámetros de consulta ({mode})."
+  },
+  "imported.notes": {
+    "one": "Se ha importado {count} nota ({mode}).",
+    "other": "Se han importado {count} notas ({mode})."
+  },
+  "imported.checklists": {
+    "one": "Se ha importado {count} lista de tareas ({mode}).",
+    "other": "Se han importado {count} listas de tareas ({mode})."
+  },
+  "imported.accounts": {
+    "one": "Se ha importado {count} cuenta.",
+    "other": "Se han importado {count} cuentas."
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "kind.scripts": "Scripts",
+  "kind.profiles": "Profils",
+  "kind.queryParams": "Paramètres d’URL",
+  "kind.notes": "Notes",
+  "kind.checklists": "Mes tâches",
+  "kind.accounts": "Comptes",
+  "intro": "Choisissez un type de données ci-dessus, puis exportez les éléments cochés (ou tout, si rien n’est coché) dans un fichier JSON — ou importez-en un et vérifiez son contenu avant de confirmer.",
+  "exportCount": "Exporter ({count})",
+  "accountsNeedPin": "Définissez d’abord un code PIN dans l’onglet Comptes pour exporter ou importer des comptes.",
+  "pinPlaceholder": "Saisissez votre code PIN pour exporter",
+  "pinAria": "Code PIN pour exporter les comptes",
+  "confirmExport": "Confirmer l’export",
+  "importHeading": { "one": "Importer {count} élément", "other": "Importer {count} éléments" },
+  "importHint": "Tout ce qui figure dans le fichier est sélectionné par défaut — décochez ci-dessous ce que vous ne souhaitez pas importer.",
+  "someExist": "Certains existent déjà :",
+  "modeOption.overwrite": "Remplacer l’existant",
+  "modeOption.keepBoth": "Conserver les deux",
+  "importDefaultPassword": "Importer aussi le mot de passe par défaut (remplace l’actuel)",
+  "selectGroup": "Sélectionner/désélectionner tout ce groupe",
+  "exists": "existe",
+  "importCount": "Importer {count}",
+  "accountsHint": "Cochez des comptes individuels pour n’exporter que ceux-là, ou la case d’un groupe pour tout sélectionner dedans — ne cochez rien pour tout exporter.",
+  "selectForExport": "Sélectionner pour l’export",
+  "selectFolderForExport": "Sélectionner le dossier et ses scripts pour l’export",
+  "selectGroupForExport": "Sélectionner/désélectionner tout ce groupe pour l’export",
+  "defaultGroup": "Par défaut",
+  "untitled": "(sans titre)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Aucun script enregistré pour l’instant.",
+  "empty.profiles": "Aucun profil enregistré pour l’instant.",
+  "empty.queryParams": "Aucun ensemble de paramètres d’URL enregistré pour l’instant.",
+  "empty.notes": "Aucune note enregistrée pour l’instant.",
+  "empty.checklists": "Aucune tâche enregistrée pour l’instant.",
+  "empty.accounts": "Aucun compte enregistré pour l’instant.",
+  "exported.scripts": { "one": "{count} script exporté.", "other": "{count} scripts exportés." },
+  "exported.profiles": {
+    "one": "{count} profil exporté.",
+    "other": "{count} profils exportés."
+  },
+  "exported.queryParams": {
+    "one": "{count} ensemble de paramètres d’URL exporté.",
+    "other": "{count} ensembles de paramètres d’URL exportés."
+  },
+  "exported.notes": { "one": "{count} note exportée.", "other": "{count} notes exportées." },
+  "exported.checklists": {
+    "one": "{count} liste de tâches exportée.",
+    "other": "{count} listes de tâches exportées."
+  },
+  "exported.accounts": {
+    "one": "{count} compte exporté.",
+    "other": "{count} comptes exportés."
+  },
+  "mode.overwrite": "remplacement",
+  "mode.keepBoth": "conservation des deux",
+  "imported.scripts": {
+    "one": "{count} script importé ({mode}).",
+    "other": "{count} scripts importés ({mode})."
+  },
+  "imported.profiles": {
+    "one": "{count} profil importé ({mode}).",
+    "other": "{count} profils importés ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "{count} ensemble de paramètres d’URL importé ({mode}).",
+    "other": "{count} ensembles de paramètres d’URL importés ({mode})."
+  },
+  "imported.notes": {
+    "one": "{count} note importée ({mode}).",
+    "other": "{count} notes importées ({mode})."
+  },
+  "imported.checklists": {
+    "one": "{count} liste de tâches importée ({mode}).",
+    "other": "{count} listes de tâches importées ({mode})."
+  },
+  "imported.accounts": {
+    "one": "{count} compte importé.",
+    "other": "{count} comptes importés."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "placeholder": "Hae välilehtiä, työkaluja ja asetuksia…",
+  "intro": "Löydä mikä tahansa välilehti, työkalu tai asetus ja siirry suoraan siihen. Käytä näppäimiä {up} {down} ja {enter} tai napsauta tulosta. Avaa haku mistä tahansa: {shortcut}.",
+  "noMatch": "Haulla ”{query}” ei löytynyt mitään.",
+  "results": { "one": "{count} tulos", "other": "{count} tulosta" },
+  "kind.tab": "Välilehti",
+  "kind.tool": "Työkalu",
+  "kind.setting": "Asetukset › {section}",
+  "examples": ["ohitus", "jwt", "aikakatkaisu", "eväste", "vienti", "satunnaisluku"]
+}

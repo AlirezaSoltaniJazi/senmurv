@@ -1,0 +1,16 @@
+{
+  "intro": "Najeďte na prvek a kliknutím zachyťte jeho stav — text, hodnotu, zaškrtnutí, povolení, viditelnost — a získejte aserce pro svůj framework připravené ke zkopírování, cílené jeho doporučeným lokátorem. Na nativně {disabled} ovládací prvek nelze pro výběr kliknout (prohlížeč potlačí jeho události) — vyberte jeho popisek, nebo nejprve použijte Obejití.",
+  "nothingPicked": "Zatím není vybrán žádný prvek.",
+  "assertions": "Aserce",
+  "locators": "Lokátory",
+  "row.element": "prvek",
+  "row.visible": "viditelný",
+  "row.text": "text",
+  "row.value": "hodnota",
+  "row.checked": "zaškrtnutý",
+  "row.enabled": "povolený",
+  "row.readonly": "jen pro čtení",
+  "yes": "ano",
+  "no": "ne",
+  "disabledNo": "ne (zakázaný)"
+}

@@ -1,0 +1,17 @@
+{
+  "scan": "Analizza ordine di tabulazione",
+  "rescan": "Ripeti analisi",
+  "clearOverlay": "Cancella overlay",
+  "summary": {
+    "one": "{count} fermata · {issues} con problemi",
+    "other": "{count} fermate · {issues} con problemi"
+  },
+  "stale": "La pagina è cambiata dall’ultima analisi.",
+  "quotedName": "“{name}”",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "tabindex positivo",
+  "issue.noName": "senza nome",
+  "issue.offscreen": "fuori schermo",
+  "issue.orderMismatch": "ordine ≠ visivo",
+  "export": "Esporta"
+}

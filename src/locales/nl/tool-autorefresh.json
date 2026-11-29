@@ -1,0 +1,9 @@
+{
+  "intro": "Herlaadt het tabblad dat actief is wanneer je op Starten drukt, elke N seconden. Het blijft doorlopen terwijl je andere paneeltools gebruikt en stopt wanneer je op Stoppen drukt of het paneel sluit.",
+  "interval": "Interval (seconden)",
+  "preset": "{seconds} s",
+  "intervalAria": "Interval voor automatisch vernieuwen in seconden",
+  "stop": "■ Stoppen",
+  "start": "▶ Starten",
+  "running": "Het gestarte tabblad wordt elke {seconds} s vernieuwd."
+}

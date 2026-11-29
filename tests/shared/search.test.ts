@@ -1,5 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { lookupMessage } from '@/shared/i18n/catalog';
+import type { Catalog, Namespace } from '@/shared/i18n/catalog';
+import { formatMessage } from '@/shared/i18n/format';
+import { UI_LANGUAGES } from '@/shared/i18n/languages';
 import { PANEL_TABS } from '@/shared/panel-tabs';
 import { buildSearchIndex, scoreEntry, searchPanel } from '@/shared/search';
 import { SETTINGS, SETTINGS_SECTIONS } from '@/shared/settings-index';
@@ -126,4 +130,31 @@ describe('registries', () => {
       expect(src).toContain(`id="${id}"`);
     }
   });
+});
+
+describe('search in every UI language', () => {
+  for (const language of UI_LANGUAGES) {
+    const catalog: Catalog = {};
+    for (const file of readdirSync(`src/locales/${language}`)) {
+      catalog[file.replace(/\.json$/, '') as Namespace] = JSON.parse(
+        readFileSync(`src/locales/${language}/${file}`, 'utf8')
+      );
+    }
+    const index = buildSearchIndex((ns, key) =>
+      formatMessage(language, lookupMessage(catalog, ns, key))
+    );
+
+    it(`${language}: every example chip finds something`, () => {
+      const examples = lookupMessage(catalog, 'search', 'examples');
+      expect(Array.isArray(examples)).toBe(true);
+      for (const example of examples as string[]) {
+        expect(searchPanel(example, index).length, `${language} › “${example}”`).toBeGreaterThan(0);
+      }
+    });
+
+    it(`${language}: English queries still find the Bypass tool and the find-timeout setting`, () => {
+      expect(searchPanel('bypass', index)[0]?.id).toBe('tool:bypass');
+      expect(searchPanel('find timeout', index).map((r) => r.id)).toContain('setting:find-timeout');
+    });
+  }
 });

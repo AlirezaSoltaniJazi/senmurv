@@ -1,0 +1,12 @@
+{
+  "intro": "Incolla del testo, poi scegli uno stile per convertirlo sul posto. Tutto viene eseguito in locale: nulla viene inviato altrove.",
+  "placeholder": "Incolla o digita del testo…",
+  "case.upper": "TUTTO MAIUSCOLO",
+  "case.lower": "tutto minuscolo",
+  "case.capitalized": "Ogni Parola Maiuscola",
+  "case.title": "Stile Titolo",
+  "case.sentence": "Stile frase",
+  "case.alternating": "aLtErNaTo",
+  "case.inverse": "InVeRtItO",
+  "sample": "Esempio"
+}

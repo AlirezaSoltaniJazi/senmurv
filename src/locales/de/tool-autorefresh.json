@@ -1,0 +1,9 @@
+{
+  "intro": "Lädt den Tab, der beim Klick auf „Starten“ aktiv ist, alle N Sekunden neu. Läuft weiter, während du andere Panel-Tools nutzt, und stoppt, wenn du „Stoppen“ drückst oder das Panel schließt.",
+  "interval": "Intervall (Sekunden)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervall der Auto-Aktualisierung in Sekunden",
+  "stop": "■ Stoppen",
+  "start": "▶ Starten",
+  "running": "Der gestartete Tab wird alle {seconds} s neu geladen."
+}

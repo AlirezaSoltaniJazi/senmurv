@@ -1,0 +1,83 @@
+{
+  "kind.scripts": "Script",
+  "kind.profiles": "Profili",
+  "kind.queryParams": "Parametri di query",
+  "kind.notes": "Note",
+  "kind.checklists": "Le mie attività",
+  "kind.accounts": "Account",
+  "intro": "Scegli un tipo di dati qui sopra, poi esporta gli elementi selezionati (o tutto, se nessuno è selezionato) come file JSON, oppure importane uno e controlla cosa contiene prima di confermare.",
+  "exportCount": "Esporta ({count})",
+  "accountsNeedPin": "Imposta prima un PIN nella scheda Account per esportare o importare account.",
+  "pinPlaceholder": "Inserisci il PIN per esportare",
+  "pinAria": "PIN per esportare gli account",
+  "confirmExport": "Conferma esportazione",
+  "importHeading": { "one": "Importa {count} elemento", "other": "Importa {count} elementi" },
+  "importHint": "Tutto ciò che è presente nel file è selezionato per impostazione predefinita: deseleziona qui sotto ciò che non vuoi importare.",
+  "someExist": "Alcuni esistono già:",
+  "modeOption.overwrite": "Sovrascrivi esistenti",
+  "modeOption.keepBoth": "Mantieni entrambi",
+  "importDefaultPassword": "Importa anche la password predefinita (sovrascrive quella attuale)",
+  "selectGroup": "Seleziona/deseleziona l’intero gruppo",
+  "exists": "esiste",
+  "importCount": "Importa {count}",
+  "accountsHint": "Seleziona singoli account per esportare solo quelli, o la casella di un gruppo per selezionarne tutto il contenuto; lascia tutto deselezionato per esportare tutto.",
+  "selectForExport": "Seleziona per l’esportazione",
+  "selectFolderForExport": "Seleziona la cartella e i suoi script per l’esportazione",
+  "selectGroupForExport": "Seleziona/deseleziona l’intero gruppo per l’esportazione",
+  "defaultGroup": "Predefinito",
+  "untitled": "(senza titolo)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Ancora nessuno script salvato.",
+  "empty.profiles": "Ancora nessun profilo salvato.",
+  "empty.queryParams": "Ancora nessun set di parametri di query salvato.",
+  "empty.notes": "Ancora nessuna nota salvata.",
+  "empty.checklists": "Ancora nessuna attività salvata.",
+  "empty.accounts": "Ancora nessun account salvato.",
+  "exported.scripts": { "one": "{count} script esportato.", "other": "{count} script esportati." },
+  "exported.profiles": {
+    "one": "{count} profilo esportato.",
+    "other": "{count} profili esportati."
+  },
+  "exported.queryParams": {
+    "one": "{count} set di parametri di query esportato.",
+    "other": "{count} set di parametri di query esportati."
+  },
+  "exported.notes": { "one": "{count} nota esportata.", "other": "{count} note esportate." },
+  "exported.checklists": {
+    "one": "{count} checklist esportata.",
+    "other": "{count} checklist esportate."
+  },
+  "exported.accounts": {
+    "one": "{count} account esportato.",
+    "other": "{count} account esportati."
+  },
+  "mode.overwrite": "sovrascrivi",
+  "mode.keepBoth": "mantieni entrambi",
+  "imported.scripts": {
+    "one": "{count} script importato ({mode}).",
+    "other": "{count} script importati ({mode})."
+  },
+  "imported.profiles": {
+    "one": "{count} profilo importato ({mode}).",
+    "other": "{count} profili importati ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "{count} set di parametri di query importato ({mode}).",
+    "other": "{count} set di parametri di query importati ({mode})."
+  },
+  "imported.notes": {
+    "one": "{count} nota importata ({mode}).",
+    "other": "{count} note importate ({mode})."
+  },
+  "imported.checklists": {
+    "one": "{count} checklist importata ({mode}).",
+    "other": "{count} checklist importate ({mode})."
+  },
+  "imported.accounts": {
+    "one": "{count} account importato.",
+    "other": "{count} account importati."
+  }
+}

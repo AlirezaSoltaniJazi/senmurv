@@ -1,0 +1,15 @@
+{
+  "confirmOpen": { "one": "{count} neuen Tab öffnen?", "other": "{count} neue Tabs öffnen?" },
+  "opened": { "one": "{count} Tab geöffnet.", "other": "{count} Tabs geöffnet." },
+  "openedWithFailures": {
+    "one": "{count} Tab geöffnet; {failed} fehlgeschlagen: {urls}",
+    "other": "{count} Tabs geöffnet; {failed} fehlgeschlagen: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} Zeile scheint ungültig und wird übersprungen: {lines}",
+    "other": "{count} Zeilen scheinen ungültig und werden übersprungen: {lines}"
+  },
+  "opening": "Wird geöffnet …",
+  "open": { "one": "{count} Tab öffnen", "other": "{count} Tabs öffnen" },
+  "sample": "Beispiel"
+}

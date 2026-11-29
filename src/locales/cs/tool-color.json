@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Vybrat barvu z obrazovky",
+  "noEyedropper": "Kapátko obrazovky není v tomto prohlížeči k dispozici (ne na Linuxu s Waylandem, Androidu ani ve starším Chrome). Místo toho najeďte na stránku a čtěte barvy prvků.",
+  "pickedPixel": "Vybraný pixel",
+  "hoverHint": "Najeďte na prvek a zobrazte jeho barvy a kontrast podle WCAG; kliknutím ho připnete.",
+  "nothingInspected": "Zatím nebyl prozkoumán žádný prvek.",
+  "locators": "Lokátory",
+  "contrast": "Kontrast",
+  "largeText": "velký text",
+  "normalText": "běžný text",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA velký {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA velký {mark}",
+  "otherColours": "Další barvy",
+  "role.text": "text",
+  "role.background": "pozadí",
+  "role.border": "okraj",
+  "role.outline": "obrys",
+  "role.effectiveBackground": "efektivní pozadí",
+  "role.pixel": "pixel"
+}

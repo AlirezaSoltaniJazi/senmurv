@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Saltarse la caché",
+  "preset.freshVisitor": "Visitante nuevo",
+  "row.origin": "origen",
+  "row.quotaUsed": "cuota usada",
+  "usageOfQuota": "{usage} de {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (no HttpOnly)",
+  "count.store": {
+    "one": "{count} almacén",
+    "other": "{count} almacenes"
+  },
+  "count.database": {
+    "one": "{count} base de datos",
+    "other": "{count} bases de datos"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "other": "{count} cookies"
+  },
+  "unknown": "desconocido",
+  "insecureContext": "Esta página no es un contexto seguro, así que Cache Storage, los service workers y la estimación de almacenamiento no están disponibles. ({localhost} cuenta como seguro; la mayoría de las demás páginas http sin cifrar no).",
+  "whatToClear": "Qué borrar",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Local storage",
+  "type.sessionStorage": "Session storage",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "Forzar la recarga de la página después",
+  "plan.clear": "Borrar {types} de {origin}.",
+  "plan.httpOnlyCookies": "Las cookies marcadas como HttpOnly no se pueden eliminar desde la página y se quedarán: ningún script puede verlas.",
+  "plan.signsOut": "Lo más probable es que esto cierre tu sesión en este sitio.",
+  "plan.httpCacheUntouched": "No se toca la caché HTTP del navegador: Chrome no ofrece ninguna forma de que una extensión la borre para un solo origen. Usa {button} para saltártela.",
+  "plan.empty": "Elige al menos un tipo de datos que borrar.",
+  "reallyClear": "¿Seguro que quieres borrar? Haz clic de nuevo",
+  "clearAndReload": "Borrar + recarga forzada",
+  "clear": "Borrar datos del sitio",
+  "row.cleared": "borrado",
+  "nothing": "nada",
+  "row.page": "página",
+  "hardReloaded": "recarga forzada",
+  "skipped": "No se ha podido borrar {type}: {reason}"
+}

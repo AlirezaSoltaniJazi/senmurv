@@ -1,0 +1,89 @@
+{
+  "kind.scripts": "Scripts",
+  "kind.profiles": "Profielen",
+  "kind.queryParams": "Queryparameters",
+  "kind.notes": "Notities",
+  "kind.checklists": "Mijn taken",
+  "kind.accounts": "Accounts",
+  "intro": "Kies hierboven een gegevenstype en exporteer dan de aangevinkte items (of alles, als er niets is aangevinkt) als JSON-bestand — of importeer er een en bekijk wat erin staat voordat je bevestigt.",
+  "exportCount": "Exporteren ({count})",
+  "accountsNeedPin": "Stel eerst een pincode in op het tabblad Accounts om accounts te exporteren of importeren.",
+  "pinPlaceholder": "Voer je pincode in om te exporteren",
+  "pinAria": "Pincode om accounts te exporteren",
+  "confirmExport": "Export bevestigen",
+  "importHeading": { "one": "{count} item importeren", "other": "{count} items importeren" },
+  "importHint": "Alles wat in het bestand is gevonden, is standaard geselecteerd — vink hieronder uit wat je niet wilt importeren.",
+  "someExist": "Sommige bestaan al:",
+  "modeOption.overwrite": "Bestaande overschrijven",
+  "modeOption.keepBoth": "Beide behouden",
+  "importDefaultPassword": "Ook het standaardwachtwoord importeren (overschrijft het huidige)",
+  "selectGroup": "Deze hele groep selecteren/deselecteren",
+  "exists": "bestaat al",
+  "importCount": "{count} importeren",
+  "accountsHint": "Vink afzonderlijke accounts aan om alleen die te exporteren, of het vakje van een groep om alles daarin te selecteren — laat alles uitgevinkt om alles te exporteren.",
+  "selectForExport": "Selecteren voor export",
+  "selectFolderForExport": "Map en de scripts erin selecteren voor export",
+  "selectGroupForExport": "Deze hele groep selecteren/deselecteren voor export",
+  "defaultGroup": "Standaard",
+  "untitled": "(naamloos)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Nog geen opgeslagen scripts.",
+  "empty.profiles": "Nog geen opgeslagen profielen.",
+  "empty.queryParams": "Nog geen opgeslagen sets met queryparameters.",
+  "empty.notes": "Nog geen opgeslagen notities.",
+  "empty.checklists": "Nog geen opgeslagen taken.",
+  "empty.accounts": "Nog geen opgeslagen accounts.",
+  "exported.scripts": {
+    "one": "{count} script geëxporteerd.",
+    "other": "{count} scripts geëxporteerd."
+  },
+  "exported.profiles": {
+    "one": "{count} profiel geëxporteerd.",
+    "other": "{count} profielen geëxporteerd."
+  },
+  "exported.queryParams": {
+    "one": "{count} set met queryparameters geëxporteerd.",
+    "other": "{count} sets met queryparameters geëxporteerd."
+  },
+  "exported.notes": {
+    "one": "{count} notitie geëxporteerd.",
+    "other": "{count} notities geëxporteerd."
+  },
+  "exported.checklists": {
+    "one": "{count} checklist geëxporteerd.",
+    "other": "{count} checklists geëxporteerd."
+  },
+  "exported.accounts": {
+    "one": "{count} account geëxporteerd.",
+    "other": "{count} accounts geëxporteerd."
+  },
+  "mode.overwrite": "overschrijven",
+  "mode.keepBoth": "beide behouden",
+  "imported.scripts": {
+    "one": "{count} script geïmporteerd ({mode}).",
+    "other": "{count} scripts geïmporteerd ({mode})."
+  },
+  "imported.profiles": {
+    "one": "{count} profiel geïmporteerd ({mode}).",
+    "other": "{count} profielen geïmporteerd ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "{count} set met queryparameters geïmporteerd ({mode}).",
+    "other": "{count} sets met queryparameters geïmporteerd ({mode})."
+  },
+  "imported.notes": {
+    "one": "{count} notitie geïmporteerd ({mode}).",
+    "other": "{count} notities geïmporteerd ({mode})."
+  },
+  "imported.checklists": {
+    "one": "{count} checklist geïmporteerd ({mode}).",
+    "other": "{count} checklists geïmporteerd ({mode})."
+  },
+  "imported.accounts": {
+    "one": "{count} account geïmporteerd.",
+    "other": "{count} accounts geïmporteerd."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "confirmOpen": { "one": "Öppna {count} ny flik?", "other": "Öppna {count} nya flikar?" },
+  "opened": { "one": "Öppnade {count} flik.", "other": "Öppnade {count} flikar." },
+  "openedWithFailures": {
+    "one": "Öppnade {count} flik; {failed} misslyckades: {urls}",
+    "other": "Öppnade {count} flikar; {failed} misslyckades: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} rad verkar ogiltig och hoppas över: {lines}",
+    "other": "{count} rader verkar ogiltiga och hoppas över: {lines}"
+  },
+  "opening": "Öppnar…",
+  "open": { "one": "Öppna {count} flik", "other": "Öppna {count} flikar" },
+  "sample": "Exempel"
+}

@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Esta página no es un formulario de Dynamics: no existe {xrm}, así que no hay ningún registro que resolver. Abre un formulario basado en modelos y vuelve a intentarlo.",
+  "intro": "Resuelve el registro actual a su {webApiUrl} (p. ej., {example}) usando el nombre del conjunto de entidades de {metadata}, no una pluralización ingenua.",
+  "webApiUrlStrong": "URL de la Web API de Dataverse",
+  "resolve": "Resolver registro",
+  "resolving": "Resolviendo…",
+  "entity": "Entidad",
+  "recordId": "Id del registro",
+  "webApiUrl": "URL de la Web API",
+  "openNewTab": "Abrir en una pestaña nueva",
+  "refusedUrl": "El navegador ha rechazado esa URL."
+}

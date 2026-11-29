@@ -1,0 +1,22 @@
+{
+  "pickScreen": "Een schermkleur kiezen",
+  "noEyedropper": "De pipet voor het scherm is niet beschikbaar in deze browser (niet op Linux Wayland, Android of oudere Chrome-versies). Hover in plaats daarvan over de pagina om de kleuren van elementen te lezen.",
+  "pickedPixel": "Gekozen pixel",
+  "hoverHint": "Hover over een element voor de kleuren en het WCAG-contrast; klik om het vast te zetten.",
+  "nothingInspected": "Nog geen element geïnspecteerd.",
+  "locators": "Locators",
+  "contrast": "Contrast",
+  "largeText": "grote tekst",
+  "normalText": "normale tekst",
+  "verdict.aa": "AA {mark}",
+  "verdict.aaLarge": "AA groot {mark}",
+  "verdict.aaa": "AAA {mark}",
+  "verdict.aaaLarge": "AAA groot {mark}",
+  "otherColours": "Andere kleuren",
+  "role.text": "tekst",
+  "role.background": "achtergrond",
+  "role.border": "rand",
+  "role.outline": "omlijning",
+  "role.effectiveBackground": "effectieve achtergrond",
+  "role.pixel": "pixel"
+}

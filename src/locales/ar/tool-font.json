@@ -1,0 +1,22 @@
+{
+  "intro": "مرّر المؤشر فوق نص لقراءة خصائصه الطباعية والخط المعروض فعليًا؛ وانقر لتثبيته.",
+  "nothingInspected": "لم يُفحص أي نص بعد.",
+  "locators": "المُحدِّدات",
+  "source.web": "خط ويب",
+  "source.local": "محلي / من النظام",
+  "source.generic": "بديل عام",
+  "source.unknown": "بديل (غير متاح)",
+  "copyName": "نسخ الاسم",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "قائمة الخطوط",
+  "row.size": "الحجم",
+  "row.weight": "السُّمك",
+  "row.style": "النمط",
+  "row.lineHeight": "ارتفاع السطر",
+  "row.letterSpacing": "تباعد الأحرف",
+  "row.wordSpacing": "تباعد الكلمات",
+  "row.textTransform": "تحويل النص",
+  "row.fontVariant": "متغيّر الخط",
+  "row.colour": "اللون",
+  "cssShorthand": "اختصار CSS"
+}

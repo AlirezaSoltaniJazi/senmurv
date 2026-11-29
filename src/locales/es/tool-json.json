@@ -1,0 +1,14 @@
+{
+  "intro": "Pega JSON para formatearlo de forma legible o minificarlo, y explóralo como un árbol plegable. Todo se ejecuta localmente: no se envía nada a ningún sitio.",
+  "format": "Formatear",
+  "minify": "Minificar",
+  "sample": "Ejemplo",
+  "view.formatted": "Formateado",
+  "view.tree": "Árbol",
+  "summary.items": { "one": "{count} elemento", "other": "{count} elementos" },
+  "summary.keys": { "one": "{count} clave", "other": "{count} claves" },
+  "emptyArray": "(array vacío)",
+  "emptyObject": "(objeto vacío)",
+  "error.empty": "No hay nada que analizar: pega algo de JSON.",
+  "error.invalid": "JSON no válido."
+}

@@ -1,0 +1,21 @@
+{
+  "confirmOpen": {
+    "one": "¿Abrir {count} pestaña nueva?",
+    "other": "¿Abrir {count} pestañas nuevas?"
+  },
+  "opened": {
+    "one": "Se ha abierto {count} pestaña.",
+    "other": "Se han abierto {count} pestañas."
+  },
+  "openedWithFailures": {
+    "one": "Se ha abierto {count} pestaña; {failed} han fallado: {urls}",
+    "other": "Se han abierto {count} pestañas; {failed} han fallado: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} línea no parece válida y se omitirá: {lines}",
+    "other": "{count} líneas no parecen válidas y se omitirán: {lines}"
+  },
+  "opening": "Abriendo…",
+  "open": { "one": "Abrir {count} pestaña", "other": "Abrir {count} pestañas" },
+  "sample": "Ejemplo"
+}

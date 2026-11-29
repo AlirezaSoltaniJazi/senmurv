@@ -1,0 +1,15 @@
+{
+  "confirmOpen": { "one": "Aprire {count} nuova scheda?", "other": "Aprire {count} nuove schede?" },
+  "opened": { "one": "{count} scheda aperta.", "other": "{count} schede aperte." },
+  "openedWithFailures": {
+    "one": "{count} scheda aperta; {failed} non riuscite: {urls}",
+    "other": "{count} schede aperte; {failed} non riuscite: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} riga sembra non valida e verrà saltata: {lines}",
+    "other": "{count} righe sembrano non valide e verranno saltate: {lines}"
+  },
+  "opening": "Apertura in corso…",
+  "open": { "one": "Apri {count} scheda", "other": "Apri {count} schede" },
+  "sample": "Esempio"
+}

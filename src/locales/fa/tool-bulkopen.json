@@ -1,0 +1,18 @@
+{
+  "confirmOpen": {
+    "one": "{count} زبانه‌ی جدید باز شود؟",
+    "other": "{count} زبانه‌ی جدید باز شود؟"
+  },
+  "opened": { "one": "{count} زبانه باز شد.", "other": "{count} زبانه باز شد." },
+  "openedWithFailures": {
+    "one": "{count} زبانه باز شد؛ {failed} مورد ناموفق بود: {urls}",
+    "other": "{count} زبانه باز شد؛ {failed} مورد ناموفق بود: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} خط نامعتبر به نظر می‌رسد و نادیده گرفته می‌شود: {lines}",
+    "other": "{count} خط نامعتبر به نظر می‌رسند و نادیده گرفته می‌شوند: {lines}"
+  },
+  "opening": "در حال باز کردن…",
+  "open": { "one": "باز کردن {count} زبانه", "other": "باز کردن {count} زبانه" },
+  "sample": "نمونه"
+}

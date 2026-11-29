@@ -1,0 +1,10 @@
+{
+  "placeholder": "Rechercher des onglets, outils et paramètres…",
+  "intro": "Trouvez n’importe quel onglet, outil ou paramètre et accédez-y directement. Utilisez {up} {down} et {enter}, ou cliquez sur un résultat. Ouvrez la recherche de n’importe où avec {shortcut}.",
+  "noMatch": "Aucun résultat pour « {query} ».",
+  "results": { "one": "{count} résultat", "other": "{count} résultats" },
+  "kind.tab": "Onglet",
+  "kind.tool": "Outil",
+  "kind.setting": "Paramètres › {section}",
+  "examples": ["bypass", "jwt", "délai", "cookie", "exporter", "nombre aléatoire"]
+}

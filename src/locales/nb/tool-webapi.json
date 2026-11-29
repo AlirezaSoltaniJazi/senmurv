@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Denne siden er ikke et Dynamics-skjema — {xrm} finnes ikke, så det er ingen post å slå opp. Åpne et modelldrevet skjema og prøv igjen.",
+  "intro": "Finner {webApiUrl} for gjeldende post — f.eks. {example} — ved å bruke navnet på enhetssettet fra {metadata}, ikke naiv flertallsbøying.",
+  "webApiUrlStrong": "Dataverse Web API-URL-en",
+  "resolve": "Slå opp post",
+  "resolving": "Slår opp…",
+  "entity": "Enhet",
+  "recordId": "Post-ID",
+  "webApiUrl": "Web API-URL",
+  "openNewTab": "Åpne i ny fane",
+  "refusedUrl": "Nettleseren avviste den URL-en."
+}

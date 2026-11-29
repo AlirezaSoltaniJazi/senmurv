@@ -1,0 +1,14 @@
+{
+  "intro": "Incolla del JSON per formattarlo o minimizzarlo ed esplorarlo come albero comprimibile. Tutto viene eseguito in locale: nulla viene inviato altrove.",
+  "format": "Formatta",
+  "minify": "Minimizza",
+  "sample": "Esempio",
+  "view.formatted": "Formattato",
+  "view.tree": "Albero",
+  "summary.items": { "one": "{count} elemento", "other": "{count} elementi" },
+  "summary.keys": { "one": "{count} chiave", "other": "{count} chiavi" },
+  "emptyArray": "(array vuoto)",
+  "emptyObject": "(oggetto vuoto)",
+  "error.empty": "Niente da analizzare: incolla del JSON.",
+  "error.invalid": "JSON non valido."
+}

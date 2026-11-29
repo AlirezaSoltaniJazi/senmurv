@@ -1,0 +1,114 @@
+{
+  "data.label": "Data",
+  "data.summary": "Realistisk, språk- och landsanpassad testdata som du kan kopiera direkt in i ett formulär.",
+  "data.items": [
+    "För- och efternamn, e-post, telefon, adress, postnummer, region/län och födelsedatum.",
+    "Byt land/språkområde; datan följer dess format (telefon, postnummer, region).",
+    "Slå på eller av landsnumret för telefon.",
+    "Slumptal med valfritt antal siffror (standardvärdet anges i Inställningar › Data).",
+    "Kopiera valfritt enskilt fält, eller välj Generera ny för en ny person."
+  ],
+  "locator.label": "Lokaliserare",
+  "locator.summary": "Välj ett element på sidan och få rangordnade lokaliserare redo att kopiera.",
+  "locator.items": [
+    "Välj ett element: när du hovrar markeras det, när du klickar fångas det.",
+    "Lokaliserare rangordnas data-testid › id › roll + namn › CSS › XPath, var och en med ett live-antal träffar.",
+    "Kodsnuttar redo att kopiera för Playwright, WebdriverIO, Cypress, Selenium och Robot Framework.",
+    "Testa en lokaliserare: klistra in valfri CSS/XPath för att räkna träffarna och markera var och en.",
+    "Lägg till en testad lokaliserare i ett kontoutkast, eller tillämpa den på ett sparat konto."
+  ],
+  "recorder.label": "Inspelare",
+  "recorder.summary": "Spela in eller bygg ett flöde av steg och spela sedan upp det på sidan.",
+  "recorder.items": [
+    "Spela in klick, inmatningar och val i en redigerbar steglista, eller lägg till steg för hand.",
+    "Steg: klick (text eller selektor), fyll i, välj, kryssruta, alternativknapp, vänta, vänta på element, tryck på tangent, kör JS.",
+    "Kör, Kör från valfritt steg eller Stoppa; ett popup-fönster på sidan markerar varje steg som ok/misslyckat.",
+    "Spara flödet i Skript, kopiera det som ett skript eller exportera det som en ramverksspec.",
+    "Ad hoc-infogning: välj många formulärfält samtidigt för att fylla i direkt eller lägga till som steg."
+  ],
+  "scripts.label": "Skript",
+  "scripts.summary": "En bokmärkeshanterare: spara, organisera och kör ditt eget JavaScript på sidan.",
+  "scripts.items": [
+    "Spara, redigera och formatera skript; gruppera dem i mappar med dra och släpp.",
+    "Importera javascript:-bokmärken och avkoda dem till läsbar kod igen.",
+    "Kör ett skript på sidan (MAIN world), eventuellt under en emulerad region.",
+    "Sparade inspelarflöden körs med dina aktuella tidsinställningar för Flöde.",
+    "Anpassa ett sparat flöde eller ifyllnadsskript i Inspelaren igen."
+  ],
+  "accounts.label": "Konton",
+  "accounts.summary": "Sparade inloggningar till webbplatser med inloggning med ett klick; lösenord krypteras med din PIN-kod.",
+  "accounts.items": [
+    "Spara adress, användarnamn, lösenord och lokaliserarna för varje inloggningsfält och knapp.",
+    "Logga in med ett klick: navigerar, fyller i och skickar åt dig.",
+    "Lösenord krypteras med en PIN-kod på 6–15 siffror som aldrig sparas; håll upplåst under en angiven tid.",
+    "Standardlösenord, grupper (byt namn/ordna om), duplicera och en beskrivning vid hovring.",
+    "Byt PIN-kod när som helst."
+  ],
+  "tools.label": "Verktyg",
+  "tools.summary": "Verktyg för att inspektera sidor och andra nyttoverktyg, från Bypass till en JWT-avkodare.",
+  "tools.items": [
+    "Välj ett verktyg i startfönstret eller sök efter det med namn.",
+    "Fäst dina favoritverktyg överst (maxantal anges i Inställningar › Verktyg).",
+    "Varje verktyg anger sina egna begränsningar under rubriken.",
+    "Se avsnittet Verktyg i den här guiden för hela listan."
+  ],
+  "cookies.label": "Kakor",
+  "cookies.summary": "Visa och redigera den aktuella webbplatsens kakor (cookies), även HttpOnly-kakor.",
+  "cookies.items": [
+    "Lista, redigera, lägg till och ta bort kakor för den aktuella webbplatsen.",
+    "Spara värdeprofiler för värden du ofta växlar mellan och tillämpa en med ett klick.",
+    "Ladda eventuellt om sidan efter en ändring så att webbplatsen får med den."
+  ],
+  "storage.label": "Lagring",
+  "storage.summary": "Visa och redigera webbplatsens localStorage och sessionStorage.",
+  "storage.items": [
+    "Lista, redigera, lägg till och ta bort poster i localStorage/sessionStorage.",
+    "Värdeprofiler, samma som i Kakor.",
+    "Ladda eventuellt om sidan efter en ändring."
+  ],
+  "track.label": "Tidtagning",
+  "track.summary": "Ett stoppur med taggar för att logga tid för QA-arbete.",
+  "track.items": [
+    "Starta en uppgift med titel och tagg; pausa, återuppta eller stoppa. Flera timers kan köras samtidigt.",
+    "Historik som Lista (grupperad per dag med summor) eller Kalender.",
+    "Redigera eller ta bort poster och kör en stoppad uppgift igen.",
+    "Taggarnas färger och namn hanteras i Inställningar › Tidtagningstaggar."
+  ],
+  "mytasks.label": "Mina uppgifter",
+  "mytasks.summary": "Checklisteuppgifter med deluppgifter, slutförandegrad i % och deadlines.",
+  "mytasks.items": [
+    "Uppgifter med en checklista av deluppgifter och slutförandegrad i % per uppgift och totalt.",
+    "En exakt deadline med en bricka som visar antal dagar kvar.",
+    "Starta en uppgift eller deluppgift för att börja tidta den i Tidtagning."
+  ],
+  "notes.label": "Anteckningar",
+  "notes.summary": "Snabba fritextanteckningar, nyast först.",
+  "notes.items": [
+    "Valfri titel plus brödtext.",
+    "Utkast sparas automatiskt efter en kort stund utan aktivitet (Inställningar › Anteckningar)."
+  ],
+  "settings.label": "Inställningar",
+  "settings.summary": "Panelens utseende, tidsinställningar och maxgränser för alla funktioner.",
+  "settings.items": [
+    "Förinställda teckenstorlekar och ett reglage för finjustering.",
+    "Tider för flöden, tider för kontoinloggning, maxgränser för Verktyg och Lokaliserare, standardvärden för Data.",
+    "Se avsnittet Inställningar i den här guiden för alla alternativ."
+  ],
+  "dataio.label": "Export/Import",
+  "dataio.summary": "Säkerhetskopiera eller flytta din data mellan webbläsare som JSON.",
+  "dataio.items": [
+    "Exportera eller importera Skript (med mappar), värdeprofiler, uppsättningar med frågeparametrar, Anteckningar, Mina uppgifter och Konton.",
+    "Välj enskilda objekt, och Skriv över eller Behåll båda vid en konflikt.",
+    "Export av konton ber om din PIN-kod igen; import av konton kräver att en PIN-kod är angiven."
+  ],
+  "search.label": "Sök",
+  "search.summary": "Hitta valfri flik, verktyg eller inställning och gå direkt dit.",
+  "search.items": [
+    "Skriv ett namn eller vad du vill göra, t.ex. ”bypass”, ”jwt”, ”timeout”.",
+    "Klicka på ett resultat (eller använd ↑ ↓ och Enter) för att öppna det.",
+    "Öppna sökningen var du än är med 🔍-knappen i sidhuvudet eller Ctrl/⌘ + K."
+  ],
+  "guide.label": "Guide",
+  "guide.summary": "Vad varje flik, verktyg och inställning gör.",
+  "guide.items": ["Den här sidan. Varje post har en Öppna-knapp som tar dig dit."]
+}

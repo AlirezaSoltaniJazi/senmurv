@@ -1,0 +1,22 @@
+{
+  "intro": "Survolez du texte pour lire sa typographie et la police réellement rendue ; cliquez pour l’épingler.",
+  "nothingInspected": "Aucun texte inspecté pour l’instant.",
+  "locators": "Localisateurs",
+  "source.web": "police web",
+  "source.local": "locale / système",
+  "source.generic": "repli générique",
+  "source.unknown": "repli (indisponible)",
+  "copyName": "Copier le nom",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "pile",
+  "row.size": "taille",
+  "row.weight": "graisse",
+  "row.style": "style",
+  "row.lineHeight": "hauteur de ligne",
+  "row.letterSpacing": "espacement des lettres",
+  "row.wordSpacing": "espacement des mots",
+  "row.textTransform": "transformation du texte",
+  "row.fontVariant": "variante de police",
+  "row.colour": "couleur",
+  "cssShorthand": "Raccourci CSS"
+}

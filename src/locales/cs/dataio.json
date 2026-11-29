@@ -1,0 +1,118 @@
+{
+  "kind.scripts": "Skripty",
+  "kind.profiles": "Profily",
+  "kind.queryParams": "Parametry dotazu",
+  "kind.notes": "Poznámky",
+  "kind.checklists": "Moje úkoly",
+  "kind.accounts": "Účty",
+  "intro": "Nahoře vyberte typ dat a pak exportujte zaškrtnuté položky (nebo vše, pokud není nic zaškrtnuto) jako soubor JSON — nebo soubor importujte zpět a před potvrzením zkontrolujte, co obsahuje.",
+  "exportCount": "Exportovat ({count})",
+  "accountsNeedPin": "Pro export nebo import účtů nejprve nastavte PIN na kartě Účty.",
+  "pinPlaceholder": "Pro export zadejte svůj PIN",
+  "pinAria": "PIN pro export účtů",
+  "confirmExport": "Potvrdit export",
+  "importHeading": {
+    "one": "Importovat {count} položku",
+    "few": "Importovat {count} položky",
+    "many": "Importovat {count} položky",
+    "other": "Importovat {count} položek"
+  },
+  "importHint": "Vše nalezené v souboru je ve výchozím stavu vybráno — zrušte zaškrtnutí u všeho níže, co importovat nechcete.",
+  "someExist": "Některé položky již existují:",
+  "modeOption.overwrite": "Přepsat existující",
+  "modeOption.keepBoth": "Ponechat obojí",
+  "importDefaultPassword": "Importovat také výchozí heslo (přepíše aktuální)",
+  "selectGroup": "Vybrat/zrušit výběr celé této skupiny",
+  "exists": "existuje",
+  "importCount": "Importovat ({count})",
+  "accountsHint": "Zaškrtněte jednotlivé účty a exportujte jen je, nebo zaškrtněte políčko skupiny a vyberte vše v ní — nechte vše nezaškrtnuté pro export všeho.",
+  "selectForExport": "Vybrat k exportu",
+  "selectFolderForExport": "Vybrat k exportu složku a její skripty",
+  "selectGroupForExport": "Vybrat/zrušit výběr celé této skupiny k exportu",
+  "defaultGroup": "Výchozí",
+  "untitled": "(bez názvu)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Cookie",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Zatím žádné uložené skripty.",
+  "empty.profiles": "Zatím žádné uložené profily.",
+  "empty.queryParams": "Zatím žádné uložené sady parametrů dotazu.",
+  "empty.notes": "Zatím žádné uložené poznámky.",
+  "empty.checklists": "Zatím žádné uložené úkoly.",
+  "empty.accounts": "Zatím žádné uložené účty.",
+  "exported.scripts": {
+    "one": "Exportováno: {count} skript.",
+    "few": "Exportováno: {count} skripty.",
+    "many": "Exportováno: {count} skriptu.",
+    "other": "Exportováno: {count} skriptů."
+  },
+  "exported.profiles": {
+    "one": "Exportováno: {count} profil.",
+    "few": "Exportováno: {count} profily.",
+    "many": "Exportováno: {count} profilu.",
+    "other": "Exportováno: {count} profilů."
+  },
+  "exported.queryParams": {
+    "one": "Exportováno: {count} sada parametrů dotazu.",
+    "few": "Exportováno: {count} sady parametrů dotazu.",
+    "many": "Exportováno: {count} sady parametrů dotazu.",
+    "other": "Exportováno: {count} sad parametrů dotazu."
+  },
+  "exported.notes": {
+    "one": "Exportováno: {count} poznámka.",
+    "few": "Exportováno: {count} poznámky.",
+    "many": "Exportováno: {count} poznámky.",
+    "other": "Exportováno: {count} poznámek."
+  },
+  "exported.checklists": {
+    "one": "Exportováno: {count} kontrolní seznam.",
+    "few": "Exportováno: {count} kontrolní seznamy.",
+    "many": "Exportováno: {count} kontrolního seznamu.",
+    "other": "Exportováno: {count} kontrolních seznamů."
+  },
+  "exported.accounts": {
+    "one": "Exportováno: {count} účet.",
+    "few": "Exportováno: {count} účty.",
+    "many": "Exportováno: {count} účtu.",
+    "other": "Exportováno: {count} účtů."
+  },
+  "mode.overwrite": "přepsat",
+  "mode.keepBoth": "ponechat obojí",
+  "imported.scripts": {
+    "one": "Importováno: {count} skript ({mode}).",
+    "few": "Importováno: {count} skripty ({mode}).",
+    "many": "Importováno: {count} skriptu ({mode}).",
+    "other": "Importováno: {count} skriptů ({mode})."
+  },
+  "imported.profiles": {
+    "one": "Importováno: {count} profil ({mode}).",
+    "few": "Importováno: {count} profily ({mode}).",
+    "many": "Importováno: {count} profilu ({mode}).",
+    "other": "Importováno: {count} profilů ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "Importováno: {count} sada parametrů dotazu ({mode}).",
+    "few": "Importováno: {count} sady parametrů dotazu ({mode}).",
+    "many": "Importováno: {count} sady parametrů dotazu ({mode}).",
+    "other": "Importováno: {count} sad parametrů dotazu ({mode})."
+  },
+  "imported.notes": {
+    "one": "Importováno: {count} poznámka ({mode}).",
+    "few": "Importováno: {count} poznámky ({mode}).",
+    "many": "Importováno: {count} poznámky ({mode}).",
+    "other": "Importováno: {count} poznámek ({mode})."
+  },
+  "imported.checklists": {
+    "one": "Importováno: {count} kontrolní seznam ({mode}).",
+    "few": "Importováno: {count} kontrolní seznamy ({mode}).",
+    "many": "Importováno: {count} kontrolního seznamu ({mode}).",
+    "other": "Importováno: {count} kontrolních seznamů ({mode})."
+  },
+  "imported.accounts": {
+    "one": "Importováno: {count} účet.",
+    "few": "Importováno: {count} účty.",
+    "many": "Importováno: {count} účtu.",
+    "other": "Importováno: {count} účtů."
+  }
+}

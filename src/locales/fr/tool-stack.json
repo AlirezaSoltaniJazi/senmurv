@@ -1,0 +1,26 @@
+{
+  "intro": "Cliquez sur un point pour voir tous les éléments empilés en dessous, du haut vers le bas, et celui qui reçoit réellement le clic — afin de trouver la superposition qui intercepte un clic que votre test attend ailleurs.",
+  "empty": "Aucun point inspecté pour l’instant.",
+  "intercepted": "Le clic atterrit sur une superposition non interactive qui {blocking} un élément cliquable situé en dessous — la cause habituelle d’un échec « element click intercepted / not clickable at point ». L’intercepteur est marqué {hit}.",
+  "blocking": "bloque",
+  "layerCount": {
+    "one": "{count} élément en ({x}, {y}), du haut vers le bas.",
+    "other": "{count} éléments en ({x}, {y}), du haut vers le bas."
+  },
+  "rel.hit": "touché",
+  "rel.clickThrough": "clic traversant",
+  "rel.blocked": "bloqué ✕",
+  "rel.below": "dessous",
+  "clickable": "cliquable",
+  "quality.high": "élevée",
+  "quality.medium": "moyenne",
+  "quality.low": "faible",
+  "strategy.formControl": "contrôle de formulaire",
+  "strategy.attr": "valeur",
+  "strategy.text": "texte",
+  "strategy.linkText": "texte du lien",
+  "strategy.partialLinkText": "texte partiel du lien",
+  "strategy.css": "Sélecteur CSS",
+  "strategy.xpath": "XPath (relatif)",
+  "strategy.xpathAbsolute": "XPath (absolu)"
+}

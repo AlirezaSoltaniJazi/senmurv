@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Ohita välimuisti",
+  "preset.freshVisitor": "Uusi vierailija",
+  "row.origin": "alkuperä",
+  "row.quotaUsed": "käytetty kiintiö",
+  "usageOfQuota": "{usage} / {quota}",
+  "row.cookiesNonHttpOnly": "Evästeet (ei HttpOnly)",
+  "count.store": {
+    "one": "{count} säilö",
+    "other": "{count} säilöä"
+  },
+  "count.database": {
+    "one": "{count} tietokanta",
+    "other": "{count} tietokantaa"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workeria"
+  },
+  "count.cookie": {
+    "one": "{count} eväste",
+    "other": "{count} evästettä"
+  },
+  "unknown": "tuntematon",
+  "insecureContext": "Tämä sivu ei ole suojattu konteksti, joten Cache Storage, service workerit ja tallennustila-arvio eivät ole käytettävissä. ({localhost} lasketaan suojatuksi — useimmat muut pelkät http-sivut eivät.)",
+  "whatToClear": "Mitä tyhjennetään",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workerit",
+  "type.localStorage": "Paikallinen tallennustila",
+  "type.sessionStorage": "Istunnon tallennustila",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Evästeet",
+  "hardReload": "Pakota sivun uudelleenlataus jälkeenpäin",
+  "plan.clear": "Tyhjennä {types} alkuperälle {origin}.",
+  "plan.httpOnlyCookies": "HttpOnly-merkittyjä evästeitä ei voi poistaa sivulta, joten ne jäävät jäljelle — ne eivät näy millekään skriptille.",
+  "plan.signsOut": "Tämä todennäköisesti kirjaa sinut ulos tältä sivustolta.",
+  "plan.httpCacheUntouched": "Selaimen HTTP-välimuistiin ei kosketa: Chrome ei tarjoa laajennukselle tapaa tyhjentää sitä yhdeltä alkuperältä. Ohita se sen sijaan painikkeella {button}.",
+  "plan.empty": "Valitse vähintään yksi tyhjennettävä tietotyyppi.",
+  "reallyClear": "Tyhjennetäänkö varmasti — napsauta uudelleen",
+  "clearAndReload": "Tyhjennä + pakotettu uudelleenlataus",
+  "clear": "Tyhjennä sivuston tiedot",
+  "row.cleared": "tyhjennetty",
+  "nothing": "ei mitään",
+  "row.page": "sivu",
+  "hardReloaded": "ladattu pakotetusti uudelleen",
+  "skipped": "Kohdetta {type} ei voitu tyhjentää: {reason}"
+}

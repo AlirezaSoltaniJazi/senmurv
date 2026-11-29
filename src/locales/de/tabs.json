@@ -1,0 +1,114 @@
+{
+  "data.label": "Daten",
+  "data.summary": "Realistische, länderspezifische Testdaten, die du direkt in ein Formular kopieren kannst.",
+  "data.items": [
+    "Vor- und Nachname, E-Mail, Telefon, Adresse, Postleitzahl, Region/Bezirk und Geburtsdatum.",
+    "Land/Locale wechseln; die Daten folgen dessen Formaten (Telefon, PLZ, Region).",
+    "Telefon-Ländervorwahl ein- oder ausblenden.",
+    "Zufallszahl mit einstellbarer Stellenzahl (Standard unter Einstellungen › Daten).",
+    "Ein einzelnes Feld kopieren oder mit „Neu generieren“ eine neue Person erzeugen."
+  ],
+  "locator.label": "Locator",
+  "locator.summary": "Wähle ein Element auf der Seite aus und erhalte sortierte, kopierfertige Locators.",
+  "locator.items": [
+    "Element auswählen: Beim Überfahren wird es hervorgehoben, ein Klick erfasst es.",
+    "Locators sortiert nach data-testid › id › role + name › CSS › XPath, jeweils mit Live-Trefferzahl.",
+    "Kopierfertige Code-Snippets für Playwright, WebdriverIO, Cypress, Selenium und Robot Framework.",
+    "Locator testen: beliebiges CSS/XPath einfügen, um Treffer zu zählen und alle hervorzuheben.",
+    "Einen getesteten Locator zu einem Konto-Entwurf hinzufügen oder auf ein gespeichertes Konto anwenden."
+  ],
+  "recorder.label": "Recorder",
+  "recorder.summary": "Einen Flow aus Schritten aufnehmen oder erstellen und auf der Seite abspielen.",
+  "recorder.items": [
+    "Klicks, Eingaben und Auswahlen in eine bearbeitbare Schrittliste aufnehmen oder Schritte manuell hinzufügen.",
+    "Schritte: Klick (Text oder Selektor), Ausfüllen, Auswählen, Checkbox, Radio, Warten, Auf Element warten, Taste drücken, JS ausführen.",
+    "Ausführen, ab beliebigem Schritt ausführen oder Stoppen; ein Popup auf der Seite markiert jeden Schritt als ok / fehlgeschlagen.",
+    "Den Flow unter Skripte speichern, als Skript kopieren oder als Framework-Spec exportieren.",
+    "Ad-hoc-Einfügen: viele Formularfelder auf einmal auswählen, um sie live auszufüllen oder als Schritte hinzuzufügen."
+  ],
+  "scripts.label": "Skripte",
+  "scripts.summary": "Ein Bookmarklet-Manager: eigenes JavaScript speichern, ordnen und auf der Seite ausführen.",
+  "scripts.items": [
+    "Skripte speichern, bearbeiten und formatieren; per Drag & Drop in Ordner gruppieren.",
+    "javascript:-Bookmarklets importieren und wieder in lesbaren Code dekodieren.",
+    "Ein Skript auf der Seite ausführen (MAIN world), optional mit emulierter Region.",
+    "Gespeicherte Recorder-Flows laufen mit deinen aktuellen Flow-Timing-Einstellungen.",
+    "Einen gespeicherten Flow oder ein Ausfüllskript im Recorder anpassen."
+  ],
+  "accounts.label": "Konten",
+  "accounts.summary": "Gespeicherte Website-Logins mit Anmeldung per Klick; Passwörter mit deiner PIN verschlüsselt.",
+  "accounts.items": [
+    "Adresse, Benutzername, Passwort und die Locators für jedes Login-Feld und den Button speichern.",
+    "Anmelden per Klick: navigiert, füllt aus und sendet ab.",
+    "Passwörter werden mit einer 6–15-stelligen PIN verschlüsselt, die nie gespeichert wird; für eine festgelegte Zeit entsperrt bleiben.",
+    "Standardpasswort, Gruppen (umbenennen / sortieren), Duplizieren und eine Beschreibung beim Überfahren.",
+    "PIN jederzeit ändern."
+  ],
+  "tools.label": "Tools",
+  "tools.summary": "Tools zur Seitenanalyse und Hilfsmittel, von Bypass bis JWT-Decoder.",
+  "tools.items": [
+    "Ein Tool im Launcher auswählen oder nach Namen suchen.",
+    "Lieblings-Tools oben anheften (Obergrenze unter Einstellungen › Tools).",
+    "Jedes Tool nennt seine Grenzen unter dem Titel.",
+    "Die vollständige Liste steht im Abschnitt „Tools“ dieses Leitfadens."
+  ],
+  "cookies.label": "Cookies",
+  "cookies.summary": "Cookies der aktuellen Website anzeigen und bearbeiten, auch HttpOnly-Cookies.",
+  "cookies.items": [
+    "Cookies der aktuellen Website auflisten, bearbeiten, hinzufügen und löschen.",
+    "Wertprofile für häufig wechselnde Werte speichern und mit einem Klick anwenden.",
+    "Optional die Seite nach einer Änderung neu laden, damit die Website sie übernimmt."
+  ],
+  "storage.label": "Speicher",
+  "storage.summary": "localStorage und sessionStorage der Website anzeigen und bearbeiten.",
+  "storage.items": [
+    "localStorage-/sessionStorage-Einträge auflisten, bearbeiten, hinzufügen und löschen.",
+    "Wertprofile, genau wie bei Cookies.",
+    "Optional die Seite nach einer Änderung neu laden."
+  ],
+  "track.label": "Zeiterfassung",
+  "track.summary": "Eine Stoppuhr mit Tags, um Zeit für QA-Arbeit zu erfassen.",
+  "track.items": [
+    "Eine Aufgabe mit Titel und Tag starten; pausieren, fortsetzen oder stoppen. Mehrere Timer können gleichzeitig laufen.",
+    "Verlauf als Liste (nach Tag gruppiert mit Summen) oder als Kalender.",
+    "Einträge bearbeiten oder löschen und eine gestoppte Aufgabe erneut starten.",
+    "Tag-Farben und -Namen werden unter Einstellungen › Zeiterfassungs-Tags verwaltet."
+  ],
+  "mytasks.label": "Meine Aufgaben",
+  "mytasks.summary": "Checklisten-Aufgaben mit Unteraufgaben, Fortschritt in % und Fristen.",
+  "mytasks.items": [
+    "Aufgaben mit Unteraufgaben-Checkliste und Fortschritt in % pro Aufgabe / gesamt.",
+    "Eine genaue Frist mit Badge für die verbleibenden Tage.",
+    "Eine Aufgabe oder Unteraufgabe starten, um ihre Zeit in der Zeiterfassung zu messen."
+  ],
+  "notes.label": "Notizen",
+  "notes.summary": "Schnelle Freitext-Notizen, neueste zuerst.",
+  "notes.items": [
+    "Optionaler Titel plus Text.",
+    "Entwürfe werden nach kurzer Inaktivität automatisch gespeichert (Einstellungen › Notizen)."
+  ],
+  "settings.label": "Einstellungen",
+  "settings.summary": "Panel-Darstellung, Timings und Obergrenzen für jede Funktion.",
+  "settings.items": [
+    "Schriftgrößen-Voreinstellungen und ein Feinregler.",
+    "Flow-Timings, Login-Timings für Konten, Obergrenzen für Tools und Locator, Daten-Standards.",
+    "Alle Optionen stehen im Abschnitt „Einstellungen“ dieses Leitfadens."
+  ],
+  "dataio.label": "Export/Import",
+  "dataio.summary": "Deine Daten als JSON sichern oder zwischen Browsern übertragen.",
+  "dataio.items": [
+    "Skripte (mit Ordnern), Wertprofile, Query-Parameter-Sets, Notizen, Meine Aufgaben und Konten exportieren oder importieren.",
+    "Einzelne Einträge auswählen und bei Konflikten „Überschreiben“ oder „Beide behalten“ wählen.",
+    "Der Konten-Export fragt erneut nach deiner PIN; für den Import von Konten muss eine PIN festgelegt sein."
+  ],
+  "search.label": "Suche",
+  "search.summary": "Jeden Tab, jedes Tool und jede Einstellung finden und direkt dorthin springen.",
+  "search.items": [
+    "Einen Namen oder dein Vorhaben eingeben, z. B. „bypass“, „jwt“, „timeout“.",
+    "Ein Ergebnis anklicken (oder ↑ ↓ und Enter verwenden), um es zu öffnen.",
+    "Von überall mit dem 🔍-Button in der Kopfzeile oder Ctrl/⌘ + K öffnen."
+  ],
+  "guide.label": "Leitfaden",
+  "guide.summary": "Was jeder Tab, jedes Tool und jede Einstellung macht.",
+  "guide.items": ["Diese Seite. Jeder Eintrag hat einen „Öffnen“-Button, der dich dorthin bringt."]
+}

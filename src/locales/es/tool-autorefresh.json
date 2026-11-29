@@ -1,0 +1,9 @@
+{
+  "intro": "Recarga cada N segundos la pestaña que esté activa cuando pulses Iniciar. Sigue funcionando mientras usas otras herramientas del panel y se detiene cuando pulsas Detener o cierras el panel.",
+  "interval": "Intervalo (segundos)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervalo de actualización automática en segundos",
+  "stop": "■ Detener",
+  "start": "▶ Iniciar",
+  "running": "Actualizando la pestaña iniciada cada {seconds} s."
+}

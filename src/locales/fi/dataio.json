@@ -1,0 +1,86 @@
+{
+  "kind.scripts": "Skriptit",
+  "kind.profiles": "Profiilit",
+  "kind.queryParams": "Kyselyparametrit",
+  "kind.notes": "Muistiinpanot",
+  "kind.checklists": "Omat tehtävät",
+  "kind.accounts": "Tilit",
+  "intro": "Valitse yllä tietotyyppi ja vie sitten valitut kohteet (tai kaikki, jos mitään ei ole valittu) JSON-tiedostona — tai tuo tiedosto takaisin ja tarkista sen sisältö ennen vahvistamista.",
+  "exportCount": "Vie ({count})",
+  "accountsNeedPin": "Aseta ensin PIN-koodi Tilit-välilehdellä, jotta voit viedä tai tuoda tilejä.",
+  "pinPlaceholder": "Anna PIN-koodisi vientiä varten",
+  "pinAria": "PIN-koodi tilien vientiä varten",
+  "confirmExport": "Vahvista vienti",
+  "importHeading": { "one": "Tuo {count} kohde", "other": "Tuo {count} kohdetta" },
+  "importHint": "Kaikki tiedostosta löytyvä on oletuksena valittuna — poista alta valinta kaikesta, mitä et halua tuoda.",
+  "someExist": "Osa on jo olemassa:",
+  "modeOption.overwrite": "Korvaa olemassa olevat",
+  "modeOption.keepBoth": "Säilytä molemmat",
+  "importDefaultPassword": "Tuo myös oletussalasana (korvaa nykyisen)",
+  "selectGroup": "Valitse tai poista valinta koko ryhmästä",
+  "exists": "olemassa",
+  "importCount": "Tuo {count}",
+  "accountsHint": "Valitse yksittäisiä tilejä viedäksesi vain ne tai ryhmän valintaruutu valitaksesi kaiken siinä — jätä kaikki valitsematta viedäksesi kaiken.",
+  "selectForExport": "Valitse vietäväksi",
+  "selectFolderForExport": "Valitse kansio ja sen skriptit vietäväksi",
+  "selectGroupForExport": "Valitse tai poista valinta koko ryhmästä vientiä varten",
+  "defaultGroup": "Oletus",
+  "untitled": "(nimetön)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Eväste",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Ei vielä tallennettuja skriptejä.",
+  "empty.profiles": "Ei vielä tallennettuja profiileja.",
+  "empty.queryParams": "Ei vielä tallennettuja kyselyparametrijoukkoja.",
+  "empty.notes": "Ei vielä tallennettuja muistiinpanoja.",
+  "empty.checklists": "Ei vielä tallennettuja tehtäviä.",
+  "empty.accounts": "Ei vielä tallennettuja tilejä.",
+  "exported.scripts": { "one": "Viety {count} skripti.", "other": "Viety {count} skriptiä." },
+  "exported.profiles": {
+    "one": "Viety {count} profiili.",
+    "other": "Viety {count} profiilia."
+  },
+  "exported.queryParams": {
+    "one": "Viety {count} kyselyparametrijoukko.",
+    "other": "Viety {count} kyselyparametrijoukkoa."
+  },
+  "exported.notes": {
+    "one": "Viety {count} muistiinpano.",
+    "other": "Viety {count} muistiinpanoa."
+  },
+  "exported.checklists": {
+    "one": "Viety {count} tarkistuslista.",
+    "other": "Viety {count} tarkistuslistaa."
+  },
+  "exported.accounts": {
+    "one": "Viety {count} tili.",
+    "other": "Viety {count} tiliä."
+  },
+  "mode.overwrite": "korvaa",
+  "mode.keepBoth": "säilytä molemmat",
+  "imported.scripts": {
+    "one": "Tuotu {count} skripti ({mode}).",
+    "other": "Tuotu {count} skriptiä ({mode})."
+  },
+  "imported.profiles": {
+    "one": "Tuotu {count} profiili ({mode}).",
+    "other": "Tuotu {count} profiilia ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "Tuotu {count} kyselyparametrijoukko ({mode}).",
+    "other": "Tuotu {count} kyselyparametrijoukkoa ({mode})."
+  },
+  "imported.notes": {
+    "one": "Tuotu {count} muistiinpano ({mode}).",
+    "other": "Tuotu {count} muistiinpanoa ({mode})."
+  },
+  "imported.checklists": {
+    "one": "Tuotu {count} tarkistuslista ({mode}).",
+    "other": "Tuotu {count} tarkistuslistaa ({mode})."
+  },
+  "imported.accounts": {
+    "one": "Tuotu {count} tili.",
+    "other": "Tuotu {count} tiliä."
+  }
+}

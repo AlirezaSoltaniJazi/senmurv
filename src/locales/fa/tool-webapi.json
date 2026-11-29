@@ -1,0 +1,12 @@
+{
+  "notDynamics": "این صفحه فرم Dynamics نیست — {xrm} وجود ندارد، پس رکوردی برای تبدیل نیست. یک فرم model-driven باز کنید و دوباره امتحان کنید.",
+  "intro": "رکورد فعلی را به {webApiUrl} آن تبدیل می‌کند — مثلاً {example} — با استفاده از نام entity set از {metadata}، نه جمع‌بستن ساده‌انگارانه.",
+  "webApiUrlStrong": "URL در Dataverse Web API",
+  "resolve": "یافتن رکورد",
+  "resolving": "در حال یافتن…",
+  "entity": "موجودیت (Entity)",
+  "recordId": "شناسه‌ی رکورد",
+  "webApiUrl": "Web API URL",
+  "openNewTab": "باز کردن در زبانه‌ی جدید",
+  "refusedUrl": "مرورگر این URL را نپذیرفت."
+}

@@ -1,0 +1,19 @@
+{
+  "locale": "Região",
+  "regenerate": "Gerar novamente",
+  "phoneWithCode": "Telefone com indicativo do país ({code})",
+  "randomNumberLength": "Comprimento do número aleatório",
+  "field.firstName": "Nome próprio",
+  "field.lastName": "Apelido",
+  "field.phone": "Telefone",
+  "field.address": "Morada",
+  "field.city": "Cidade",
+  "field.postalCode": "Código postal",
+  "field.region": "Região / Distrito",
+  "field.email": "Email",
+  "field.dateOfBirth": "Data de nascimento",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Número aleatório",
+  "phoneNoCode": "Sem indicativo",
+  "phoneWithCodeShort": "+Indicativo"
+}

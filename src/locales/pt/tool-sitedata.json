@@ -1,0 +1,47 @@
+{
+  "preset.bustCache": "Ignorar a cache",
+  "preset.freshVisitor": "Visitante novo",
+  "row.origin": "origem",
+  "row.quotaUsed": "quota usada",
+  "usageOfQuota": "{usage} de {quota}",
+  "row.cookiesNonHttpOnly": "Cookies (não HttpOnly)",
+  "count.store": {
+    "one": "{count} store",
+    "other": "{count} stores"
+  },
+  "count.database": {
+    "one": "{count} base de dados",
+    "other": "{count} bases de dados"
+  },
+  "count.worker": {
+    "one": "{count} worker",
+    "other": "{count} workers"
+  },
+  "count.cookie": {
+    "one": "{count} cookie",
+    "other": "{count} cookies"
+  },
+  "unknown": "desconhecido",
+  "insecureContext": "Esta página não é um contexto seguro, por isso o Cache Storage, os service workers e a estimativa de armazenamento não estão disponíveis. ({localhost} conta como seguro — a maioria das outras páginas em http simples não.)",
+  "whatToClear": "O que limpar",
+  "type.cacheStorage": "Cache Storage",
+  "type.serviceWorkers": "Service workers",
+  "type.localStorage": "Armazenamento local",
+  "type.sessionStorage": "Armazenamento de sessão",
+  "type.indexedDB": "IndexedDB",
+  "type.cookies": "Cookies",
+  "hardReload": "Recarregamento forçado da página no fim",
+  "plan.clear": "Limpar {types} de {origin}.",
+  "plan.httpOnlyCookies": "Os cookies marcados como HttpOnly não podem ser removidos a partir da página e vão ficar — são invisíveis para qualquer script.",
+  "plan.signsOut": "Muito provavelmente, isto vai terminar a sua sessão neste site.",
+  "plan.httpCacheUntouched": "A cache HTTP do navegador não é alterada: o Chrome não oferece forma de uma extensão a limpar para uma única origem. Em alternativa, use {button} para a contornar.",
+  "plan.empty": "Escolha pelo menos um tipo de dados para limpar.",
+  "reallyClear": "Limpar mesmo — clique novamente",
+  "clearAndReload": "Limpar + recarregamento forçado",
+  "clear": "Limpar dados do site",
+  "row.cleared": "limpo",
+  "nothing": "nada",
+  "row.page": "página",
+  "hardReloaded": "recarregamento forçado",
+  "skipped": "Não foi possível limpar {type}: {reason}"
+}

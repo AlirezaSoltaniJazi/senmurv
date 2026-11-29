@@ -1,0 +1,17 @@
+{
+  "scan": "Skanna tabbordning",
+  "rescan": "Skanna igen",
+  "clearOverlay": "Rensa överlägg",
+  "summary": {
+    "one": "{count} stopp · {issues} med problem",
+    "other": "{count} stopp · {issues} med problem"
+  },
+  "stale": "Sidan har ändrats sedan den senaste skanningen.",
+  "quotedName": "”{name}”",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "positivt tabindex",
+  "issue.noName": "inget namn",
+  "issue.offscreen": "utanför skärmen",
+  "issue.orderMismatch": "ordning ≠ visuell",
+  "export": "Exportera"
+}

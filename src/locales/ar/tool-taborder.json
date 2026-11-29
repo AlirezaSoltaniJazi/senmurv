@@ -1,0 +1,21 @@
+{
+  "scan": "فحص ترتيب التنقل",
+  "rescan": "إعادة الفحص",
+  "clearOverlay": "مسح الطبقة",
+  "summary": {
+    "zero": "لا توجد نقاط توقف ({count}) · {issues} بها مشكلات",
+    "one": "نقطة توقف واحدة · {issues} بها مشكلات",
+    "two": "نقطتا توقف · {issues} بها مشكلات",
+    "few": "{count} نقاط توقف · {issues} بها مشكلات",
+    "many": "{count} نقطةَ توقف · {issues} بها مشكلات",
+    "other": "{count} نقطة توقف · {issues} بها مشكلات"
+  },
+  "stale": "تغيّرت الصفحة منذ آخر فحص.",
+  "quotedName": "“{name}”",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "tabindex موجب",
+  "issue.noName": "بلا اسم",
+  "issue.offscreen": "خارج الشاشة",
+  "issue.orderMismatch": "الترتيب ≠ المرئي",
+  "export": "تصدير"
+}

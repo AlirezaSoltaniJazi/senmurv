@@ -1,0 +1,12 @@
+{
+  "intro": "Collez du texte, puis choisissez une casse pour le convertir sur place. Tout s’exécute localement — rien n’est envoyé nulle part.",
+  "placeholder": "Collez ou saisissez du texte…",
+  "case.upper": "MAJUSCULES",
+  "case.lower": "minuscules",
+  "case.capitalized": "Chaque Mot En Majuscule",
+  "case.title": "Casse De Titre",
+  "case.sentence": "Casse de phrase",
+  "case.alternating": "cAsSe AlTeRnÉe",
+  "case.inverse": "CaSsE iNvErSéE",
+  "sample": "Exemple"
+}

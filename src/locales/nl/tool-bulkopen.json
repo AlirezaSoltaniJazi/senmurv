@@ -1,0 +1,18 @@
+{
+  "confirmOpen": {
+    "one": "{count} nieuw tabblad openen?",
+    "other": "{count} nieuwe tabbladen openen?"
+  },
+  "opened": { "one": "{count} tabblad geopend.", "other": "{count} tabbladen geopend." },
+  "openedWithFailures": {
+    "one": "{count} tabblad geopend; {failed} mislukt: {urls}",
+    "other": "{count} tabbladen geopend; {failed} mislukt: {urls}"
+  },
+  "invalidLines": {
+    "one": "{count} regel lijkt ongeldig en wordt overgeslagen: {lines}",
+    "other": "{count} regels lijken ongeldig en worden overgeslagen: {lines}"
+  },
+  "opening": "Bezig met openen…",
+  "open": { "one": "{count} tabblad openen", "other": "{count} tabbladen openen" },
+  "sample": "Voorbeeld"
+}

@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Tämä sivu ei ole Dynamics-lomake — {xrm} puuttuu, joten selvitettävää tietuetta ei ole. Avaa mallipohjainen lomake ja yritä uudelleen.",
+  "intro": "Selvittää nykyisen tietueen osoitteen: {webApiUrl} — esim. {example} — käyttäen entiteettijoukon nimeä lähteestä {metadata}, ei naiivia monikonmuodostusta.",
+  "webApiUrlStrong": "Dataverse Web API -URL",
+  "resolve": "Selvitä tietue",
+  "resolving": "Selvitetään…",
+  "entity": "Entiteetti",
+  "recordId": "Tietueen tunnus",
+  "webApiUrl": "Web API -URL",
+  "openNewTab": "Avaa uudessa välilehdessä",
+  "refusedUrl": "Selain hylkäsi kyseisen URL-osoitteen."
+}

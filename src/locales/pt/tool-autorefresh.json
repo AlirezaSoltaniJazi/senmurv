@@ -1,0 +1,9 @@
+{
+  "intro": "Recarrega, a cada N segundos, o separador que está ativo quando prime Iniciar. Continua a funcionar enquanto usa outras ferramentas do painel e para quando prime Parar ou fecha o painel.",
+  "interval": "Intervalo (segundos)",
+  "preset": "{seconds} s",
+  "intervalAria": "Intervalo de atualização automática em segundos",
+  "stop": "■ Parar",
+  "start": "▶ Iniciar",
+  "running": "A atualizar o separador iniciado a cada {seconds} s."
+}

@@ -1,0 +1,16 @@
+{
+  "intro": "Passa il mouse su un elemento e fai clic per fotografarne lo stato (testo, valore, selezionato, attivo, visibile) e ottenere asserzioni pronte da copiare per il tuo framework, basate sul locator consigliato. Un controllo {disabled} nativo non può essere scelto con un clic (il browser ne sopprime gli eventi): scegli la sua etichetta o usa prima Bypass.",
+  "nothingPicked": "Nessun elemento ancora scelto.",
+  "assertions": "Asserzioni",
+  "locators": "Locator",
+  "row.element": "elemento",
+  "row.visible": "visibile",
+  "row.text": "testo",
+  "row.value": "valore",
+  "row.checked": "selezionato",
+  "row.enabled": "attivo",
+  "row.readonly": "sola lettura",
+  "yes": "sì",
+  "no": "no",
+  "disabledNo": "no (disattivato)"
+}

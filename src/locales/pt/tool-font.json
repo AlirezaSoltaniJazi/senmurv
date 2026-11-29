@@ -1,0 +1,22 @@
+{
+  "intro": "Passe o rato sobre um texto para ler a sua tipografia e o tipo de letra efetivamente apresentado; clique para o fixar.",
+  "nothingInspected": "Ainda não foi inspecionado nenhum texto.",
+  "locators": "Localizadores",
+  "source.web": "tipo de letra web",
+  "source.local": "local / do sistema",
+  "source.generic": "alternativa genérica",
+  "source.unknown": "alternativa (indisponível)",
+  "copyName": "Copiar nome",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "pilha",
+  "row.size": "tamanho",
+  "row.weight": "espessura",
+  "row.style": "estilo",
+  "row.lineHeight": "altura da linha",
+  "row.letterSpacing": "espaçamento entre letras",
+  "row.wordSpacing": "espaçamento entre palavras",
+  "row.textTransform": "transformação do texto",
+  "row.fontVariant": "variante do tipo de letra",
+  "row.colour": "cor",
+  "cssShorthand": "Abreviatura CSS"
+}

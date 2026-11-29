@@ -1,0 +1,63 @@
+{
+  "intro": "Klikk på et skjemafelt (input, select, textarea) for å lese alle valideringsregler det håndhever — og en foreslått sjekkliste for grenseverditesting. Kun deklarerte begrensninger på klientsiden; serveren kan fortsatt håndheve flere.",
+  "empty": "Ingen felt valgt ennå.",
+  "notFormField": "Dette er ikke et skjemafelt, så det deklarerer ingen begrensninger — velg en input, select eller textarea.",
+  "row.field": "felt",
+  "row.validityNow": "gyldighet nå",
+  "valid": "gyldig ✓",
+  "invalid": "ugyldig — {flags}",
+  "unknownFlag": "ukjent",
+  "pattern.exactDigits": {
+    "one": "nøyaktig {count} siffer",
+    "other": "nøyaktig {count} sifre"
+  },
+  "pattern.digitRange": {
+    "one": "{min} til {count} siffer",
+    "other": "{min} til {count} sifre"
+  },
+  "pattern.minDigits": {
+    "one": "minst {count} siffer",
+    "other": "minst {count} sifre"
+  },
+  "pattern.digitsOnly": "bare sifre",
+  "pattern.digitsOnlyOptional": "bare sifre (kan være tomt)",
+  "pattern.lettersOnly": "bare bokstaver",
+  "pattern.lettersDigits": "bare bokstaver og sifre",
+  "pattern.lettersDigitsSpaces": "bokstaver, sifre og mellomrom",
+  "pattern.minChars": {
+    "one": "minst {count} tegn",
+    "other": "minst {count} tegn"
+  },
+  "pattern.charRange": {
+    "one": "{min} til {count} tegn",
+    "other": "{min} til {count} tegn"
+  },
+  "pattern.emailLike": "en verdi i e-postformat",
+  "pattern.wholeMatch": "hele verdien må samsvare med /{regex}/",
+  "pattern.containsMatch": "verdien må inneholde et treff for /{regex}/",
+  "checklist": "Sjekkliste for grenseverdier",
+  "copyChecklist": "Kopier sjekkliste",
+  "copyValue": "Kopier verdi",
+  "checklistTitle": "Sjekkliste for validering — {field}",
+  "expect.reject": "avvis",
+  "expect.accept": "godta",
+  "expect.review": "vurder",
+  "case.empty": "Tom",
+  "case.whitespaceOnly": "Bare mellomrom",
+  "case.exactMaxlength": "Nøyaktig maxlength ({n})",
+  "case.overMaxlength": "Over maxlength ({n}, via innliming)",
+  "case.underMinlength": "Under minlength ({n})",
+  "case.exactMinlength": "Nøyaktig minlength ({n})",
+  "case.belowMin": "Under min ({n})",
+  "case.atMin": "Lik min ({n})",
+  "case.atMax": "Lik max ({n})",
+  "case.aboveMax": "Over max ({n})",
+  "case.offStep": "Utenfor step ({n})",
+  "case.patternMismatch": "Samsvarer ikke med pattern",
+  "case.invalidEmail": "Mangler @ (ugyldig e-post)",
+  "case.validEmail": "Gyldig e-post",
+  "case.nonNumeric": "Ikke-numerisk",
+  "case.notUrl": "Ikke en URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Lokatorer"
+}

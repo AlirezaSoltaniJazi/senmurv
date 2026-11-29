@@ -1,0 +1,26 @@
+{
+  "intro": "روی نقطه‌ای کلیک کنید تا همه‌ی عنصرهای انباشته زیر آن را، از بالا به پایین، ببینید و بفهمید کدام یک واقعاً کلیک را دریافت می‌کند — تا لایه‌ای را پیدا کنید که کلیکِ موردانتظار آزمون شما را جای دیگری رهگیری می‌کند.",
+  "empty": "هنوز نقطه‌ای بررسی نشده است.",
+  "intercepted": "کلیک روی لایه‌ای غیرتعاملی فرود می‌آید که عنصر قابل کلیک زیرش را {blocking} — علت رایج خطای «element click intercepted / not clickable at point». رهگیرکننده با {hit} علامت خورده است.",
+  "blocking": "مسدود می‌کند",
+  "layerCount": {
+    "one": "{count} عنصر در ({x}، {y})، بالایی اول.",
+    "other": "{count} عنصر در ({x}، {y})، بالایی اول."
+  },
+  "rel.hit": "دریافت‌کننده",
+  "rel.clickThrough": "عبور کلیک",
+  "rel.blocked": "مسدود ✕",
+  "rel.below": "زیرین",
+  "clickable": "قابل کلیک",
+  "quality.high": "بالا",
+  "quality.medium": "متوسط",
+  "quality.low": "پایین",
+  "strategy.formControl": "کنترل فرم",
+  "strategy.attr": "مقدار",
+  "strategy.text": "متن",
+  "strategy.linkText": "متن پیوند",
+  "strategy.partialLinkText": "بخشی از متن پیوند",
+  "strategy.css": "سلکتور CSS",
+  "strategy.xpath": "XPath (نسبی)",
+  "strategy.xpathAbsolute": "XPath (مطلق)"
+}

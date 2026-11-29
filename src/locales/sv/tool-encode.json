@@ -1,0 +1,15 @@
+{
+  "intro": "Klistra in text, välj ett format och koda eller avkoda den sedan på plats. Allt körs lokalt — ingenting skickas någonstans.",
+  "placeholder": "Klistra in eller skriv text…",
+  "format.html": "HTML-entiteter",
+  "encode": "Koda →",
+  "decode": "← Avkoda",
+  "sample": "Exempel",
+  "error.emptyBase64": "Inget att avkoda — klistra in lite Base64.",
+  "error.invalidBase64": "Ogiltig Base64-indata.",
+  "error.urlEncodeSurrogate": "Det gick inte att URL-koda texten — den innehåller ett oparat surrogattecken.",
+  "error.invalidPercent": "Ogiltig procentkodning — ett ”%” följs inte av två hexsiffror.",
+  "error.emptyHex": "Inget att avkoda — klistra in lite hex.",
+  "error.invalidHex": "Inte giltig hex — endast 0-9 och a-f är tillåtna.",
+  "error.oddHex": "Hex-indata måste ha ett jämnt antal siffror."
+}

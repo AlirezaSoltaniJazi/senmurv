@@ -1,0 +1,12 @@
+{
+  "notDynamics": "Den här sidan är inte ett Dynamics-formulär — {xrm} finns inte, så det finns inga logiska namn att läsa. Öppna ett modelldrivet formulär och försök igen.",
+  "intro": "Märker varje kontroll med dess {logicalName} — det som Web API, Xrm-skript och {dataId}-selektorer använder. Visningsnamn är översatta och kan byta namn av en administratör; logiska namn ändras inte.",
+  "logicalName": "logiska namn",
+  "show": "Visa namn",
+  "reading": "Läser…",
+  "fields": "Fält",
+  "tabs": "Flikar",
+  "sections": "Avsnitt",
+  "labelled": "Märkte {labelled} av {total}.",
+  "labelledPartial": "Märkte {labelled} av {total}. Resten finns på en flik som inte är öppen, så de har ingen ruta att märka."
+}

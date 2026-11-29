@@ -1,0 +1,14 @@
+{
+  "intro": "Klistra in JSON för att formatera eller minifiera den och utforska den som ett hopfällbart träd. Allt körs lokalt — ingenting skickas någonstans.",
+  "format": "Formatera",
+  "minify": "Minifiera",
+  "sample": "Exempel",
+  "view.formatted": "Formaterad",
+  "view.tree": "Träd",
+  "summary.items": { "one": "{count} element", "other": "{count} element" },
+  "summary.keys": { "one": "{count} nyckel", "other": "{count} nycklar" },
+  "emptyArray": "(tom array)",
+  "emptyObject": "(tomt objekt)",
+  "error.empty": "Inget att tolka — klistra in lite JSON.",
+  "error.invalid": "Ogiltig JSON."
+}

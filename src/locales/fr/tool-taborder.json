@@ -1,0 +1,17 @@
+{
+  "scan": "Analyser l’ordre de tabulation",
+  "rescan": "Réanalyser",
+  "clearOverlay": "Effacer la superposition",
+  "summary": {
+    "one": "{count} arrêt · {issues} avec problèmes",
+    "other": "{count} arrêts · {issues} avec problèmes"
+  },
+  "stale": "La page a changé depuis la dernière analyse.",
+  "quotedName": "« {name} »",
+  "shadow": "shadow",
+  "issue.positiveTabindex": "tabindex positif",
+  "issue.noName": "aucun nom",
+  "issue.offscreen": "hors écran",
+  "issue.orderMismatch": "ordre ≠ visuel",
+  "export": "Exporter"
+}

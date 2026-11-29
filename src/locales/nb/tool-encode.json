@@ -1,0 +1,15 @@
+{
+  "intro": "Lim inn tekst, velg et format, og kod eller dekod den deretter på stedet. Alt kjøres lokalt — ingenting sendes noe sted.",
+  "placeholder": "Lim inn eller skriv litt tekst…",
+  "format.html": "HTML-entiteter",
+  "encode": "Kod →",
+  "decode": "← Dekod",
+  "sample": "Eksempel",
+  "error.emptyBase64": "Ingenting å dekode — lim inn litt Base64.",
+  "error.invalidBase64": "Ugyldig Base64-inndata.",
+  "error.urlEncodeSurrogate": "Kunne ikke URL-kode denne teksten — den har et uparet surrogattegn.",
+  "error.invalidPercent": "Ugyldig prosentkoding — en «%» etterfølges ikke av to heksadesimale sifre.",
+  "error.emptyHex": "Ingenting å dekode — lim inn litt hex.",
+  "error.invalidHex": "Ikke gyldig hex — bare 0-9 og a-f er tillatt.",
+  "error.oddHex": "Hex-inndata må ha et partall antall sifre."
+}

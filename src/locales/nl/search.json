@@ -1,0 +1,10 @@
+{
+  "placeholder": "Zoek in tabbladen, tools en instellingen…",
+  "intro": "Vind elk tabblad, elke tool of instelling en ga er direct naartoe. Gebruik {up} {down} en {enter}, of klik op een resultaat. Open zoeken overal met {shortcut}.",
+  "noMatch": "Niets komt overeen met “{query}”.",
+  "results": { "one": "{count} resultaat", "other": "{count} resultaten" },
+  "kind.tab": "Tabblad",
+  "kind.tool": "Tool",
+  "kind.setting": "Instellingen › {section}",
+  "examples": ["bypass", "jwt", "time-out", "cookie", "exporteren", "willekeurig getal"]
+}

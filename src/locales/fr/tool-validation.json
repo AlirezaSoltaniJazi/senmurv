@@ -1,0 +1,63 @@
+{
+  "intro": "Cliquez sur un champ de formulaire (input, select, textarea) pour lire toutes les règles de validation qu’il applique — ainsi qu’une liste de tests aux limites suggérée. Uniquement les contraintes déclarées côté client ; le serveur peut en imposer davantage.",
+  "empty": "Aucun champ sélectionné pour l’instant.",
+  "notFormField": "Ceci n’est pas un champ de formulaire : il ne déclare donc aucune contrainte — sélectionnez un input, un select ou un textarea.",
+  "row.field": "champ",
+  "row.validityNow": "validité actuelle",
+  "valid": "valide ✓",
+  "invalid": "non valide — {flags}",
+  "unknownFlag": "inconnu",
+  "pattern.exactDigits": {
+    "one": "exactement {count} chiffre",
+    "other": "exactement {count} chiffres"
+  },
+  "pattern.digitRange": {
+    "one": "de {min} à {count} chiffre",
+    "other": "de {min} à {count} chiffres"
+  },
+  "pattern.minDigits": {
+    "one": "au moins {count} chiffre",
+    "other": "au moins {count} chiffres"
+  },
+  "pattern.digitsOnly": "chiffres uniquement",
+  "pattern.digitsOnlyOptional": "chiffres uniquement (peut être vide)",
+  "pattern.lettersOnly": "lettres uniquement",
+  "pattern.lettersDigits": "lettres et chiffres uniquement",
+  "pattern.lettersDigitsSpaces": "lettres, chiffres et espaces",
+  "pattern.minChars": {
+    "one": "au moins {count} caractère",
+    "other": "au moins {count} caractères"
+  },
+  "pattern.charRange": {
+    "one": "de {min} à {count} caractère",
+    "other": "de {min} à {count} caractères"
+  },
+  "pattern.emailLike": "une valeur de type e-mail",
+  "pattern.wholeMatch": "toute la valeur doit correspondre à /{regex}/",
+  "pattern.containsMatch": "la valeur doit contenir une correspondance pour /{regex}/",
+  "checklist": "Liste de tests aux limites",
+  "copyChecklist": "Copier la liste",
+  "copyValue": "Copier la valeur",
+  "checklistTitle": "Liste de validation — {field}",
+  "expect.reject": "rejeter",
+  "expect.accept": "accepter",
+  "expect.review": "vérifier",
+  "case.empty": "Vide",
+  "case.whitespaceOnly": "Espaces uniquement",
+  "case.exactMaxlength": "Exactement maxlength ({n})",
+  "case.overMaxlength": "Au-delà de maxlength ({n}, par collage)",
+  "case.underMinlength": "En deçà de minlength ({n})",
+  "case.exactMinlength": "Exactement minlength ({n})",
+  "case.belowMin": "Sous min ({n})",
+  "case.atMin": "Égal à min ({n})",
+  "case.atMax": "Égal à max ({n})",
+  "case.aboveMax": "Au-dessus de max ({n})",
+  "case.offStep": "Hors pas ({n})",
+  "case.patternMismatch": "Non-conformité au pattern",
+  "case.invalidEmail": "@ manquant (e-mail non valide)",
+  "case.validEmail": "E-mail valide",
+  "case.nonNumeric": "Non numérique",
+  "case.notUrl": "Pas une URL",
+  "case.unicode": "Unicode / emoji",
+  "locators": "Localisateurs"
+}

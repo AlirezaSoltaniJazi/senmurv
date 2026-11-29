@@ -1,0 +1,12 @@
+{
+  "intro": "Klistra in text och välj sedan en skiftlägesstil för att konvertera den på plats. Allt körs lokalt — ingenting skickas någonstans.",
+  "placeholder": "Klistra in eller skriv text…",
+  "case.upper": "VERSALER",
+  "case.lower": "gemener",
+  "case.capitalized": "Inledande Versal I Varje Ord",
+  "case.title": "Rubrikstil",
+  "case.sentence": "Meningsstil",
+  "case.alternating": "vÄxLaNdE sKiFtLäGe",
+  "case.inverse": "OmVäNt SkIfTlÄgE",
+  "sample": "Exempel"
+}

@@ -1,0 +1,12 @@
+{
+  "intro": "Pega texto y elige un estilo de mayúsculas/minúsculas para convertirlo en el sitio. Todo se ejecuta localmente: no se envía nada a ningún sitio.",
+  "placeholder": "Pega o escribe algo de texto…",
+  "case.upper": "MAYÚSCULAS",
+  "case.lower": "minúsculas",
+  "case.capitalized": "Cada Palabra En Mayúscula",
+  "case.title": "Tipo Título",
+  "case.sentence": "Tipo oración",
+  "case.alternating": "aLtErNaDo",
+  "case.inverse": "InVeRtIdO",
+  "sample": "Ejemplo"
+}

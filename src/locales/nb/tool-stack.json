@@ -1,0 +1,26 @@
+{
+  "intro": "Klikk på et punkt for å se alle elementer som er stablet under det, fra øverst til nederst, og hvilket som faktisk mottar klikket — slik at du finner overlegget som fanger et klikk testen din forventer skal lande et annet sted.",
+  "empty": "Ingen punkt inspisert ennå.",
+  "intercepted": "Klikket lander på et ikke-interaktivt overlegg som {blocking} et klikkbart element under det — den vanlige årsaken til en «element click intercepted / not clickable at point»-feil. Elementet som fanger klikket, er merket {hit}.",
+  "blocking": "blokkerer",
+  "layerCount": {
+    "one": "{count} element ved ({x}, {y}), øverste først.",
+    "other": "{count} elementer ved ({x}, {y}), øverste først."
+  },
+  "rel.hit": "treff",
+  "rel.clickThrough": "klikk går gjennom",
+  "rel.blocked": "blokkert ✕",
+  "rel.below": "under",
+  "clickable": "klikkbart",
+  "quality.high": "høy",
+  "quality.medium": "middels",
+  "quality.low": "lav",
+  "strategy.formControl": "skjemakontroll",
+  "strategy.attr": "verdi",
+  "strategy.text": "tekst",
+  "strategy.linkText": "lenketekst",
+  "strategy.partialLinkText": "delvis lenketekst",
+  "strategy.css": "CSS-selektor",
+  "strategy.xpath": "XPath (relativ)",
+  "strategy.xpathAbsolute": "XPath (absolutt)"
+}

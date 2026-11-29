@@ -1,0 +1,19 @@
+{
+  "locale": "Lokalitet",
+  "regenerate": "Generer på nytt",
+  "phoneWithCode": "Telefon med landskode ({code})",
+  "randomNumberLength": "Lengde på tilfeldig tall",
+  "field.firstName": "Fornavn",
+  "field.lastName": "Etternavn",
+  "field.phone": "Telefon",
+  "field.address": "Adresse",
+  "field.city": "By",
+  "field.postalCode": "Postnummer",
+  "field.region": "Region / fylke",
+  "field.email": "E-post",
+  "field.dateOfBirth": "Fødselsdato",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Tilfeldig tall",
+  "phoneNoCode": "Uten kode",
+  "phoneWithCodeShort": "+Kode"
+}

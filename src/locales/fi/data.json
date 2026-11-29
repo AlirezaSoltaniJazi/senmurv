@@ -1,0 +1,19 @@
+{
+  "locale": "Kieliasetus",
+  "regenerate": "Luo uudelleen",
+  "phoneWithCode": "Puhelin maatunnuksella ({code})",
+  "randomNumberLength": "Satunnaisluvun pituus",
+  "field.firstName": "Etunimi",
+  "field.lastName": "Sukunimi",
+  "field.phone": "Puhelin",
+  "field.address": "Osoite",
+  "field.city": "Kaupunki",
+  "field.postalCode": "Postinumero",
+  "field.region": "Alue / maakunta",
+  "field.email": "Sähköposti",
+  "field.dateOfBirth": "Syntymäaika",
+  "field.uuid": "UUID",
+  "field.randomNumber": "Satunnaisluku",
+  "phoneNoCode": "Ei tunnusta",
+  "phoneWithCodeShort": "+Tunnus"
+}

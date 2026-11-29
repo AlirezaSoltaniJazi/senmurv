@@ -24,6 +24,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\" \"*.{json,md,yml,mjs}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\" \"*.{json,md,yml,mjs}\"",
     "typecheck": "tsc --noEmit",
+    "i18n:check": "node scripts/find-untranslated.mjs",
     "audit": "npm audit --omit=dev --audit-level=high",
     "prepare": "husky",
     "bump:patch": "node scripts/bump-version.mjs patch",

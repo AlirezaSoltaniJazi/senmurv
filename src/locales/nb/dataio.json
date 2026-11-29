@@ -1,0 +1,89 @@
+{
+  "kind.scripts": "Skript",
+  "kind.profiles": "Profiler",
+  "kind.queryParams": "Spørreparametere",
+  "kind.notes": "Notater",
+  "kind.checklists": "Mine oppgaver",
+  "kind.accounts": "Kontoer",
+  "intro": "Velg en datatype ovenfor, og eksporter deretter de avkryssede elementene (eller alt, hvis ingenting er krysset av) som en JSON-fil — eller importer en fil og se gjennom hva den inneholder før du bekrefter.",
+  "exportCount": "Eksporter ({count})",
+  "accountsNeedPin": "Angi en PIN-kode i Kontoer-fanen først for å eksportere eller importere kontoer.",
+  "pinPlaceholder": "Skriv inn PIN-koden din for å eksportere",
+  "pinAria": "PIN-kode for å eksportere kontoer",
+  "confirmExport": "Bekreft eksport",
+  "importHeading": { "one": "Importer {count} element", "other": "Importer {count} elementer" },
+  "importHint": "Alt som finnes i filen, er valgt som standard — fjern avkrysningen for alt nedenfor du ikke vil importere.",
+  "someExist": "Noen finnes allerede:",
+  "modeOption.overwrite": "Overskriv eksisterende",
+  "modeOption.keepBoth": "Behold begge",
+  "importDefaultPassword": "Importer også standardpassordet (overskriver det gjeldende)",
+  "selectGroup": "Velg/fjern valg for hele denne gruppen",
+  "exists": "finnes",
+  "importCount": "Importer {count}",
+  "accountsHint": "Kryss av for enkeltkontoer for å eksportere bare dem, eller for en gruppe for å velge alt i den — la alt være uavkrysset for å eksportere alt.",
+  "selectForExport": "Velg for eksport",
+  "selectFolderForExport": "Velg mappen og skriptene i den for eksport",
+  "selectGroupForExport": "Velg/fjern valg for hele denne gruppen for eksport",
+  "defaultGroup": "Standard",
+  "untitled": "(uten tittel)",
+  "profileLabel": "{name} ({target})",
+  "target.cookie": "Informasjonskapsel",
+  "target.local": "localStorage",
+  "target.session": "sessionStorage",
+  "empty.scripts": "Ingen lagrede skript ennå.",
+  "empty.profiles": "Ingen lagrede profiler ennå.",
+  "empty.queryParams": "Ingen lagrede sett med spørreparametere ennå.",
+  "empty.notes": "Ingen lagrede notater ennå.",
+  "empty.checklists": "Ingen lagrede oppgaver ennå.",
+  "empty.accounts": "Ingen lagrede kontoer ennå.",
+  "exported.scripts": {
+    "one": "Eksporterte {count} skript.",
+    "other": "Eksporterte {count} skript."
+  },
+  "exported.profiles": {
+    "one": "Eksporterte {count} profil.",
+    "other": "Eksporterte {count} profiler."
+  },
+  "exported.queryParams": {
+    "one": "Eksporterte {count} sett med spørreparametere.",
+    "other": "Eksporterte {count} sett med spørreparametere."
+  },
+  "exported.notes": {
+    "one": "Eksporterte {count} notat.",
+    "other": "Eksporterte {count} notater."
+  },
+  "exported.checklists": {
+    "one": "Eksporterte {count} sjekkliste.",
+    "other": "Eksporterte {count} sjekklister."
+  },
+  "exported.accounts": {
+    "one": "Eksporterte {count} konto.",
+    "other": "Eksporterte {count} kontoer."
+  },
+  "mode.overwrite": "overskriv",
+  "mode.keepBoth": "behold begge",
+  "imported.scripts": {
+    "one": "Importerte {count} skript ({mode}).",
+    "other": "Importerte {count} skript ({mode})."
+  },
+  "imported.profiles": {
+    "one": "Importerte {count} profil ({mode}).",
+    "other": "Importerte {count} profiler ({mode})."
+  },
+  "imported.queryParams": {
+    "one": "Importerte {count} sett med spørreparametere ({mode}).",
+    "other": "Importerte {count} sett med spørreparametere ({mode})."
+  },
+  "imported.notes": {
+    "one": "Importerte {count} notat ({mode}).",
+    "other": "Importerte {count} notater ({mode})."
+  },
+  "imported.checklists": {
+    "one": "Importerte {count} sjekkliste ({mode}).",
+    "other": "Importerte {count} sjekklister ({mode})."
+  },
+  "imported.accounts": {
+    "one": "Importerte {count} konto.",
+    "other": "Importerte {count} kontoer."
+  }
+}

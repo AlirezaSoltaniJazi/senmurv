@@ -19,6 +19,8 @@ export interface SearchEntry {
   readonly target: SearchTarget;
   readonly icon: string;
   readonly title: string;
+  /** The English title when the UI language differs — scored like a title, never shown. */
+  readonly titleEn?: string;
   /** Where it lives, shown as a badge: "Tab", "Tool", "Settings › Flow". */
   readonly context: string;
   /** One-line description shown under the title. */
@@ -32,6 +34,15 @@ export type SearchLookup = (ns: 'tabs' | 'tools' | 'settings' | 'search', key: s
 
 function englishLookup(ns: 'tabs' | 'tools' | 'settings' | 'search', key: string): string {
   return formatMessage('en', lookupMessage(EN_AS_CATALOG, ns, key));
+}
+
+function englishTitle(
+  shown: string,
+  ns: 'tabs' | 'tools' | 'settings',
+  key: string
+): { titleEn?: string } {
+  const en = englishLookup(ns, key);
+  return en === shown ? {} : { titleEn: en };
 }
 
 /**
@@ -53,6 +64,7 @@ export function buildSearchIndex(lookup: SearchLookup = englishLookup): SearchEn
     target: { kind: 'tab', tab: t.key },
     icon: t.icon,
     title: lookup('tabs', `${t.key}.label`),
+    ...englishTitle(lookup('tabs', `${t.key}.label`), 'tabs', `${t.key}.label`),
     context: lookup('search', 'kind.tab'),
     description: lookup('tabs', `${t.key}.summary`),
     keywords: `tab ${both('tabs', `${t.key}.label`)} ${both('tabs', `${t.key}.summary`)} ${both('tabs', `${t.key}.items`)}`,
@@ -62,6 +74,7 @@ export function buildSearchIndex(lookup: SearchLookup = englishLookup): SearchEn
     target: { kind: 'tool', tool: t.key },
     icon: t.icon,
     title: lookup('tools', `${t.key}.label`),
+    ...englishTitle(lookup('tools', `${t.key}.label`), 'tools', `${t.key}.label`),
     context: lookup('search', 'kind.tool'),
     description: lookup('tools', `${t.key}.blurb`),
     keywords: `tool tools ${both('tools', `${t.key}.label`)} ${both('tools', `${t.key}.blurb`)}`,
@@ -73,6 +86,7 @@ export function buildSearchIndex(lookup: SearchLookup = englishLookup): SearchEn
       target: { kind: 'setting', section: s.section, setting: s.id },
       icon: '⚙️',
       title: lookup('settings', `${s.id}.label`),
+      ...englishTitle(lookup('settings', `${s.id}.label`), 'settings', `${s.id}.label`),
       context: interpolate(lookup('search', 'kind.setting'), { section }),
       description: lookup('settings', `${s.id}.hint`),
       keywords: `setting settings preference ${both('settings', `section.${s.section}`)} ${both('settings', `${s.id}.label`)} ${both('settings', `${s.id}.hint`)}`,
@@ -105,29 +119,59 @@ const KIND_WORDS: Readonly<Record<string, SearchTarget['kind']>> = {
  * the score then favours title hits: exact title › title prefix › a title word
  * starting with a token › title substring › description-only.
  */
+/** Letters and digits in any script — Persian, Arabic, accented Latin alike. */
+const WORD_SPLIT = /[^\p{L}\p{N}]+/u;
+
+/** How well `tokens` hit one title: exact › prefix › word start › substring. */
+function titleScore(title: string, tokens: readonly string[], phrase: string): number {
+  if (title === phrase) return 1000;
+  let score = title.startsWith(phrase) ? 500 : 0;
+  const words = title.split(WORD_SPLIT).filter(Boolean);
+  for (const t of tokens) {
+    if (words.some((w) => w.startsWith(t))) score += 100;
+    else if (title.includes(t)) score += 50;
+  }
+  return score;
+}
+
+/**
+ * Relevance of `entry` for an already-tokenized query — 0 means no match.
+ * Every token must appear somewhere (title, context, description or keywords);
+ * the score then favours title hits: exact title › title prefix › a title word
+ * starting with a token › title substring › description-only. The English
+ * title of a translated entry counts as a title too, so "bypass" ranks the
+ * Bypass tool first even when the panel calls it "Omgå".
+ */
 export function scoreEntry(entry: SearchEntry, tokens: readonly string[]): number {
   if (tokens.length === 0) return 0;
   const title = entry.title.toLowerCase();
-  const haystack = `${title} ${entry.context.toLowerCase()} ${entry.description.toLowerCase()} ${entry.keywords}`;
+  const titleEn = entry.titleEn?.toLowerCase();
+  const description = entry.description.toLowerCase();
+  const haystack = `${title} ${titleEn ?? ''} ${entry.context.toLowerCase()} ${description} ${entry.keywords}`;
   if (!tokens.every((t) => haystack.includes(t))) return 0;
 
-  const phrase = tokens.join(' ');
-  if (title === phrase) return 1000;
-  let score = 0;
-  if (title.startsWith(phrase)) score += 500;
-  const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
   // A query made only of kind words ("tools") is a real search for those titles.
   const hasSubject = tokens.some((t) => KIND_WORDS[t] === undefined);
-  for (const t of tokens) {
-    const kind = KIND_WORDS[t];
-    if (hasSubject && kind !== undefined) {
-      score += kind === entry.target.kind ? 10 : 0;
-      continue;
+  const subject = hasSubject ? tokens.filter((t) => KIND_WORDS[t] === undefined) : tokens;
+  const phrase = tokens.join(' ');
+  const subjectPhrase = subject.join(' ');
+
+  let score = Math.max(
+    titleScore(title, subject, phrase === title ? phrase : subjectPhrase),
+    titleEn === undefined
+      ? 0
+      : titleScore(titleEn, subject, phrase === titleEn ? phrase : subjectPhrase)
+  );
+  if (score >= 1000) return 1000;
+  for (const t of subject) {
+    const inTitle = title.includes(t) || (titleEn?.includes(t) ?? false);
+    if (!inTitle) score += description.includes(t) ? 5 : 1;
+  }
+  if (hasSubject) {
+    for (const t of tokens) {
+      const kind = KIND_WORDS[t];
+      if (kind !== undefined) score += kind === entry.target.kind ? 10 : 0;
     }
-    if (titleWords.some((w) => w.startsWith(t))) score += 100;
-    else if (title.includes(t)) score += 50;
-    else if (entry.description.toLowerCase().includes(t)) score += 5;
-    else score += 1;
   }
   return score;
 }

@@ -1,0 +1,22 @@
+{
+  "intro": "Hold pekeren over tekst for å lese typografien og skriften som faktisk gjengis; klikk for å feste den.",
+  "nothingInspected": "Ingen tekst inspisert ennå.",
+  "locators": "Lokatorer",
+  "source.web": "nettskrift",
+  "source.local": "lokal / system",
+  "source.generic": "generisk reserve",
+  "source.unknown": "reserve (utilgjengelig)",
+  "copyName": "Kopier navn",
+  "fontFaceSrc": "@font-face src: {src}",
+  "row.stack": "skriftstabel",
+  "row.size": "størrelse",
+  "row.weight": "vekt",
+  "row.style": "stil",
+  "row.lineHeight": "linjehøyde",
+  "row.letterSpacing": "bokstavavstand",
+  "row.wordSpacing": "ordavstand",
+  "row.textTransform": "teksttransformasjon",
+  "row.fontVariant": "skriftvariant",
+  "row.colour": "farge",
+  "cssShorthand": "CSS-kortform"
+}
