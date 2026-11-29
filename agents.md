@@ -219,7 +219,7 @@ Every PR gets its labels and milestone **when it is opened**, not later. Pass th
 - **Milestone: the current major version**, `v` plus the major part of `version` in `package.json` (currently `v1`). A `release:major` PR uses the next major's milestone; create it if it's missing: `gh api repos/AlirezaSoltaniJazi/senmurv/milestones -f title=v2`.
 - Labels that don't exist yet are created with `gh label create`, not skipped.
 - `.github/dependabot.yml` labels Dependabot PRs. Add a `release:*` label only if merging one should publish.
-- Never merge PRs; the maintainer merges.
+- Merge a PR only when the maintainer asks, one release at a time: wait for the previous release run to finish, because it pushes a version-bump commit to `main`.
 
 ## Known Gotchas
 
