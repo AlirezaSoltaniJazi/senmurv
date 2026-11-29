@@ -40,6 +40,9 @@ import enToolStack from '@/locales/en/tool-stack.json';
 import enToolTaborder from '@/locales/en/tool-taborder.json';
 import enToolValidation from '@/locales/en/tool-validation.json';
 import enToolWebapi from '@/locales/en/tool-webapi.json';
+import enErrors from '@/locales/en/errors.json';
+import enErrorsImport from '@/locales/en/errors-import.json';
+import enPage from '@/locales/en/page.json';
 
 /**
  * The English catalogs — the source of truth for every key, statically bundled
@@ -87,6 +90,9 @@ export const EN_CATALOG = {
   'tool-taborder': enToolTaborder,
   'tool-validation': enToolValidation,
   'tool-webapi': enToolWebapi,
+  errors: enErrors,
+  'errors-import': enErrorsImport,
+  page: enPage,
 } as const;
 
 export type Namespace = keyof typeof EN_CATALOG;

@@ -156,7 +156,14 @@ export interface LocatorSet {
 }
 
 /** Standard fallible-operation result. */
-export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+/**
+ * A fallible result. A failure may carry a stable `code` (`<namespace>:<key>`)
+ * and `vars` so the panel can show it in the UI language — see shared/errors.ts.
+ * `error` is always the English text.
+ */
+export type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string; code?: string; vars?: Readonly<Record<string, string | number>> };
 
 // ---------------------------------------------------------------------------
 // In-page modes (picker, recorder, Tools tab)
@@ -805,7 +812,7 @@ export interface Note {
 }
 
 /** UI scale preset for the whole panel. */
-export type FontSize = 'small' | 'medium' | 'large' | 'xlarge';
+export type FontSize = 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
 
 /** Persisted user preferences. */
 export interface Prefs {
@@ -912,6 +919,12 @@ export interface Prefs {
   locatorAddedConfirmSeconds?: number;
   /** Side-panel UI language. Omitted → English. */
   language?: UiLanguage;
+  /**
+   * Stored-prefs format version, stamped by savePrefs. Lets getPrefs tell a
+   * value the user chose apart from an old default that was merely persisted
+   * (every save writes the whole object). Absent → version 1.
+   */
+  prefsVersion?: number;
 }
 
 // ---------------------------------------------------------------------------

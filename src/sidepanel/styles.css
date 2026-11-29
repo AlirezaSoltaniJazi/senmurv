@@ -32,6 +32,10 @@ body {
 }
 
 /* Font-size preference — scales the whole UI (Chromium `zoom`). Medium = 1. */
+.app.font-xsmall {
+  zoom: 0.8;
+}
+
 .app.font-small {
   zoom: 0.9;
 }

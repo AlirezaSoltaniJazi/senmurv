@@ -4,7 +4,8 @@ import { EN_AS_CATALOG, loadCatalog } from '@/shared/i18n/catalog';
 import type { Catalog } from '@/shared/i18n/catalog';
 import { DEFAULT_UI_LANGUAGE, intlLocaleFor, UI_LANGUAGE_INFO } from '@/shared/i18n/languages';
 import type { UiLanguage } from '@/shared/i18n/languages';
-import { I18nContext } from './i18n';
+import { setErrorLocalizer } from '@/shared/messages';
+import { I18nContext, localizeError } from './i18n';
 import type { I18nValue } from './i18n';
 
 /**
@@ -41,6 +42,14 @@ export function I18nProvider({
 
   // Direction and lang follow the language actually on screen, so an RTL
   // layout never pairs with still-English text (or the reverse).
+  // Coded failures from the service worker / content scripts are translated
+  // centrally (shared/messages.ts) with whatever catalog is on screen.
+  useEffect(() => {
+    const { language: lang, catalog } = loaded;
+    setErrorLocalizer((code, vars, english) => localizeError(lang, catalog, code, vars, english));
+    return () => setErrorLocalizer(null);
+  }, [loaded]);
+
   const shown = loaded.language;
   const dir = UI_LANGUAGE_INFO[shown].dir;
   useEffect(() => {

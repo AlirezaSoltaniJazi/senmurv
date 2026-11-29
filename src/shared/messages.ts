@@ -31,6 +31,7 @@ import type {
 } from '@/shared/types';
 import type { QueryParamSet } from '@/shared/tools/query-params';
 import type { Scorecard, ScorecardTemplate } from '@/shared/tools/scorecard';
+import { isCodedFailure } from '@/shared/errors';
 import type { RecordedStep } from '@/shared/workflow';
 
 /**
@@ -266,7 +267,34 @@ export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
 
 /** Send a typed message to the extension (service worker / other extension pages). */
 export async function sendRuntimeMessage<T = unknown>(message: RuntimeMessage): Promise<T> {
-  return browser.runtime.sendMessage(message) as Promise<T>;
+  return localizeResult(await browser.runtime.sendMessage(message)) as T;
+}
+
+/**
+ * Turns a coded failure (`code` = `<namespace>:<key>`, see shared/errors.ts)
+ * into text in the UI language. Registered by the side panel's I18nProvider;
+ * unset (service worker, content scripts, tests) → errors stay English.
+ */
+export type ErrorLocalizer = (
+  code: string,
+  vars: Readonly<Record<string, string | number>> | undefined,
+  english: string
+) => string;
+
+let errorLocalizer: ErrorLocalizer | null = null;
+
+export function setErrorLocalizer(localizer: ErrorLocalizer | null): void {
+  errorLocalizer = localizer;
+}
+
+/**
+ * Replace a coded failure's `error` with its translation, in one place, so
+ * every `setError(res.error)` in the panel shows the UI language without each
+ * call site knowing about i18n. Anything else passes through untouched.
+ */
+export function localizeResult<T>(response: T): T {
+  if (!errorLocalizer || !isCodedFailure(response)) return response;
+  return { ...response, error: errorLocalizer(response.code, response.vars, response.error) };
 }
 
 /** Send a typed message to a specific tab's content script. */
@@ -274,5 +302,5 @@ export async function sendTabMessage<T = unknown>(
   tabId: number,
   message: RuntimeMessage
 ): Promise<T> {
-  return browser.tabs.sendMessage(tabId, message) as Promise<T>;
+  return localizeResult(await browser.tabs.sendMessage(tabId, message)) as T;
 }

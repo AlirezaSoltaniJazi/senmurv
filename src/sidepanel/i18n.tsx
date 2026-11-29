@@ -1,6 +1,7 @@
 import { createContext, Fragment, useContext, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { EN_AS_CATALOG, lookupMessage } from '@/shared/i18n/catalog';
+import { EN_AS_CATALOG, lookupMessage, NAMESPACES } from '@/shared/i18n/catalog';
+import { parseErrorCode } from '@/shared/errors';
 import type { Catalog, MessageKey, Namespace } from '@/shared/i18n/catalog';
 import { formatMessage, splitPlaceholders } from '@/shared/i18n/format';
 import type { MessageVars } from '@/shared/i18n/format';
@@ -71,6 +72,40 @@ export function makeTranslator<N extends Namespace>(
     );
   };
   return t;
+}
+
+/**
+ * Text for a failure in the UI language: a coded one (`<namespace>:<key>`,
+ * shared/errors.ts) is translated, anything else keeps its English `error`.
+ * Runtime-message results are already localized centrally; use this for
+ * failures produced inside the panel (e.g. import-file parsing).
+ */
+export function useErrorText(): (failure: {
+  error: string;
+  code?: string;
+  vars?: MessageVars;
+}) => string {
+  const { language, catalog } = useI18n();
+  return useMemo(
+    () => (failure) => localizeError(language, catalog, failure.code, failure.vars, failure.error),
+    [language, catalog]
+  );
+}
+
+/** Translate a coded failure; unknown namespace/key → the English text. */
+export function localizeError(
+  language: UiLanguage,
+  catalog: Catalog,
+  code: string | undefined,
+  vars: MessageVars | undefined,
+  english: string
+): string {
+  if (!code) return english;
+  const parsed = parseErrorCode(code);
+  if (!parsed || !(NAMESPACES as string[]).includes(parsed.namespace)) return english;
+  const ns = parsed.namespace as Namespace;
+  const message = catalog[ns]?.[parsed.key] ?? EN_AS_CATALOG[ns]?.[parsed.key];
+  return message === undefined ? english : formatMessage(language, message, vars);
 }
 
 /** `const t = useT('data'); t('regenerate')` — the translator for one namespace. */

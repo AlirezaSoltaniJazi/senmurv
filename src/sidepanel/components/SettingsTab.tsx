@@ -105,7 +105,7 @@ interface Props {
   onFocusConsumed: () => void;
 }
 
-const FONT_SIZES: FontSize[] = ['small', 'medium', 'large', 'xlarge'];
+const FONT_SIZES: FontSize[] = ['xsmall', 'small', 'medium', 'large', 'xlarge'];
 
 /**
  * One setting's anchor: Search / Guide scroll to `[data-setting="<id>"]` and
