@@ -60,14 +60,38 @@ describe('promoteChangelog', () => {
   });
 
   it('uses a releases/tag link when prevVersion equals version (release current)', () => {
+    // First release of a version that has no section yet (e.g. the very first release).
+    const md = ['# Changelog', '', '## [Unreleased]', '', '- First thing.', ''].join('\n');
+    const out = promoteChangelog(md, {
+      version: '0.1.0',
+      date: '2026-07-22',
+      repoUrl: REPO,
+      prevVersion: '0.1.0',
+    });
+    expect(out).toContain('## [0.1.0] - 2026-07-22');
+    expect(out).toContain(`[0.1.0]: ${REPO}/releases/tag/v0.1.0`);
+    expect(out).not.toContain('compare/v0.1.0...v0.1.0');
+  });
+
+  it('returns the input unchanged when the version section already exists (re-run)', () => {
     const out = promoteChangelog(sample(), {
       version: '0.4.0',
       date: '2026-07-22',
       repoUrl: REPO,
       prevVersion: '0.4.0',
     });
-    expect(out).toContain(`[0.4.0]: ${REPO}/releases/tag/v0.4.0`);
-    expect(out).not.toContain('compare/v0.4.0...v0.4.0');
+    expect(out).toBe(sample());
+  });
+
+  it('does not treat a version as present when only a longer version matches', () => {
+    const md = sample().replace('## [0.4.0]', '## [0.4.10]');
+    const out = promoteChangelog(md, {
+      version: '0.4.1',
+      date: '2026-07-22',
+      repoUrl: REPO,
+      prevVersion: '0.4.0',
+    });
+    expect(out).toContain('## [0.4.1] - 2026-07-22');
   });
 
   it('returns the input unchanged when there is no [Unreleased] heading', () => {
