@@ -48,8 +48,11 @@ jobs:
       # On a pull_request event github.ref is the merge ref, so resolve the real
       # branch the bump commit + tag should land on.
       TARGET_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || github.ref_name }}
+      # Gate for the Chrome Web Store step. A step's own `env` is not visible to
+      # its `if`, so this must live at job level. Only a boolean is exposed here.
+      HAS_CWS_CONFIG: ${{ secrets.CWS_EXTENSION_ID != '' && secrets.CWS_PUBLISHER_ID != '' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || github.ref_name }}
           fetch-depth: 0
@@ -57,7 +60,7 @@ jobs:
           # not trigger other workflows, so we won't recurse into this one.
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -102,6 +105,12 @@ jobs:
         run: |
           set -euo pipefail
           version=$(node scripts/bump-version.mjs ${{ steps.params.outputs.bump }})
+          # Fail before anything is committed or pushed: a refused release must
+          # leave the branch untouched (checkout uses fetch-depth 0, so tags exist).
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::Tag v$version already exists — choose a version bump (patch/minor/major) or delete the tag."
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Releasing v$version"
 
@@ -139,16 +148,12 @@ jobs:
             git commit -m "chore: release v$version"
             git push origin "HEAD:${{ env.TARGET_BRANCH }}"
           fi
-          if git rev-parse "refs/tags/v$version" >/dev/null 2>&1; then
-            echo "::error::Tag v$version already exists — bump the version or delete the tag."
-            exit 1
-          fi
           git tag -a "v$version" -m "Release v$version"
           git push origin "v$version"
 
       - name: GitHub Release (notes from changelog)
         if: steps.notes.outputs.notes_file != ''
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: v${{ steps.bump.outputs.version }}
           name: v${{ steps.bump.outputs.version }}
@@ -157,7 +162,7 @@ jobs:
 
       - name: GitHub Release (generated notes fallback)
         if: steps.notes.outputs.notes_file == ''
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: v${{ steps.bump.outputs.version }}
           name: v${{ steps.bump.outputs.version }}
@@ -165,17 +170,18 @@ jobs:
           files: release/*.zip
 
       - name: Publish to Chrome Web Store
-        if: ${{ env.CWS_EXTENSION_ID != '' }}
+        if: ${{ env.HAS_CWS_CONFIG == 'true' }}
         env:
-          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
-          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
-          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
-          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          # chrome-webstore-upload-cli v4 reads credentials from these env vars
+          # only (secret flags were removed) and requires a publisher ID.
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
         run: |
-          npx --yes chrome-webstore-upload-cli@3 upload \
-            --source "release/senmurv-${{ steps.bump.outputs.version }}.zip" \
-            --extension-id "$CWS_EXTENSION_ID" \
-            --client-id "$CWS_CLIENT_ID" \
-            --client-secret "$CWS_CLIENT_SECRET" \
-            --refresh-token "$CWS_REFRESH_TOKEN" \
-            --auto-publish
+          # Pinned in devDependencies (lockfile) — this step holds the store
+          # credentials, so never fetch a floating version at publish time.
+          # No command = upload, then publish (replaces v3's --auto-publish).
+          npx --no-install chrome-webstore-upload \
+            --source "release/senmurv-${{ steps.bump.outputs.version }}.zip"

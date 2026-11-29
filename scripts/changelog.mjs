@@ -15,8 +15,9 @@ function normalizeRepoUrl(repoUrl) {
  * Promote `## [Unreleased]` to `## [version] - date`, re-seed an empty
  * `## [Unreleased]` above it, and maintain the bottom reference-link defs.
  *
- * Pure and idempotent-safe: if there is no `## [Unreleased]` heading the input
- * is returned unchanged.
+ * Pure and idempotent: the input is returned unchanged if there is no
+ * `## [Unreleased]` heading, or if `## [version]` already exists (re-running a
+ * release must not add a duplicate section or link).
  *
  * @param {string} md Current CHANGELOG.md content.
  * @param {object} opts
@@ -30,15 +31,14 @@ function normalizeRepoUrl(repoUrl) {
  */
 export function promoteChangelog(md, { version, date, repoUrl, prevVersion }) {
   if (!/^## \[Unreleased\]/m.test(md)) return md;
+  const escapedVersion = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp(`^## \\[${escapedVersion}\\]`, 'm').test(md)) return md;
 
   const base = normalizeRepoUrl(repoUrl);
 
   // Insert the released heading just below a freshly-emptied `## [Unreleased]`,
   // leaving the existing notes attached to the new version section.
-  let next = md.replace(
-    /^## \[Unreleased\]\n/m,
-    `## [Unreleased]\n\n## [${version}] - ${date}\n`
-  );
+  let next = md.replace(/^## \[Unreleased\]\n/m, `## [Unreleased]\n\n## [${version}] - ${date}\n`);
 
   const unreleasedLink = `[Unreleased]: ${base}/compare/v${version}...HEAD`;
   const versionLink =
