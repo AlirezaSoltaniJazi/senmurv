@@ -1,6 +1,8 @@
 import { PANEL_TABS } from '@/shared/panel-tabs';
 import type { PanelTabKey } from '@/shared/panel-tabs';
-import { SETTINGS, settingsSectionLabel } from '@/shared/settings-index';
+import { EN_AS_CATALOG, lookupMessage } from '@/shared/i18n/catalog';
+import { formatMessage, interpolate } from '@/shared/i18n/format';
+import { SETTINGS } from '@/shared/settings-index';
 import type { SettingId, SettingsSection } from '@/shared/settings-index';
 import { TOOLS } from '@/shared/tools';
 import type { ToolKey } from '@/shared/tools';
@@ -25,40 +27,57 @@ export interface SearchEntry {
   readonly keywords: string;
 }
 
+/** Translated text for one namespace/key (a list message comes back joined). */
+export type SearchLookup = (ns: 'tabs' | 'tools' | 'settings' | 'search', key: string) => string;
+
+function englishLookup(ns: 'tabs' | 'tools' | 'settings' | 'search', key: string): string {
+  return formatMessage('en', lookupMessage(EN_AS_CATALOG, ns, key));
+}
+
 /**
  * Every searchable thing in the panel — tabs (with their Guide bullets as
  * keywords), Tools, and Settings — built from the same registries the nav,
- * Tools launcher and Settings tab render from. The Search tab itself is left
- * out: it is where the user already is.
+ * Tools launcher and Settings tab render from. Titles and descriptions come
+ * from `lookup` (the UI language); the English text is always indexed too, so
+ * an English query still finds things in a translated panel. The Search tab
+ * itself is left out: it is where the user already is.
  */
-export function buildSearchIndex(): SearchEntry[] {
+export function buildSearchIndex(lookup: SearchLookup = englishLookup): SearchEntry[] {
+  const both = (ns: 'tabs' | 'tools' | 'settings', key: string): string => {
+    const own = lookup(ns, key);
+    const en = englishLookup(ns, key);
+    return (own === en ? own : `${own} ${en}`).toLowerCase();
+  };
   const tabs: SearchEntry[] = PANEL_TABS.filter((t) => t.key !== 'search').map((t) => ({
     id: `tab:${t.key}`,
     target: { kind: 'tab', tab: t.key },
     icon: t.icon,
-    title: t.label,
-    context: 'Tab',
-    description: t.summary,
-    keywords: `tab ${t.items.join(' ')}`.toLowerCase(),
+    title: lookup('tabs', `${t.key}.label`),
+    context: lookup('search', 'kind.tab'),
+    description: lookup('tabs', `${t.key}.summary`),
+    keywords: `tab ${both('tabs', `${t.key}.label`)} ${both('tabs', `${t.key}.summary`)} ${both('tabs', `${t.key}.items`)}`,
   }));
   const tools: SearchEntry[] = TOOLS.filter((t) => t.isReady).map((t) => ({
     id: `tool:${t.key}`,
     target: { kind: 'tool', tool: t.key },
     icon: t.icon,
-    title: t.label,
-    context: 'Tool',
-    description: t.blurb,
-    keywords: 'tool tools',
+    title: lookup('tools', `${t.key}.label`),
+    context: lookup('search', 'kind.tool'),
+    description: lookup('tools', `${t.key}.blurb`),
+    keywords: `tool tools ${both('tools', `${t.key}.label`)} ${both('tools', `${t.key}.blurb`)}`,
   }));
-  const settings: SearchEntry[] = Object.values(SETTINGS).map((s) => ({
-    id: `setting:${s.id}`,
-    target: { kind: 'setting', section: s.section, setting: s.id },
-    icon: '⚙️',
-    title: s.label,
-    context: `Settings › ${settingsSectionLabel(s.section)}`,
-    description: s.hint,
-    keywords: `setting settings preference ${settingsSectionLabel(s.section)}`.toLowerCase(),
-  }));
+  const settings: SearchEntry[] = Object.values(SETTINGS).map((s) => {
+    const section = lookup('settings', `section.${s.section}`);
+    return {
+      id: `setting:${s.id}`,
+      target: { kind: 'setting', section: s.section, setting: s.id },
+      icon: '⚙️',
+      title: lookup('settings', `${s.id}.label`),
+      context: interpolate(lookup('search', 'kind.setting'), { section }),
+      description: lookup('settings', `${s.id}.hint`),
+      keywords: `setting settings preference ${both('settings', `section.${s.section}`)} ${both('settings', `${s.id}.label`)} ${both('settings', `${s.id}.hint`)}`,
+    };
+  });
   return [...tabs, ...tools, ...settings];
 }
 

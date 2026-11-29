@@ -37,7 +37,10 @@ import {
 import { RANDOM_NUMBER_LENGTH_MAX, RANDOM_NUMBER_LENGTH_MIN } from '@/shared/faker-data';
 import { SETTINGS, SETTINGS_SECTIONS } from '@/shared/settings-index';
 import type { SettingId, SettingsSection } from '@/shared/settings-index';
+import { UI_LANGUAGE_INFO, UI_LANGUAGES, isUiLanguage } from '@/shared/i18n/languages';
+import type { UiLanguage } from '@/shared/i18n/languages';
 import type { FontSize } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 import { TagManager } from './TagManager';
 
 interface Props {
@@ -94,17 +97,15 @@ interface Props {
   /** Seconds the Locator tab's "Added!" confirmation stays visible. */
   locatorAddedConfirmSeconds: number;
   onLocatorAddedConfirmSecondsChange: (n: number) => void;
+  /** Side-panel UI language, and its setter (persists the pref). */
+  language: UiLanguage;
+  onLanguageChange: (language: UiLanguage) => void;
   /** A setting to open and highlight on mount (from Search / Guide), or null. */
   focusSetting: SettingId | null;
   onFocusConsumed: () => void;
 }
 
-const FONT_SIZES: { value: FontSize; label: string }[] = [
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-  { value: 'xlarge', label: 'X-Large' },
-];
+const FONT_SIZES: FontSize[] = ['small', 'medium', 'large', 'xlarge'];
 
 /**
  * One setting's anchor: Search / Guide scroll to `[data-setting="<id>"]` and
@@ -132,12 +133,12 @@ function NumberSetting({
   value: number;
   onChange: (n: number) => void;
 }): ReactElement {
-  const { label, hint } = SETTINGS[id];
+  const t = useT('settings');
   return (
     <SettingBlock id={id}>
       <div className="setting-row">
         <label className="setting-label" htmlFor={id}>
-          {label}
+          {t.dyn(`${id}.label`)}
         </label>
         <input
           id={id}
@@ -154,7 +155,7 @@ function NumberSetting({
           }}
         />
       </div>
-      <p className="hint">{hint}</p>
+      <p className="hint">{t.dyn(`${id}.hint`)}</p>
     </SettingBlock>
   );
 }
@@ -197,9 +198,12 @@ export function SettingsTab({
   onLoginPrefillDelaySecondsChange,
   locatorAddedConfirmSeconds,
   onLocatorAddedConfirmSecondsChange,
+  language,
+  onLanguageChange,
   focusSetting,
   onFocusConsumed,
 }: Props): ReactElement {
+  const t = useT('settings');
   // The slider sits at the manual scale when set, else the active preset's zoom.
   const sliderValue = fontScale ?? FONT_PRESET_ZOOM[fontSize];
   const [section, setSection] = useState<SettingsSection>(
@@ -243,28 +247,53 @@ export function SettingsTab({
             className={section === s.key ? 'chip active' : 'chip'}
             onClick={() => setSection(s.key)}
           >
-            {s.label}
+            {t.dyn(`section.${s.key}`)}
           </button>
         ))}
       </div>
 
       {section === 'appearance' && (
         <>
-          <h3 className="section-title">Appearance</h3>
+          <h3 className="section-title">{t('section.appearance')}</h3>
+          <SettingBlock id="language">
+            <div className="setting-row">
+              <label className="setting-label" htmlFor="language">
+                {t('language.label')}
+              </label>
+              <select
+                id="language"
+                className="name-input language-select"
+                value={language}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+                  if (isUiLanguage(e.target.value)) onLanguageChange(e.target.value);
+                }}
+              >
+                {UI_LANGUAGES.map((code) => {
+                  const info = UI_LANGUAGE_INFO[code];
+                  return (
+                    <option key={code} value={code} lang={code} dir={info.dir}>
+                      {code === 'en' ? info.nativeName : `${info.nativeName} — ${info.englishName}`}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+            <p className="hint">{t('language.hint')}</p>
+          </SettingBlock>
           <SettingBlock id="font-size">
             <div className="setting-row">
-              <span className="setting-label">{SETTINGS['font-size'].label}</span>
+              <span className="setting-label">{t('font-size.label')}</span>
               <div className="chips">
                 {FONT_SIZES.map((size) => (
                   <button
-                    key={size.value}
+                    key={size}
                     type="button"
                     className={
-                      fontScale === undefined && fontSize === size.value ? 'chip active' : 'chip'
+                      fontScale === undefined && fontSize === size ? 'chip active' : 'chip'
                     }
-                    onClick={() => onFontSizeChange(size.value)}
+                    onClick={() => onFontSizeChange(size)}
                   >
-                    {size.label}
+                    {t(`fontSize.${size}`)}
                   </button>
                 ))}
               </div>
@@ -272,7 +301,7 @@ export function SettingsTab({
           </SettingBlock>
           <SettingBlock id="font-scale">
             <div className="setting-row">
-              <span className="setting-label">{SETTINGS['font-scale'].label}</span>
+              <span className="setting-label">{t('font-scale.label')}</span>
               <input
                 className="font-scale"
                 type="range"
@@ -280,21 +309,21 @@ export function SettingsTab({
                 max={FONT_SCALE_MAX}
                 step={FONT_SCALE_STEP}
                 value={sliderValue}
-                aria-label="Fine-tune font scale"
+                aria-label={t('fineTuneAria')}
                 onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   onFontScaleChange(Number(e.target.value))
                 }
               />
               <span className="font-scale-value">{Math.round(sliderValue * 100)}%</span>
             </div>
-            <p className="hint">{SETTINGS['font-scale'].hint}</p>
+            <p className="hint">{t('font-scale.hint')}</p>
           </SettingBlock>
         </>
       )}
 
       {section === 'flow' && (
         <>
-          <h3 className="section-title">Flow</h3>
+          <h3 className="section-title">{t('section.flow')}</h3>
           <NumberSetting
             id="hud-seconds"
             min={HUD_SECONDS_MIN}
@@ -314,7 +343,7 @@ export function SettingsTab({
 
       {section === 'accounts' && (
         <>
-          <h3 className="section-title">Accounts</h3>
+          <h3 className="section-title">{t('section.accounts')}</h3>
           <NumberSetting
             id="account-tooltip-delay"
             min={ACCOUNT_TOOLTIP_DELAY_SECONDS_MIN}
@@ -355,7 +384,7 @@ export function SettingsTab({
 
       {section === 'tools' && (
         <>
-          <h3 className="section-title">Tools</h3>
+          <h3 className="section-title">{t('section.tools')}</h3>
           <NumberSetting
             id="max-pinned-tools"
             min={MAX_PINNED_TOOLS_MIN}
@@ -389,7 +418,7 @@ export function SettingsTab({
 
       {section === 'locator' && (
         <>
-          <h3 className="section-title">Locator</h3>
+          <h3 className="section-title">{t('section.locator')}</h3>
           <NumberSetting
             id="match-highlight-max"
             min={MATCH_HIGHLIGHT_MAX_MIN}
@@ -409,7 +438,7 @@ export function SettingsTab({
 
       {section === 'data' && (
         <>
-          <h3 className="section-title">Data</h3>
+          <h3 className="section-title">{t('section.data')}</h3>
           <NumberSetting
             id="random-number-length-default"
             min={RANDOM_NUMBER_LENGTH_MIN}
@@ -422,7 +451,7 @@ export function SettingsTab({
 
       {section === 'notes' && (
         <>
-          <h3 className="section-title">Notes</h3>
+          <h3 className="section-title">{t('section.notes')}</h3>
           <NumberSetting
             id="notes-autosave-ms"
             min={NOTES_AUTOSAVE_MS_MIN}
@@ -435,7 +464,7 @@ export function SettingsTab({
 
       {section === 'tags' && (
         <>
-          <h3 className="section-title">Track tags</h3>
+          <h3 className="section-title">{t('track-tags.label')}</h3>
           <SettingBlock id="track-tags">
             <TagManager tagColors={tagColors} onTagColorsChange={onTagColorsChange} />
           </SettingBlock>

@@ -1,5 +1,5 @@
 import type { Faker } from '@faker-js/faker';
-import { generatePhone, generatePhoneIntl, getFaker } from '@/shared/faker-data';
+import { generatePhone, generatePhoneIntl, getFaker, regionOf } from '@/shared/faker-data';
 import type { FieldType, FillInstruction, GeneratorId, Locale, PickedField } from '@/shared/types';
 import { newId } from '@/utils/id';
 
@@ -222,30 +222,6 @@ function emailValue(faker: Faker, genArg?: string, person?: PersonName): string 
   return `${parts.join('.')}.${faker.number.int({ min: 1, max: 999 })}@example.com`;
 }
 
-/**
- * A region / county name: prefer `county()`, then `state()`, then `city()`. faker
- * throws for a dataset a locale doesn't define, so each step is guarded and the
- * always-present `city()` guarantees a non-empty result for every locale.
- */
-function regionValue(faker: Faker): string {
-  const loc = faker.location as {
-    county?: () => string;
-    state?: () => string;
-    city: () => string;
-  };
-  try {
-    if (typeof loc.county === 'function') return loc.county();
-  } catch {
-    /* locale has no county data — try state */
-  }
-  try {
-    if (typeof loc.state === 'function') return loc.state();
-  } catch {
-    /* locale has no state data — fall back to city */
-  }
-  return loc.city();
-}
-
 /** Produce a concrete string value for a text-like generator (null for action generators). */
 export function generateValue(
   generator: GeneratorId,
@@ -278,7 +254,7 @@ export function generateValue(
     case 'postalCode':
       return faker.location.zipCode();
     case 'region':
-      return regionValue(faker);
+      return regionOf(faker, locale);
     case 'country':
       return faker.location.country();
     case 'company':

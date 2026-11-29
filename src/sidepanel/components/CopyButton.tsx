@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
+import { useT } from '@/sidepanel/i18n';
 
 interface Props {
   text: string;
@@ -12,7 +13,8 @@ interface Props {
   className?: string;
 }
 
-export function CopyButton({ text, label = 'Copy', className }: Props): ReactElement {
+export function CopyButton({ text, label, className }: Props): ReactElement {
+  const t = useT('common');
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -42,7 +44,7 @@ export function CopyButton({ text, label = 'Copy', className }: Props): ReactEle
       className={className ? `copy-btn ${className}` : 'copy-btn'}
       onClick={() => void copy()}
     >
-      {copied ? 'Copied' : label}
+      {copied ? t('copied') : (label ?? t('copy'))}
     </button>
   );
 }

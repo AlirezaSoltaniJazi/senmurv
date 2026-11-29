@@ -1,3 +1,4 @@
+import type { UiLanguage } from '@/shared/i18n/languages';
 import type { FRAMEWORKS, SUPPORTED_LOCALES } from '@/shared/constants';
 import type { ToolKey } from '@/shared/tools';
 
@@ -898,6 +899,8 @@ export interface Prefs {
    * Omitted → LOCATOR_ADDED_CONFIRM_SECONDS_DEFAULT applies.
    */
   locatorAddedConfirmSeconds?: number;
+  /** Side-panel UI language. Omitted → English. */
+  language?: UiLanguage;
 }
 
 // ---------------------------------------------------------------------------

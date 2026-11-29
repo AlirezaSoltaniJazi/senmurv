@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "QA-verktøysett i sidepanelet: generer testdata, finn elementlokatorer, ta opp og kjør sideskript, og før tid og oppgaver.",
+    "description": "Store listing / chrome://extensions description (max 132 chars)."
+  }
+}

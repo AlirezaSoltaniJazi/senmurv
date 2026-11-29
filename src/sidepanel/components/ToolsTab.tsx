@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { findTool, matchesToolQuery, TOOLS } from '@/shared/tools';
 import type { ToolKey } from '@/shared/tools';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { ToolShell } from './tools/ToolShell';
 import { A11yTool } from './tools/A11yTool';
 import { AssertTool } from './tools/AssertTool';
@@ -66,6 +67,8 @@ export function ToolsTab({
   siteDataConfirmSeconds,
 }: Props): ReactElement {
   const [query, setQuery] = useState('');
+  const t = useT('tools');
+  const { language } = useI18n();
 
   // Opening a tool, switching tools, or going back to the launcher should start
   // at the top — the panel otherwise keeps the previous scroll position.
@@ -74,28 +77,39 @@ export function ToolsTab({
   }, [tool]);
 
   if (tool === null) {
-    const shown = TOOLS.filter((t) => matchesToolQuery(t, query));
+    // Match the translated label/blurb, and the English one too (so "bypass"
+    // still finds the tool in a translated panel).
+    const shown = TOOLS.filter(
+      (tool) =>
+        matchesToolQuery(tool, query) ||
+        (language !== 'en' &&
+          matchesToolQuery(
+            { label: t.dyn(`${tool.key}.label`), blurb: t.dyn(`${tool.key}.blurb`) },
+            query
+          ))
+    );
     const atPinCap = pinnedTools.length >= maxPinnedTools;
     return (
       <div className="tab">
-        <p className="hint">Inspect and unblock the page. Pick a tool to start.</p>
+        <p className="hint">{t('ui.launcherHint')}</p>
 
         {pinnedTools.length > 0 && (
           <>
-            <h3 className="section-title">Pinned</h3>
+            <h3 className="section-title">{t('ui.pinned')}</h3>
             <div className="chips">
               {pinnedTools.map((key) => {
-                const t = findTool(key);
+                const pinnedTool = findTool(key);
+                const name = t.dyn(`${key}.label`);
                 return (
                   <Fragment key={key}>
                     <button type="button" className="chip" onClick={() => setTool(key)}>
-                      {t.icon} {t.label}
+                      {pinnedTool.icon} {name}
                     </button>
                     <button
                       type="button"
                       className="chip danger"
-                      title={`Unpin ${t.label}`}
-                      aria-label={`Unpin ${t.label}`}
+                      title={t('ui.unpin', { name })}
+                      aria-label={t('ui.unpin', { name })}
                       onClick={() => onTogglePin(key)}
                     >
                       ✕
@@ -110,40 +124,41 @@ export function ToolsTab({
         <div className="row">
           <input
             className="name-input"
-            placeholder="Search tools"
-            aria-label="Search tools"
+            placeholder={t('ui.searchPlaceholder')}
+            aria-label={t('ui.searchPlaceholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
         {shown.length === 0 ? (
-          <p className="hint">No tool matches that search.</p>
+          <p className="hint">{t('ui.noMatch')}</p>
         ) : (
           <ul className="tool-list">
-            {shown.map((t) => {
-              const pinned = pinnedTools.includes(t.key);
+            {shown.map((tool) => {
+              const pinned = pinnedTools.includes(tool.key);
+              const name = t.dyn(`${tool.key}.label`);
               return (
-                <li key={t.key} className="tool-row-wrap">
-                  <button type="button" className="tool-row" onClick={() => setTool(t.key)}>
+                <li key={tool.key} className="tool-row-wrap">
+                  <button type="button" className="tool-row" onClick={() => setTool(tool.key)}>
                     <span className="tool-row-name">
-                      {t.icon} {t.label}
+                      {tool.icon} {name}
                     </span>
-                    <span className="tool-row-blurb">{t.blurb}</span>
+                    <span className="tool-row-blurb">{t.dyn(`${tool.key}.blurb`)}</span>
                   </button>
                   <button
                     type="button"
                     className={pinned ? 'icon-btn pin-btn pinned' : 'icon-btn pin-btn'}
                     title={
                       pinned
-                        ? `Unpin ${t.label}`
+                        ? t('ui.unpin', { name })
                         : atPinCap
-                          ? `Up to ${maxPinnedTools} pinned tools — unpin one first`
-                          : `Pin ${t.label}`
+                          ? t('ui.pinCap', { max: maxPinnedTools })
+                          : t('ui.pin', { name })
                     }
-                    aria-label={pinned ? `Unpin ${t.label}` : `Pin ${t.label}`}
+                    aria-label={pinned ? t('ui.unpin', { name }) : t('ui.pin', { name })}
                     aria-pressed={pinned}
                     disabled={!pinned && atPinCap}
-                    onClick={() => onTogglePin(t.key)}
+                    onClick={() => onTogglePin(tool.key)}
                   >
                     {pinned ? '★' : '☆'}
                   </button>

@@ -4,6 +4,7 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import type { ToolDescriptor } from '@/shared/tools';
 import type { Result } from '@/shared/types';
+import { useT } from '@/sidepanel/i18n';
 
 interface Props {
   tool: ToolDescriptor;
@@ -21,6 +22,7 @@ type Probe = { status: 'checking' } | { status: 'ok' } | { status: 'error'; mess
  * panel all unmount this component, so a mode can never be left running.
  */
 export function ToolShell({ tool, onBack, children }: Props): ReactElement {
+  const t = useT('tools');
   const [probe, setProbe] = useState<Probe>(() =>
     tool.requiresPage ? { status: 'checking' } : { status: 'ok' }
   );
@@ -54,21 +56,17 @@ export function ToolShell({ tool, onBack, children }: Props): ReactElement {
     <>
       <div className="row">
         <button type="button" onClick={onBack}>
-          ← Tools
+          {t('ui.back')}
         </button>
       </div>
       <h2 className="section-title">
-        {tool.icon} {tool.label}
+        {tool.icon} {t.dyn(`${tool.key}.label`)}
       </h2>
-      <p className="hint">{tool.blurb}</p>
-      {probe.status === 'checking' && <p className="hint">Checking the page…</p>}
+      <p className="hint">{t.dyn(`${tool.key}.blurb`)}</p>
+      {probe.status === 'checking' && <p className="hint">{t('ui.checking')}</p>}
       {probe.status === 'error' && <p className="error">{probe.message}</p>}
       {probe.status === 'ok' &&
-        (tool.isReady ? (
-          children
-        ) : (
-          <p className="hint">Not built yet — coming in a later release.</p>
-        ))}
+        (tool.isReady ? children : <p className="hint">{t('ui.notBuilt')}</p>)}
     </>
   );
 }

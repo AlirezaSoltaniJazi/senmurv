@@ -1,0 +1,114 @@
+{
+  "data.label": "Data",
+  "data.summary": "Realistic, locale-aware test data you can copy straight into a form.",
+  "data.items": [
+    "First / last name, email, phone, address, postal code, region/county and date of birth.",
+    "Switch country/locale; the data follows its formats (phone, postcode, region).",
+    "Toggle the phone country code on or off.",
+    "Random number with a configurable digit count (default set in Settings › Data).",
+    "Copy any single field, or Regenerate for a fresh person."
+  ],
+  "locator.label": "Locator",
+  "locator.summary": "Pick an element on the page and get ranked, copy-ready locators.",
+  "locator.items": [
+    "Pick an element: hover highlights it, click captures it.",
+    "Locators ranked data-testid › id › role + name › CSS › XPath, each with a live match count.",
+    "Copy-ready snippets for Playwright, WebdriverIO, Cypress, Selenium and Robot Framework.",
+    "Test a locator: paste any CSS/XPath to count its matches and highlight every one.",
+    "Add a tested locator to an Accounts draft, or apply it to a saved account."
+  ],
+  "recorder.label": "Recorder",
+  "recorder.summary": "Record or build a flow of steps, then replay it on the page.",
+  "recorder.items": [
+    "Record clicks, inputs and selects into an editable step list, or add steps by hand.",
+    "Steps: click (text or selector), fill, select, checkbox, radio, wait, wait-for-element, press key, run JS.",
+    "Run, Run from any step, or Stop; an on-page popup marks each step ok / failed.",
+    "Save the flow to Scripts, copy it as a script, or export it as a framework spec.",
+    "Ad-hoc Insert: pick many form fields at once to fill live or add as steps."
+  ],
+  "scripts.label": "Scripts",
+  "scripts.summary": "A bookmarklet manager: save, organise and run your own JavaScript in the page.",
+  "scripts.items": [
+    "Save, edit and format scripts; group them into folders by drag and drop.",
+    "Import javascript: bookmarklets and decode them back to readable code.",
+    "Run a script in the page (MAIN world), optionally under an emulated region.",
+    "Saved Recorder flows run with your current Flow timing settings.",
+    "Customize a saved flow or fill script back in the Recorder."
+  ],
+  "accounts.label": "Accounts",
+  "accounts.summary": "Saved site logins with one-click sign-in; passwords encrypted with your PIN.",
+  "accounts.items": [
+    "Save address, username, password and the locators for each login field and button.",
+    "One-click Log in: navigate, fill and submit for you.",
+    "Passwords are encrypted with a 6–15 digit PIN that is never stored; stay unlocked for a set time.",
+    "Default password, groups (rename / reorder), duplicate, and a hover description.",
+    "Change PIN at any time."
+  ],
+  "tools.label": "Tools",
+  "tools.summary": "Page-inspection and utility tools, from Bypass to a JWT decoder.",
+  "tools.items": [
+    "Pick a tool from the launcher, or search it by name.",
+    "Pin your favourite tools to the top (cap set in Settings › Tools).",
+    "Every tool states its own limits under its title.",
+    "See the Tools section of this guide for the full list."
+  ],
+  "cookies.label": "Cookies",
+  "cookies.summary": "View and edit the current site's cookies, including HttpOnly ones.",
+  "cookies.items": [
+    "List, edit, add and delete cookies for the current site.",
+    "Save value profiles for values you switch between often, and apply one in a click.",
+    "Optionally reload the page after a change so the site picks it up."
+  ],
+  "storage.label": "Storage",
+  "storage.summary": "View and edit the site's localStorage and sessionStorage.",
+  "storage.items": [
+    "List, edit, add and delete localStorage / sessionStorage entries.",
+    "Value profiles, the same as in Cookies.",
+    "Optionally reload the page after a change."
+  ],
+  "track.label": "Track",
+  "track.summary": "A tagged stopwatch for logging time on QA work.",
+  "track.items": [
+    "Start a task with a title and tag; pause, resume or stop. Several timers can run at once.",
+    "History as a List (grouped by day with totals) or a Calendar.",
+    "Edit or delete entries, and re-run a stopped task.",
+    "Tag colours and names are managed in Settings › Track Tags."
+  ],
+  "mytasks.label": "My Tasks",
+  "mytasks.summary": "Checklist tasks with subtasks, completion % and deadlines.",
+  "mytasks.items": [
+    "Tasks with a subtask checklist and per-task / overall completion %.",
+    "An exact deadline with a days-remaining badge.",
+    "Start a task or subtask to begin timing it in Track."
+  ],
+  "notes.label": "Notes",
+  "notes.summary": "Quick free-form notes, newest first.",
+  "notes.items": [
+    "Optional title plus body.",
+    "Drafts autosave after a short idle delay (Settings › Notes)."
+  ],
+  "settings.label": "Settings",
+  "settings.summary": "Panel appearance, timings and caps for every feature.",
+  "settings.items": [
+    "Font size presets and a fine-tune slider.",
+    "Flow timings, Accounts login timings, Tools and Locator caps, Data defaults.",
+    "See the Settings section of this guide for every option."
+  ],
+  "dataio.label": "Export/Import",
+  "dataio.summary": "Back up or move your data between browsers as JSON.",
+  "dataio.items": [
+    "Export or import Scripts (with folders), value profiles, query-param sets, Notes, My Tasks and Accounts.",
+    "Choose individual items, and Overwrite or Keep both on a conflict.",
+    "Accounts export re-asks for your PIN; importing accounts needs a PIN to be set."
+  ],
+  "search.label": "Search",
+  "search.summary": "Find any tab, tool or setting and jump straight to it.",
+  "search.items": [
+    "Type a name or what you want to do, e.g. \"bypass\", \"jwt\", \"timeout\".",
+    "Click a result (or use ↑ ↓ and Enter) to open it.",
+    "Open it from anywhere with the 🔍 header button or Ctrl/⌘ + K."
+  ],
+  "guide.label": "Guide",
+  "guide.summary": "What every tab, tool and setting does.",
+  "guide.items": ["This page. Each entry has an Open button that takes you there."]
+}

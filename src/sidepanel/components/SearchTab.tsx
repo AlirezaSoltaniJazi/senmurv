@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactElement } from 'react';
-import { searchPanel } from '@/shared/search';
+import { lookupMessage } from '@/shared/i18n/catalog';
+import { formatMessage } from '@/shared/i18n/format';
+import { buildSearchIndex, searchPanel } from '@/shared/search';
 import type { SearchTarget } from '@/shared/search';
+import { useI18n, useT } from '@/sidepanel/i18n';
 
 interface Props {
   /** Open what a result points at (switch tab / open tool / focus setting). */
   onNavigate: (target: SearchTarget) => void;
 }
-
-const EXAMPLES = ['bypass', 'jwt', 'timeout', 'cookie', 'export', 'random number'];
 
 /** Global search over every tab, tool and setting; Enter or click jumps there. */
 export function SearchTab({ onNavigate }: Props): ReactElement {
@@ -16,7 +17,15 @@ export function SearchTab({ onNavigate }: Props): ReactElement {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const results = searchPanel(query);
+  const t = useT('search');
+  const { language, catalog } = useI18n();
+  // The index is rebuilt per language: titles/descriptions in the UI language,
+  // with the English text kept as hidden keywords.
+  const index = useMemo(
+    () => buildSearchIndex((ns, key) => formatMessage(language, lookupMessage(catalog, ns, key))),
+    [language, catalog]
+  );
+  const results = searchPanel(query, index);
 
   // Opening the tab (header 🔍, Ctrl/⌘+K, nav) lands the caret in the box.
   useEffect(() => {
@@ -60,8 +69,8 @@ export function SearchTab({ onNavigate }: Props): ReactElement {
         ref={inputRef}
         className="name-input search-input"
         type="search"
-        placeholder="Search tabs, tools and settings…"
-        aria-label="Search tabs, tools and settings"
+        placeholder={t('placeholder')}
+        aria-label={t('placeholder')}
         aria-controls="search-results"
         value={query}
         onChange={(e) => changeQuery(e.target.value)}
@@ -71,12 +80,19 @@ export function SearchTab({ onNavigate }: Props): ReactElement {
       {query.trim() === '' ? (
         <>
           <p className="hint">
-            Find any tab, tool or setting and jump straight to it. Use <kbd>↑</kbd> <kbd>↓</kbd> and{' '}
-            <kbd>Enter</kbd>, or click a result. Open search from anywhere with <kbd>Ctrl</kbd>/
-            <kbd>⌘</kbd> + <kbd>K</kbd>.
+            {t.rich('intro', {
+              up: <kbd>↑</kbd>,
+              down: <kbd>↓</kbd>,
+              enter: <kbd>Enter</kbd>,
+              shortcut: (
+                <>
+                  <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>
+                </>
+              ),
+            })}
           </p>
           <div className="chips">
-            {EXAMPLES.map((ex) => (
+            {t.list('examples').map((ex) => (
               <button key={ex} type="button" className="chip" onClick={() => changeQuery(ex)}>
                 {ex}
               </button>
@@ -84,11 +100,11 @@ export function SearchTab({ onNavigate }: Props): ReactElement {
           </div>
         </>
       ) : results.length === 0 ? (
-        <p className="hint">Nothing matches “{query.trim()}”.</p>
+        <p className="hint">{t('noMatch', { query: query.trim() })}</p>
       ) : (
         <>
           <p className="hint" aria-live="polite">
-            {results.length} result{results.length === 1 ? '' : 's'}
+            {t('results', { count: results.length })}
           </p>
           <ul className="tool-list" id="search-results" ref={listRef}>
             {results.map((r, i) => (

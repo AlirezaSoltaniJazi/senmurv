@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { DEFAULT_LOCALE, LOCALE_LABELS, SUPPORTED_LOCALES } from '@/shared/constants';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/shared/constants';
 import {
   DIAL_CODES,
   ensureFaker,
@@ -8,22 +8,25 @@ import {
   RANDOM_NUMBER_LENGTH_MAX,
   RANDOM_NUMBER_LENGTH_MIN,
 } from '@/shared/faker-data';
+import { localeCountryName } from '@/shared/i18n/country-names';
 import type { GeneratedData, Locale } from '@/shared/types';
+import { useI18n, useT } from '@/sidepanel/i18n';
 import { CopyButton } from './CopyButton';
 import { IconActionButton } from './IconActionButton';
 
-const FIELDS: { key: keyof GeneratedData; label: string }[] = [
-  { key: 'firstName', label: 'First name' },
-  { key: 'lastName', label: 'Last name' },
-  { key: 'phone', label: 'Phone' },
-  { key: 'address', label: 'Address' },
-  { key: 'city', label: 'City' },
-  { key: 'postalCode', label: 'Postal code' },
-  { key: 'region', label: 'Region / County' },
-  { key: 'email', label: 'Email' },
-  { key: 'dateOfBirth', label: 'Date of birth' },
-  { key: 'uuid', label: 'UUID' },
-  { key: 'randomNumber', label: 'Random number' },
+// Display order; each label is `field.<key>` in the `data` catalog.
+const FIELDS: (keyof GeneratedData & string)[] = [
+  'firstName',
+  'lastName',
+  'phone',
+  'address',
+  'city',
+  'postalCode',
+  'region',
+  'email',
+  'dateOfBirth',
+  'uuid',
+  'randomNumber',
 ];
 
 interface Props {
@@ -32,6 +35,8 @@ interface Props {
 }
 
 export function GenerateDataTab({ randomNumberLengthDefault }: Props): ReactElement {
+  const t = useT('data');
+  const { language } = useI18n();
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const [phoneWithCode, setPhoneWithCode] = useState(true);
   const [randomNumberLength, setRandomNumberLength] = useState(randomNumberLengthDefault);
@@ -94,7 +99,7 @@ export function GenerateDataTab({ randomNumberLengthDefault }: Props): ReactElem
     <div className="tab">
       <div className="row">
         <label className="field-label" htmlFor="locale-select">
-          Locale
+          {t('locale')}
         </label>
         <select
           id="locale-select"
@@ -106,13 +111,13 @@ export function GenerateDataTab({ randomNumberLengthDefault }: Props): ReactElem
         >
           {SUPPORTED_LOCALES.map((l) => (
             <option key={l} value={l}>
-              {LOCALE_LABELS[l] ?? l}
+              {localeCountryName(l, language)}
             </option>
           ))}
         </select>
         <IconActionButton
           icon="↻"
-          label="Regenerate"
+          label={t('regenerate')}
           className="primary"
           onClick={() => regenerate()}
         />
@@ -126,10 +131,10 @@ export function GenerateDataTab({ randomNumberLengthDefault }: Props): ReactElem
             regenerate(locale, e.target.checked);
           }}
         />
-        Phone with country code ({DIAL_CODES[locale]})
+        {t('phoneWithCode', { code: DIAL_CODES[locale] })}
       </label>
       <label className="checkbox-inline">
-        Random number length
+        {t('randomNumberLength')}
         <input
           type="number"
           className="name-input genarg-num"
@@ -141,16 +146,22 @@ export function GenerateDataTab({ randomNumberLengthDefault }: Props): ReactElem
       </label>
 
       <ul className="data-list">
-        {FIELDS.map((f) => {
-          const value = data?.[f.key] ?? '';
+        {FIELDS.map((key) => {
+          const value = data?.[key] ?? '';
           return (
-            <li key={f.key} className="data-row">
-              <span className="data-key">{f.label}</span>
-              <span className="data-value">{value || '…'}</span>
+            <li key={key} className="data-row">
+              <span className="data-key">{t.dyn(`field.${key}`)}</span>
+              {/* dir="auto": a Persian value reads right-to-left even in an English panel. */}
+              <span className="data-value" dir="auto">
+                {value || '…'}
+              </span>
               <div className="copy-group">
                 <CopyButton text={value} />
-                {f.key === 'phone' && data && (
-                  <CopyButton text={data.phoneAlt} label={phoneWithCode ? 'No code' : '+Code'} />
+                {key === 'phone' && data && (
+                  <CopyButton
+                    text={data.phoneAlt}
+                    label={phoneWithCode ? t('phoneNoCode') : t('phoneWithCodeShort')}
+                  />
                 )}
               </div>
             </li>

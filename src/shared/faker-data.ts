@@ -8,6 +8,7 @@ import type { GeneratedData, Locale } from '@/shared/types';
 const LOADERS: Record<Locale, () => Promise<{ faker: Faker }>> = {
   en_GB: () => import('@faker-js/faker/locale/en_GB'),
   en_US: () => import('@faker-js/faker/locale/en_US'),
+  fa: () => import('@faker-js/faker/locale/fa'),
   pt_PT: () => import('@faker-js/faker/locale/pt_PT'),
   nl_BE: () => import('@faker-js/faker/locale/nl_BE'),
   nl: () => import('@faker-js/faker/locale/nl'),
@@ -54,6 +55,7 @@ export function getFaker(locale: Locale = DEFAULT_LOCALE): Faker {
 export const DIAL_CODES: Record<Locale, string> = {
   en_GB: '+44',
   en_US: '+1',
+  fa: '+98',
   pt_PT: '+351',
   nl_BE: '+32',
   nl: '+31',
@@ -89,6 +91,41 @@ interface MobilePlan {
 const MOBILE_PLANS: Record<Locale, MobilePlan | MobilePlan[]> = {
   en_GB: { prefixes: ['074', '075', '077', '078', '079'], length: 11 },
   en_US: { prefixes: [], length: 10 }, // special-cased in nationalMobile()
+  // Iran: 09xx mobile blocks (MCI 091x/099x, Irancell 093x/090x, RighTel 092x), 11 digits.
+  fa: {
+    prefixes: [
+      '0901',
+      '0902',
+      '0903',
+      '0905',
+      '0910',
+      '0911',
+      '0912',
+      '0913',
+      '0914',
+      '0915',
+      '0916',
+      '0917',
+      '0918',
+      '0919',
+      '0920',
+      '0921',
+      '0922',
+      '0930',
+      '0933',
+      '0935',
+      '0936',
+      '0937',
+      '0938',
+      '0939',
+      '0990',
+      '0991',
+      '0992',
+      '0993',
+      '0994',
+    ],
+    length: 11,
+  },
   pt_PT: { prefixes: ['91', '92', '93', '96'], length: 9 },
   nl_BE: {
     prefixes: ['0470', '0472', '0473', '0474', '0475', '0476', '0477', '0478', '0479'],
@@ -179,18 +216,35 @@ export function generatePhoneIntl(locale: Locale): string {
 }
 
 /**
- * A region / county name: prefer `county()`, then `state()`, then `city()`. faker
- * throws for a dataset a locale doesn't define, so each step is guarded and the
- * always-present `city()` guarantees a non-empty result for every locale.
+ * Locales whose OWN faker data defines counties. Every other locale inherits
+ * faker's English county list through its fallback chain — so `county()` there
+ * returned "Lancashire" for Portugal or "Perry County" for Germany — and must
+ * use its own `state()` (province / region / Land) instead.
  */
-function regionOf(faker: Faker): string {
+const LOCALES_WITH_COUNTIES: ReadonlySet<Locale> = new Set<Locale>([
+  'en_GB',
+  'en_US',
+  'es',
+  'nb_NO',
+  'sv',
+]);
+
+/**
+ * A region / county name: `county()` where the locale has its own county data,
+ * else `state()`, else `city()`. faker throws for a dataset a locale doesn't
+ * define, so each step is guarded and the always-present `city()` guarantees a
+ * non-empty result for every locale.
+ */
+export function regionOf(faker: Faker, locale: Locale): string {
   const loc = faker.location as {
     county?: () => string;
     state?: () => string;
     city: () => string;
   };
   try {
-    if (typeof loc.county === 'function') return loc.county();
+    if (LOCALES_WITH_COUNTIES.has(locale) && typeof loc.county === 'function') {
+      return loc.county();
+    }
   } catch {
     /* locale has no county data — try state */
   }
@@ -251,7 +305,7 @@ export function generateTestData(
     address: faker.location.streetAddress(),
     city: faker.location.city(),
     postalCode: faker.location.zipCode(),
-    region: regionOf(faker),
+    region: regionOf(faker, locale),
     email: faker.internet.email({ firstName, lastName }),
     dateOfBirth: faker.date.birthdate().toLocaleDateString('en-GB'),
     uuid: faker.string.uuid(),

@@ -52,6 +52,7 @@ import {
   RANDOM_NUMBER_LENGTH_MAX,
   RANDOM_NUMBER_LENGTH_MIN,
 } from '@/shared/faker-data';
+import { isUiLanguage } from '@/shared/i18n/languages';
 import { TAG_COLOR_COUNT } from '@/shared/tasks';
 import type { ToolKey } from '@/shared/tools';
 import type {
@@ -770,6 +771,7 @@ export async function getPrefs(): Promise<Prefs> {
   if (typeof v.autoReloadOnChange === 'boolean') prefs.autoReloadOnChange = v.autoReloadOnChange;
   const pinnedTools = readPinnedTools(v.pinnedTools, maxPinnedTools);
   if (pinnedTools) prefs.pinnedTools = pinnedTools;
+  if (isUiLanguage(v.language) && v.language !== 'en') prefs.language = v.language;
   return prefs;
 }
 

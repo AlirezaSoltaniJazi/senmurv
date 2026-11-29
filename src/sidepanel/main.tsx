@@ -2,7 +2,15 @@ import type { Runtime } from 'webextension-polyfill';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { browser } from '@/shared/browser-api';
+import { MESSAGE_TYPES } from '@/shared/constants';
+import { loadCatalog } from '@/shared/i18n/catalog';
+import type { Catalog } from '@/shared/i18n/catalog';
+import { DEFAULT_UI_LANGUAGE } from '@/shared/i18n/languages';
+import type { UiLanguage } from '@/shared/i18n/languages';
+import { sendRuntimeMessage } from '@/shared/messages';
+import type { Prefs, Result } from '@/shared/types';
 import { App } from './App';
+import { I18nProvider } from './I18nProvider';
 import './styles.css';
 
 // Long-lived port so the service worker can detect when this panel closes and
@@ -42,11 +50,30 @@ function connectLifecyclePort(): void {
 
 connectLifecyclePort();
 
+/**
+ * The saved UI language, resolved BEFORE the first render (and its catalog
+ * pre-warmed) so a Persian/Arabic user never sees an English, left-to-right
+ * flash. Any failure falls back to English.
+ */
+async function savedLanguage(): Promise<{ language: UiLanguage; catalog: Catalog }> {
+  try {
+    const res = await sendRuntimeMessage<Result<Prefs>>({ type: MESSAGE_TYPES.GET_PREFS });
+    const language = res.ok ? (res.value.language ?? DEFAULT_UI_LANGUAGE) : DEFAULT_UI_LANGUAGE;
+    return { language, catalog: await loadCatalog(language) };
+  } catch {
+    return { language: DEFAULT_UI_LANGUAGE, catalog: await loadCatalog(DEFAULT_UI_LANGUAGE) };
+  }
+}
+
 const container = document.getElementById('root');
 if (container) {
-  createRoot(container).render(
-    <StrictMode>
-      <App />
-    </StrictMode>
-  );
+  void savedLanguage().then(({ language, catalog }) => {
+    createRoot(container).render(
+      <StrictMode>
+        <I18nProvider initialLanguage={language} initialCatalog={catalog}>
+          <App />
+        </I18nProvider>
+      </StrictMode>
+    );
+  });
 }

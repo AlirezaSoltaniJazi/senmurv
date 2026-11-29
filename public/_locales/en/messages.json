@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "QA side-panel toolkit: generate test data, find element locators, record & run page scripts, and track time & tasks.",
+    "description": "Store listing / chrome://extensions description (max 132 chars)."
+  }
+}
