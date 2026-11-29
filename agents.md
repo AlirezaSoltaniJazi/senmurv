@@ -211,7 +211,9 @@ Never use deep relative paths (`../../`) — always use `@/` aliases.
 - **English is the source of truth and the fallback.** A new key only needs English to ship; `tests/shared/i18n.test.ts` fails until every other language has the same keys and placeholders, so add translations in the same PR.
 - **Registries read their English from the catalogs** (`TOOLS`, `PANEL_TABS`, `SETTINGS`); the UI translates by key (`t.dyn(\`${key}.label\`)`), so `tool.label` etc. are English-only.
 - **RTL (Persian, Arabic):** `<html dir>` follows the language. Use logical CSS properties only (`margin-inline-start`, never `margin-left`); code/selectors stay LTR via the `[dir='rtl']` rules at the end of `styles.css`.
-- **Out of scope (English only):** service-worker error strings, the in-page overlay/HUD (`src/content/*`), generated scripts/specs, and export file contents.
+- **Errors are coded, not strings.** A failure that can reach the panel is built with `failureFactory(<namespace>, EN)` (`src/shared/errors.ts`): English `error` + `code` `<namespace>:<key>` + `vars`. The panel translates coded failures centrally in `sendRuntimeMessage`/`sendTabMessage`; use `useErrorText()` for failures produced inside the panel. Never compare `res.error` text — compare `res.code`.
+- **Text drawn on the page** (recording badge, overlay labels, flow HUD) is passed in by the panel (`usePageText`, `buildWorkflowScript({ text })`, `withFlowText`) — content scripts never load catalogs.
+- **Still English by design:** generated scripts/specs, export file contents, console logs, and raw browser error details (shown inside a translated sentence).
 - **Store description** is localized separately in `public/_locales/<chrome-code>/messages.json` (Chrome picks it from the browser language; max 132 chars).
 
 ## Pull Requests

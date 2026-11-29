@@ -80,7 +80,8 @@ asserts this against `dist/` after a build.
 - **Formatting:** `shared/i18n/format.ts` — `{placeholder}` interpolation and CLDR plurals through `Intl.PluralRules` (Arabic's six forms, Czech's three). Dates/numbers use `intlLocaleFor()` (Gregorian, Latin digits); country names use `Intl.DisplayNames`.
 - **RTL:** Persian and Arabic set `dir="rtl"`; the stylesheet uses logical properties throughout, and keeps code/selectors/JSON left-to-right.
 - **Manifest:** only the store description is localized, via `public/_locales/` (`__MSG_extDescription__`).
-- **Not translated:** service-worker error strings, in-page overlays/HUD, generated scripts and export files.
+- **Errors:** failures carry a stable `code` (`<namespace>:<key>`, `shared/errors.ts`) next to the English `error`; the panel translates them centrally when messages arrive. Text drawn on the page (badge, overlays, flow HUD) is sent by the panel in the UI language.
+- **Not translated:** generated scripts/specs, export file contents and raw browser error details (wrapped in a translated sentence).
 
 ## Storage
 
