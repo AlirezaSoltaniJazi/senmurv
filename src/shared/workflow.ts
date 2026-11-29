@@ -380,7 +380,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
   async function clickButton(text) {
     const start = Date.now();
     let b = findButton(text);
-    while (!b && Date.now() - start < 6000) { await sleep(200); b = findButton(text); }
+    while (!b && !stopRequested() && Date.now() - start < FIND_MS) { await sleep(200); b = findButton(text); }
     if (!b) throw new Error('button not found: "' + text + '"');
     reveal(b);
     b.click();
@@ -577,11 +577,14 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
       }
     };
     let opt = null;
-    for (let attempt = 0; attempt < 3 && !opt; attempt += 1) {
+    // Up to 3 open attempts (a click can be swallowed), all inside ONE FIND_MS
+    // budget — so the element-find timeout bounds the option wait too.
+    const optDeadline = Date.now() + FIND_MS;
+    for (let attempt = 0; attempt < 3 && !opt && Date.now() < optDeadline; attempt += 1) {
       await dismissOverlay(); // a previous select's backdrop can swallow this click
       open();
-      const start = Date.now();
-      while (!opt && Date.now() - start < 3000) {
+      const until = Math.min(optDeadline, Date.now() + 3000);
+      while (!opt && !stopRequested() && Date.now() < until) {
         opt = pickOption(step, [...document.querySelectorAll(optSel)].filter(isVisible));
         if (!opt) await sleep(150);
       }
@@ -620,7 +623,7 @@ const PREAMBLE = `const stopRequested = () => !!window.__senmurvFlowStop;
       const cands = [...document.querySelectorAll('mat-checkbox, mat-slide-toggle, [role="checkbox"], [role="switch"]')].filter(isVisible);
       return cands.find((x) => norm(x.textContent).includes(g)) || null;
     };
-    const el = await waitFor(() => resolveField(step, 'input[type="checkbox"], input.msos-checkbox, mat-checkbox, mat-slide-toggle, [role="checkbox"], [role="switch"]') || byText(), 'checkbox ' + (step.label || step.selector), 8000);
+    const el = await waitFor(() => resolveField(step, 'input[type="checkbox"], input.msos-checkbox, mat-checkbox, mat-slide-toggle, [role="checkbox"], [role="switch"]') || byText(), 'checkbox ' + (step.label || step.selector));
     reveal(el);
     const box = el.matches && el.matches('input') ? el : (el.querySelector('input[type="checkbox"], input.msos-checkbox') || el);
     const msos = box.closest && box.closest('li.msos-option');
@@ -701,6 +704,39 @@ export interface WorkflowScriptOptions {
   localePool?: LocalePool;
 }
 
+function hudMsFor(seconds: number | undefined): number {
+  return Math.max(0, Math.round((seconds ?? HUD_SECONDS_DEFAULT) * 1000));
+}
+
+function findMsFor(seconds: number | undefined): number {
+  return Math.max(1000, Math.round((seconds ?? FIND_TIMEOUT_SECONDS_DEFAULT) * 1000));
+}
+
+/**
+ * Re-apply the CURRENT Flow timing settings to an already-built flow script.
+ * `buildWorkflowScript` bakes `FIND_MS` / `HUD_MS` in at build time, so a flow
+ * saved to Scripts would otherwise keep whatever timeout was set when it was
+ * saved — changing "Element find timeout" in Settings then had no effect on it.
+ * Only a setting that is passed is rewritten; non-flow code is returned as-is.
+ */
+export function withFlowTimings(
+  code: string,
+  opts: Pick<WorkflowScriptOptions, 'hudSeconds' | 'findTimeoutSeconds'>
+): string {
+  if (!isWorkflowScript(code)) return code;
+  let out = code;
+  if (opts.findTimeoutSeconds !== undefined) {
+    out = out.replace(
+      /const FIND_MS = \d+;/,
+      `const FIND_MS = ${findMsFor(opts.findTimeoutSeconds)};`
+    );
+  }
+  if (opts.hudSeconds !== undefined) {
+    out = out.replace(/const HUD_MS = \d+;/, `const HUD_MS = ${hudMsFor(opts.hudSeconds)};`);
+  }
+  return out;
+}
+
 /**
  * Emit a runnable workflow script that interprets the embedded `STEPS` array.
  * Shared by Flow's Run / Copy / Save, and round-trippable via
@@ -708,11 +744,8 @@ export interface WorkflowScriptOptions {
  */
 export function buildWorkflowScript(steps: WorkflowStep[], opts?: WorkflowScriptOptions): string {
   const data = JSON.stringify(steps.map(serializeStep), null, 2);
-  const hudMs = Math.max(0, Math.round((opts?.hudSeconds ?? HUD_SECONDS_DEFAULT) * 1000));
-  const findMs = Math.max(
-    1000,
-    Math.round((opts?.findTimeoutSeconds ?? FIND_TIMEOUT_SECONDS_DEFAULT) * 1000)
-  );
+  const hudMs = hudMsFor(opts?.hudSeconds);
+  const findMs = findMsFor(opts?.findTimeoutSeconds);
   const poolData = JSON.stringify(opts?.localePool ?? {});
   // The IIFE's promise is published on a global so the MAIN-world runner can AWAIT
   // it — that way RUN_SCRIPT settles when the flow FINISHES (not when it starts),

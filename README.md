@@ -72,6 +72,10 @@ Plan work as **checklists** — a task with a subtask checkbox list, a per-task 
 
 Jot down quick free-form notes (optional title + body), newest first.
 
+### 🔍 Search & 📖 Guide
+
+**Search** finds any tab, tool or setting — type "bypass", "jwt" or "timeout" and press Enter (or click) to jump straight there; open it from anywhere with the 🔍 header button or **Ctrl/⌘ + K**. The **Guide** tab explains every tab, tool and setting, each with an **Open →** button.
+
 ### ⚙️ Settings & toolbar
 
 Choose the panel **font size** (Small / Medium / Large / X-Large, plus a fine-tune slider), set the **Flow run-popup auto-close** delay and **element-find timeout**, and manage **Track tags** (rename / recolour / delete). A toolbar **Refresh** re-syncs data across open panels, and **Open in full page** launches the whole toolkit in a browser tab.

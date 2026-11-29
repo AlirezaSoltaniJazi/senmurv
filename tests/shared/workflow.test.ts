@@ -9,6 +9,7 @@ import {
   newStep,
   parseWorkflowScript,
   toAwaitableScript,
+  withFlowTimings,
 } from '@/shared/workflow';
 import type { WorkflowStep } from '@/shared/workflow';
 import type { PickedField } from '@/shared/types';
@@ -390,6 +391,67 @@ describe('element-find timeout (FIND_MS)', () => {
   it('bakes a configured find timeout (seconds → ms)', () => {
     const code = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }], { findTimeoutSeconds: 2 });
     expect(code).toContain('const FIND_MS = 2000;');
+  });
+});
+
+describe('element-find timeout covers every step kind', () => {
+  it('has no hard-coded find waits left (click-by-text, checkbox)', () => {
+    const code = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }]);
+    expect(code).not.toContain('< 6000'); // clickButton used to wait 6s regardless
+    expect(code).not.toContain(', 8000)'); // setCheck used to wait 8s regardless
+    expect(code).toContain('Date.now() + FIND_MS'); // select option wait is bounded too
+  });
+
+  it('gives up on a missing element after ~FIND_MS, not the old hard-coded waits', async () => {
+    document.body.innerHTML = '<p>nothing to click here</p>';
+    const code = buildWorkflowScript(
+      [
+        { id: '1', kind: 'click', text: 'Does not exist' },
+        { id: '2', kind: 'check', label: 'Does not exist', checked: true },
+      ],
+      { findTimeoutSeconds: 1, hudSeconds: 0 }
+    );
+    const started = Date.now();
+    vm.runInThisContext(code);
+    await (globalThis as unknown as { __SENMURV_FLOW__: Promise<void> }).__SENMURV_FLOW__;
+    const elapsed = Date.now() - started;
+    // Two steps x 1s (+ poll granularity). Before the fix: 6s + 8s = 14s.
+    expect(elapsed).toBeGreaterThanOrEqual(2000);
+    expect(elapsed).toBeLessThan(4000);
+  }, 10_000);
+});
+
+describe('withFlowTimings (re-applying current settings to a saved flow)', () => {
+  const saved = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }], {
+    findTimeoutSeconds: 10,
+    hudSeconds: 3,
+  });
+
+  it('rewrites the baked FIND_MS and HUD_MS to the current settings', () => {
+    const out = withFlowTimings(saved, { findTimeoutSeconds: 1, hudSeconds: 7 });
+    expect(out).toContain('const FIND_MS = 1000;');
+    expect(out).toContain('const HUD_MS = 7000;');
+    expect(out).not.toContain('const FIND_MS = 10000;');
+    expect(() => new vm.Script(out)).not.toThrow();
+  });
+
+  it('matches what a fresh build with the same settings would bake', () => {
+    const fresh = buildWorkflowScript([{ id: '1', kind: 'wait', ms: 5 }], {
+      findTimeoutSeconds: 4,
+      hudSeconds: 2,
+    });
+    expect(withFlowTimings(saved, { findTimeoutSeconds: 4, hudSeconds: 2 })).toBe(fresh);
+  });
+
+  it('only rewrites the settings it is given', () => {
+    const out = withFlowTimings(saved, { findTimeoutSeconds: 2 });
+    expect(out).toContain('const FIND_MS = 2000;');
+    expect(out).toContain('const HUD_MS = 3000;');
+  });
+
+  it('leaves non-flow scripts untouched', () => {
+    const plain = 'const FIND_MS = 10000; console.log(FIND_MS);';
+    expect(withFlowTimings(plain, { findTimeoutSeconds: 1 })).toBe(plain);
   });
 });
 
