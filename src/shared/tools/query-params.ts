@@ -1,3 +1,5 @@
+import EN from '@/locales/en/errors-import.json';
+import { failureFactory } from '@/shared/errors';
 import type { Result } from '@/shared/types';
 import { newId } from '@/utils/id';
 
@@ -6,6 +8,9 @@ import { newId } from '@/utils/id';
  * DOM-free (only `URL` / `URLSearchParams`), so it unit-tests cleanly; the tab
  * reads and navigation live in the panel component.
  */
+
+/** Coded, translatable failures (see src/locales/en/errors-import.json). */
+const fail = failureFactory('errors-import', EN);
 
 /** One query-string entry. Duplicates are legal, so this is a list, not a map. */
 export interface QueryParam {
@@ -25,16 +30,16 @@ export interface ParsedUrl {
 /**
  * Split a URL into base + ordered params + hash. Duplicate names are preserved
  * in order (a query string may legally repeat a key), and values arrive already
- * percent-decoded. Returns a user-facing error rather than throwing.
+ * percent-decoded. Returns a coded, user-facing failure rather than throwing.
  */
 export function parseUrl(raw: string): Result<ParsedUrl> {
   const trimmed = raw.trim();
-  if (trimmed === '') return { ok: false, error: 'Enter a URL first.' };
+  if (trimmed === '') return fail('url.required');
   let url: URL;
   try {
     url = new URL(trimmed);
   } catch {
-    return { ok: false, error: `Not a valid URL: ${trimmed}` };
+    return fail('url.invalidValue', { url: trimmed });
   }
   const params: QueryParam[] = [];
   url.searchParams.forEach((value, name) => {

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { browser } from '@/shared/browser-api';
 import { FRAMEWORK_LABELS, MESSAGE_TYPES } from '@/shared/constants';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
+import { MEASURE_PAGE_KEYS } from '@/shared/page-text';
 import { buildSizeAssertions } from '@/shared/tools/assertions';
 import { round } from '@/shared/tools/measure';
 import type {
@@ -22,6 +23,7 @@ import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/Locat
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
 import { useT } from '@/sidepanel/i18n';
 import type { TFunction } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 
 // Display order; each label is `mode.<key>` and each hint `hint.<key>` in the catalog.
 const MODES: MeasureMode[] = ['element', 'region', 'distance'];
@@ -126,12 +128,13 @@ export function MeasureTool(): ReactElement {
   // here. startMeasure() is idempotent, so re-sending START just re-configures.
   // The reading reset lives in selectMode (an event handler), not here, so the
   // effect stays free of synchronous setState.
+  const pageText = usePageText(MEASURE_PAGE_KEYS);
   useEffect(() => {
     void sendRuntimeMessage({
       type: MESSAGE_TYPES.START_TOOL_MODE,
-      payload: { mode: 'measure', measureMode: mode },
+      payload: { mode: 'measure', measureMode: mode, text: pageText },
     });
-  }, [mode]);
+  }, [mode, pageText]);
 
   function selectMode(next: MeasureMode): void {
     setLive(null);

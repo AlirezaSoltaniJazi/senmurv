@@ -11,7 +11,7 @@ import type {
   ValueProfile,
   WebStorageSnapshot,
 } from '@/shared/types';
-import { useT } from '@/sidepanel/i18n';
+import { useErrorText, useT } from '@/sidepanel/i18n';
 import { reloadActiveTab } from '@/sidepanel/tab-reload';
 import { CopyButton } from './CopyButton';
 import { IconActionButton } from './IconActionButton';
@@ -48,6 +48,7 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
   const t = useT('storage');
   const tc = useT('common');
   const tp = useT('profiles');
+  const errorText = useErrorText();
   const [area, setArea] = useState<StorageArea>('local');
   // The Profiles segment swaps the list out; `area` is remembered underneath so a
   // new profile still defaults to the area you were last looking at.
@@ -363,11 +364,14 @@ export function StorageTab({ autoReload, onAutoReloadChange }: Props): ReactElem
         />
       )}
 
-      {snapshot?.warnings.map((w) => (
-        <p key={w} className="hint">
-          {w}
-        </p>
-      ))}
+      {snapshot?.warnings.map((w, i) => {
+        const coded = snapshot.warningCodes?.[i];
+        return (
+          <p key={w} className="hint">
+            {coded ? errorText({ error: w, ...coded }) : w}
+          </p>
+        );
+      })}
       {status && <p className="status">{status}</p>}
       {error && <p className="error">{error}</p>}
     </div>

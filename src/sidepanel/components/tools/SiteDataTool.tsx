@@ -13,7 +13,7 @@ import {
 } from '@/shared/tools/site-data';
 import type { ClearPlan } from '@/shared/tools/site-data';
 import type { ClearOutcome, ClearTypeId, Result, StorageProbe } from '@/shared/types';
-import { useI18n, useT } from '@/sidepanel/i18n';
+import { useErrorText, useI18n, useT } from '@/sidepanel/i18n';
 import type { TFunction } from '@/sidepanel/i18n';
 
 type T = TFunction<'tool-sitedata'>;
@@ -70,6 +70,7 @@ function describePlanText(plan: ClearPlan, intlLocale: string, t: T): string {
 
 function ProbeView({ probe }: { probe: StorageProbe }): ReactElement {
   const t = useT('tool-sitedata');
+  const errorText = useErrorText();
   const { intlLocale } = useI18n();
   const size = (bytes: number | null): string => formatSize(bytes, intlLocale, t);
 
@@ -133,11 +134,14 @@ function ProbeView({ probe }: { probe: StorageProbe }): ReactElement {
           {t.rich('insecureContext', { localhost: <code dir="ltr">{'http://localhost'}</code> })}
         </p>
       )}
-      {probe.warnings.map((w) => (
-        <p className="hint" key={w}>
-          {w}
-        </p>
-      ))}
+      {probe.warnings.map((w, i) => {
+        const coded = probe.warningCodes?.[i];
+        return (
+          <p className="hint" key={w}>
+            {coded ? errorText({ error: w, ...coded }) : w}
+          </p>
+        );
+      })}
     </>
   );
 }
@@ -149,6 +153,7 @@ interface Props {
 
 export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
   const t = useT('tool-sitedata');
+  const errorText = useErrorText();
   const tc = useT('common');
   const { intlLocale } = useI18n();
   const confirmMs = confirmSeconds * 1000;
@@ -259,8 +264,8 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
       )}
       {plan !== null && !plan.ok && (
         // The only failure a user can cause here is an empty selection; the rest
-        // (a non-http origin) are the module's own technical messages.
-        <p className="hint">{types.length === 0 ? t('plan.empty') : plan.error}</p>
+        // (a non-http origin) are coded failures from the module, translated by code.
+        <p className="hint">{types.length === 0 ? t('plan.empty') : errorText(plan)}</p>
       )}
 
       <div className="row">
@@ -287,7 +292,10 @@ export function SiteDataTool({ confirmSeconds }: Props): ReactElement {
       )}
       {outcome?.skipped.map((s) => (
         <p className="error" key={s.type}>
-          {t('skipped', { type: typeLabel(s.type, t), reason: s.reason })}
+          {t('skipped', {
+            type: typeLabel(s.type, t),
+            reason: errorText({ error: s.reason, ...s }),
+          })}
         </p>
       ))}
     </>

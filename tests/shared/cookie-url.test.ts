@@ -58,27 +58,28 @@ describe('cookieWriteWarning', () => {
   });
 
   it('requires a name', () => {
-    expect(cookieWriteWarning({ ...base, name: '  ' }, https)).toContain('name');
+    expect(cookieWriteWarning({ ...base, name: '  ' }, https)?.error).toContain('name');
   });
 
   it('enforces SameSite=None ⇒ Secure', () => {
     const w = cookieWriteWarning({ ...base, sameSite: 'no_restriction' }, https);
-    expect(w).toContain('SameSite=None');
+    expect(w?.error).toContain('SameSite=None');
+    expect(w?.code).toBe('errors:cookies.sameSiteNoneNeedsSecure');
     expect(
       cookieWriteWarning({ ...base, sameSite: 'no_restriction', secure: true }, https)
     ).toBeNull();
   });
 
   it('rejects a Secure cookie on an http page', () => {
-    expect(cookieWriteWarning({ ...base, secure: true }, http)).toContain('https');
+    expect(cookieWriteWarning({ ...base, secure: true }, http)?.error).toContain('https');
   });
 
   it('enforces the __Secure- and __Host- name prefixes', () => {
-    expect(cookieWriteWarning({ ...base, name: '__Secure-x' }, https)).toContain('Secure');
-    expect(cookieWriteWarning({ ...base, name: '__Host-x' }, https)).toContain('Secure');
+    expect(cookieWriteWarning({ ...base, name: '__Secure-x' }, https)?.error).toContain('Secure');
+    expect(cookieWriteWarning({ ...base, name: '__Host-x' }, https)?.error).toContain('Secure');
     // __Host- also demands path "/"
     expect(
-      cookieWriteWarning({ ...base, name: '__Host-x', secure: true, path: '/api' }, https)
+      cookieWriteWarning({ ...base, name: '__Host-x', secure: true, path: '/api' }, https)?.error
     ).toContain('path');
     expect(
       cookieWriteWarning({ ...base, name: '__Host-x', secure: true, path: '/' }, https)

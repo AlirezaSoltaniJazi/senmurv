@@ -60,6 +60,9 @@ const STYLE = `
     font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
     color: #fff; background: #2d7ff9; padding: 2px 6px; border-radius: 3px;
     white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+    /* A label may be a translated word (RTL in Persian/Arabic) or a tag/selector
+       (always LTR): let its own first strong character pick the direction. */
+    unicode-bidi: plaintext;
     display: none;
   }
 `;

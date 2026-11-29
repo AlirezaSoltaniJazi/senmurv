@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { browser } from '@/shared/browser-api';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
+import { STACK_PAGE_KEYS } from '@/shared/page-text';
 import type {
   LocatorStrategy,
   LocatorSuggestion,
@@ -13,6 +14,7 @@ import type {
 import { CopyButton } from '@/sidepanel/components/CopyButton';
 import { useT } from '@/sidepanel/i18n';
 import type { TFunction } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 
 /** The stack arm of the pick union — the only one this tool handles. */
 type StackPick = Extract<ToolPickData, { tool: 'stack' }>;
@@ -104,10 +106,14 @@ function Report({ report }: { report: StackReport }): ReactElement {
 export function StackTool(): ReactElement {
   const t = useT('tool-stack');
   const [picked, setPicked] = useState<StackPick | null>(null);
+  const pageText = usePageText(STACK_PAGE_KEYS);
 
   useEffect(() => {
-    void sendRuntimeMessage({ type: MESSAGE_TYPES.START_TOOL_MODE, payload: { mode: 'stack' } });
-  }, []);
+    void sendRuntimeMessage({
+      type: MESSAGE_TYPES.START_TOOL_MODE,
+      payload: { mode: 'stack', text: pageText },
+    });
+  }, [pageText]);
 
   useEffect(() => {
     function onMessage(message: unknown): void {

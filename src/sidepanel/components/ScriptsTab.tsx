@@ -5,6 +5,7 @@ import { MESSAGE_TYPES } from '@/shared/constants';
 import { sendRuntimeMessage } from '@/shared/messages';
 import { decodeBookmarklet } from '@/shared/bookmarklet';
 import { isFillScript, parseFillScript } from '@/shared/generators';
+import { FLOW_PAGE_KEYS } from '@/shared/page-text';
 import {
   buildScriptTree,
   deleteFolder,
@@ -20,12 +21,14 @@ import {
   isWorkflowScript,
   parseWorkflowScript,
   toAwaitableScript,
+  withFlowText,
   withFlowTimings,
 } from '@/shared/workflow';
 import type { RecorderSeed } from '@/shared/workflow';
 import type { Result, SavedScript, ScriptSeed } from '@/shared/types';
 import { useRegionPresetLabel } from '@/sidepanel/region-label';
 import { useI18n, useT } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 import { newId } from '@/utils/id';
 import { IconActionButton } from './IconActionButton';
 
@@ -59,6 +62,9 @@ export function ScriptsTab({
   const regionLabel = useRegionPresetLabel();
   const tc = useT('common');
   const { dir } = useI18n();
+  // A saved flow's HUD / step errors are re-applied in the CURRENT UI language
+  // at run time (withFlowText), like its timings.
+  const flowText = usePageText(FLOW_PAGE_KEYS);
   const [scripts, setScripts] = useState<SavedScript[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -222,7 +228,9 @@ export function ScriptsTab({
     const res = await sendRuntimeMessage<Result<void>>({
       type: MESSAGE_TYPES.RUN_SCRIPT,
       payload: {
-        code: toAwaitableScript(withFlowTimings(script.code, { hudSeconds, findTimeoutSeconds })),
+        code: toAwaitableScript(
+          withFlowText(withFlowTimings(script.code, { hudSeconds, findTimeoutSeconds }), flowText)
+        ),
       },
     });
     if (regionApplied) {

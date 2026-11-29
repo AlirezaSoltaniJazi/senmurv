@@ -1,12 +1,17 @@
+import EN_ERRORS from '@/locales/en/errors.json';
 import {
   ACCOUNT_STEP_DELAY_SECONDS_MAX,
   ACCOUNT_STEP_DELAY_SECONDS_MIN,
   ACCOUNTS_PIN_MAX_LENGTH,
   ACCOUNTS_PIN_MIN_LENGTH,
 } from '@/shared/constants';
+import { failureFactory } from '@/shared/errors';
 import { uniqueName } from '@/shared/script-io';
 import type { Account, AccountLocatorSeed, AccountStepDelay, Result } from '@/shared/types';
 import { newId } from '@/utils/id';
+
+/** Coded, translatable validation failures (see src/locales/en/errors.json). */
+const fail = failureFactory('errors', EN_ERRORS);
 
 /**
  * Pure logic for saved login accounts (Accounts tab). Chrome-free, crypto-free
@@ -50,12 +55,12 @@ export function newAccount(now: number): Account {
  *  scheme is required to navigate a tab to it. */
 function normalizeAddress(input: string): Result<string> {
   const trimmed = input.trim();
-  if (trimmed === '') return { ok: false, error: 'Enter the address to log into.' };
+  if (trimmed === '') return fail('accounts.addressRequired');
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     new URL(withScheme);
   } catch {
-    return { ok: false, error: 'That does not look like a valid address.' };
+    return fail('accounts.addressInvalid');
   }
   return { ok: true, value: withScheme };
 }
@@ -100,25 +105,25 @@ function cleanStepDelays(delays: AccountStepDelay[] | undefined): AccountStepDel
  */
 export function validateAccount(draft: Account): Result<Account> {
   const name = draft.name.trim();
-  if (name === '') return { ok: false, error: 'Give the account a name.' };
+  if (name === '') return fail('accounts.nameRequired');
 
   const address = normalizeAddress(draft.address);
   if (!address.ok) return address;
 
   const username = draft.username.trim();
-  if (username === '') return { ok: false, error: 'Enter the account/email to log in with.' };
+  if (username === '') return fail('accounts.usernameRequired');
 
   const usernameQuery = draft.usernameField.query.trim();
-  if (usernameQuery === '') return { ok: false, error: 'Enter a locator for the username field.' };
+  if (usernameQuery === '') return fail('accounts.usernameFieldRequired');
 
   const passwordQuery = draft.passwordField.query.trim();
-  if (passwordQuery === '') return { ok: false, error: 'Enter a locator for the password field.' };
+  if (passwordQuery === '') return fail('accounts.passwordFieldRequired');
 
   const loginButtonQuery = draft.loginButton.query.trim();
-  if (loginButtonQuery === '') return { ok: false, error: 'Enter a locator for the login button.' };
+  if (loginButtonQuery === '') return fail('accounts.loginButtonRequired');
 
   if (!draft.useDefaultPassword && !draft.encryptedPassword) {
-    return { ok: false, error: 'Enter a password, or check "use default password".' };
+    return fail('accounts.passwordOrDefaultRequired');
   }
 
   // OTP is entirely optional — but if ANY piece of it is set, the whole set
@@ -132,19 +137,13 @@ export function validateAccount(draft: Account): Result<Account> {
     Boolean(draft.encryptedOtp);
   if (usesOtp) {
     if (otpFieldQuery === '') {
-      return {
-        ok: false,
-        error: 'Enter a locator for the OTP field, or clear the other OTP fields.',
-      };
+      return fail('accounts.otpFieldRequired');
     }
     if (confirmOtpButtonQuery === '') {
-      return {
-        ok: false,
-        error: 'Enter a locator for the confirm-OTP button, or clear the other OTP fields.',
-      };
+      return fail('accounts.confirmOtpButtonRequired');
     }
     if (!draft.useDefaultOtp && !draft.encryptedOtp) {
-      return { ok: false, error: 'Enter an OTP code, or check "use default OTP code".' };
+      return fail('accounts.otpOrDefaultRequired');
     }
   }
 
@@ -483,7 +482,7 @@ export function upsertAccount(accounts: Account[], account: Account, now: number
  */
 export function duplicateAccount(accounts: Account[], id: string, now: number): Result<Account> {
   const source = accounts.find((a) => a.id === id);
-  if (!source) return { ok: false, error: 'Account not found — it may have been deleted.' };
+  if (!source) return fail('accounts.notFound');
   const name = uniqueName(source.name, new Set(accounts.map((a) => a.name)));
   return {
     ok: true,

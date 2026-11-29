@@ -9,6 +9,7 @@ import {
   targetAt,
 } from '@/content/overlay';
 import { buildLocatorSet } from '@/shared/locators';
+import { toolText } from '@/content/tools/page-text';
 import { rafThrottle } from '@/content/raf-throttle';
 import type { RafThrottled } from '@/content/raf-throttle';
 import { analyzeStack } from '@/shared/tools/stacking';
@@ -123,7 +124,7 @@ function onPick(e: MouseEvent): void {
         height: r.height,
         variant: 'outline',
         tone: report.interceptsInteractive ? 'warn' : 'accent',
-        label: report.interceptsInteractive ? 'intercepts ↓' : 'hit',
+        label: report.interceptsInteractive ? toolText('stack.intercepts') : toolText('stack.hit'),
       },
     ]);
   }

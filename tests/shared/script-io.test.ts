@@ -79,6 +79,28 @@ describe('script-io', () => {
     expect(parseScriptsImport(JSON.stringify({ foo: 1 })).ok).toBe(false);
   });
 
+  it('returns coded, translatable failures with the English text intact', () => {
+    expect(parseScriptsImport(JSON.stringify({ schemaVersion: 99, scripts: [] }))).toEqual({
+      ok: false,
+      error: 'Unsupported schemaVersion: expected 1, got 99',
+      code: 'errors-import:schema.unsupported',
+      vars: { expected: 1, got: '99' },
+    });
+    expect(parseScriptsImport(JSON.stringify([{ name: 'a', code: 1 }]))).toEqual({
+      ok: false,
+      error: 'scripts[0].code must be a string',
+      code: 'errors-import:field.mustBeString',
+      vars: { path: 'scripts[0].code' },
+    });
+    expect(parseScriptsImport(JSON.stringify({ foo: 1 }))).toMatchObject({
+      error: 'No "scripts" array found in the file.',
+      code: 'errors-import:bundle.noArray',
+    });
+    const bad = parseScriptsImport('{not json');
+    expect(bad).toMatchObject({ ok: false, code: 'errors-import:json.invalid' });
+    if (!bad.ok) expect(bad.error).toBe(`Not valid JSON: ${String(bad.vars?.detail)}`);
+  });
+
   it('round-trips a folder and its child, preserving isFolder/parentId', () => {
     const withFolder: SavedScript[] = [
       { id: 'fld_1', name: 'Auth', code: '', isFolder: true, createdAt: 1, updatedAt: 2 },

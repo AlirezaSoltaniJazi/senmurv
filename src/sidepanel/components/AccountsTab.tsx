@@ -40,7 +40,8 @@ interface Props {
 }
 
 const DEFAULT_SESSION_MINUTES = 30;
-const LOCKED_ERROR_PREFIX = 'Accounts are locked';
+/** The worker's code for "accounts are locked" — compared by code, since `error` is translated. */
+const LOCKED_ERROR_CODE = 'errors:crypto.locked';
 
 export function AccountsTab({
   reloadNonce,
@@ -231,7 +232,7 @@ export function AccountsTab({
     setPendingId(null);
     if (!res.ok) {
       setLoginErrors((prev) => ({ ...prev, [account.id]: res.error }));
-      if (res.error.startsWith(LOCKED_ERROR_PREFIX)) void refreshLockState();
+      if (res.code === LOCKED_ERROR_CODE) void refreshLockState();
       loginErrorTimers.current[account.id] = setTimeout(
         () => clearLoginError(account.id),
         loginErrorDisplaySeconds * 1000

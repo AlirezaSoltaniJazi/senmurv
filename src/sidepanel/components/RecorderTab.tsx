@@ -19,6 +19,7 @@ import {
 import type { PersonName } from '@/shared/generators';
 import { localeCountryName } from '@/shared/i18n/country-names';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
+import { FLOW_PAGE_KEYS, RECORDING_PAGE_KEYS } from '@/shared/page-text';
 import { uniqueName } from '@/shared/script-io';
 import { configForRegion, findRegion, REGIONS } from '@/shared/tools/region';
 import {
@@ -42,6 +43,7 @@ import type {
 } from '@/shared/types';
 import { useRegionPresetLabel } from '@/sidepanel/region-label';
 import { useI18n, useT } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 import { newId } from '@/utils/id';
 import { CopyButton } from './CopyButton';
 import { IconActionButton } from './IconActionButton';
@@ -151,6 +153,9 @@ export function RecorderTab({
   const regionLabel = useRegionPresetLabel();
   const tc = useT('common');
   const { language, dir, intlLocale } = useI18n();
+  // The in-page recording badge and the flow HUD / step errors, in the UI language.
+  const recordingText = usePageText(RECORDING_PAGE_KEYS);
+  const flowText = usePageText(FLOW_PAGE_KEYS);
   const [picking, setPicking] = useState(false);
   const [recording, setRecording] = useState(false);
   // A flow run is fire-and-forget (RUN_SCRIPT returns before the flow finishes),
@@ -284,7 +289,10 @@ export function RecorderTab({
       setStatus(t('status.recorded', { count: steps.length }));
       return;
     }
-    const res = await sendRuntimeMessage<Result<void>>({ type: MESSAGE_TYPES.START_RECORD });
+    const res = await sendRuntimeMessage<Result<void>>({
+      type: MESSAGE_TYPES.START_RECORD,
+      payload: { text: recordingText },
+    });
     if (!res.ok) {
       setError(res.error);
       return;
@@ -404,7 +412,12 @@ export function RecorderTab({
   // UK-biased in-page fallback.
   async function buildScriptFor(list: WorkflowStep[]): Promise<string> {
     const localePool = await buildLocalePool(list, locale);
-    return buildWorkflowScript(list, { hudSeconds, findTimeoutSeconds, localePool });
+    return buildWorkflowScript(list, {
+      hudSeconds,
+      findTimeoutSeconds,
+      localePool,
+      text: flowText,
+    });
   }
   async function buildFlow(): Promise<string> {
     return buildScriptFor(steps);

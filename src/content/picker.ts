@@ -10,6 +10,7 @@ import type {
   MatchResult,
   MeasureMode,
   PageMode,
+  PageText,
   Result,
   ToolMode,
 } from '@/shared/types';
@@ -25,6 +26,7 @@ import {
   targetAt,
 } from './overlay';
 import { scrollToMatch, startMatch, stopMatch } from './match-highlight';
+import { applyPageText, failPage, failureOf } from './page-text';
 import { rafThrottle } from './raf-throttle';
 import type { RafThrottled } from './raf-throttle';
 import { isRecording, startRecording, stopRecording } from './recorder';
@@ -83,7 +85,9 @@ async function withTools<T>(fn: (tools: typeof import('./tools')) => T): Promise
   try {
     return { ok: true, value: fn(await loadTools()) };
   } catch (err) {
-    return { ok: false, error: errorText(err) };
+    // A tool that reports a coded failure (PageFailureError) keeps its code, so
+    // the panel can show it in the UI language.
+    return failureOf(err) ?? { ok: false, error: errorText(err) };
   }
 }
 
@@ -190,9 +194,14 @@ function enterMode(next: PageMode): void {
  * already in the mode so the panel can re-configure it (e.g. change the Measure
  * sub-mode) — the mode's own start() is idempotent.
  */
-async function enterToolMode(next: PageMode, measureMode?: MeasureMode): Promise<Result<void>> {
+async function enterToolMode(
+  next: PageMode,
+  measureMode?: MeasureMode,
+  text?: PageText
+): Promise<Result<void>> {
   try {
     const tools = await loadTools();
+    applyPageText(text);
     if (pageMode !== next) {
       stopCurrentMode();
       pageMode = next;
@@ -203,7 +212,7 @@ async function enterToolMode(next: PageMode, measureMode?: MeasureMode): Promise
   } catch (err) {
     pageMode = 'idle';
     restoreCursor();
-    return { ok: false, error: `Could not load the Tools module: ${errorText(err)}` };
+    return failPage('error.toolsLoad', { detail: errorText(err) });
   }
 }
 
@@ -429,7 +438,7 @@ function highlightSelector(selector: string | null): Result<void> {
   }
   try {
     const el = document.querySelector(selector);
-    if (!el) return { ok: false, error: 'No element matches that selector.' };
+    if (!el) return failPage('error.noElementForSelector');
     // 'instant' overrides a page-wide `scroll-behavior: smooth`, which would
     // otherwise leave us drawing the box at the pre-scroll position.
     el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
@@ -473,7 +482,7 @@ function resolveSelector(
       el = list[0] ?? null;
     }
     if (!(el instanceof Element)) {
-      return { ok: false, error: 'No element matches that selector on this page.' };
+      return failPage('error.noElementOnPage');
     }
     return { ok: true, value: { set: buildLocatorSet(el, document), count } };
   } catch (err) {
@@ -510,7 +519,10 @@ function register(): void {
       // arbiter: whichever is already running wins. Switching *within* the pick
       // modes is now handled correctly, which is what the arbiter changed.
       case MESSAGE_TYPES.START_RECORD:
-        if (pageMode !== 'pick-locator' && pageMode !== 'pick-fields') enterMode('record');
+        if (pageMode !== 'pick-locator' && pageMode !== 'pick-fields') {
+          applyPageText(message.payload?.text);
+          enterMode('record');
+        }
         return undefined;
 
       case MESSAGE_TYPES.STOP_RECORD:
@@ -522,11 +534,15 @@ function register(): void {
       case MESSAGE_TYPES.TOOL_PING:
         loadTools()
           .then(() => sendResponse({ ok: true, value: { ready: true } }))
-          .catch((err) => sendResponse({ ok: false, error: errorText(err) }));
+          .catch((err) => sendResponse(failPage('error.toolsLoad', { detail: errorText(err) })));
         return true;
 
       case MESSAGE_TYPES.START_TOOL_MODE:
-        void enterToolMode(message.payload.mode, message.payload.measureMode).then(sendResponse);
+        void enterToolMode(
+          message.payload.mode,
+          message.payload.measureMode,
+          message.payload.text
+        ).then(sendResponse);
         return true;
 
       case MESSAGE_TYPES.STOP_TOOL_MODE: {
@@ -580,6 +596,7 @@ function register(): void {
         return true;
 
       case MESSAGE_TYPES.SCAN_TAB_ORDER:
+        applyPageText(message.payload.text);
         void withTools((tools) => tools.scanTabOrder(message.payload.maxStops)).then(sendResponse);
         return true;
 

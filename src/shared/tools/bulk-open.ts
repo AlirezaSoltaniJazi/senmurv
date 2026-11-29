@@ -1,4 +1,6 @@
-import type { Result } from '@/shared/types';
+import EN from '@/locales/en/errors-import.json';
+import { failureFactory } from '@/shared/errors';
+import type { Failure } from '@/shared/errors';
 
 /**
  * Pure URL parsing for the Bulk Open tool. Chrome-free and DOM-free, so it
@@ -7,16 +9,22 @@ import type { Result } from '@/shared/types';
  * pasted text and hands back tabs.create()-ready URLs.
  */
 
+/** Coded, translatable failures (see src/locales/en/errors-import.json). */
+const fail = failureFactory('errors-import', EN);
+
 /** One parsed line from the bulk-open textarea. */
 export interface BulkOpenUrl {
   raw: string;
   url: string | null;
+  /** Why the line was rejected (English), or null for a valid line. */
   error: string | null;
+  /** Translation code for `error` (`errors-import:<key>`) — present only with an error. */
+  code?: string;
 }
 
 /** Prepend https:// to a bare host (e.g. "example.com") — same idiom as
  *  Accounts' address field: a scheme is required to open a tab. */
-function normalizeUrl(input: string): Result<string> {
+function normalizeUrl(input: string): { ok: true; value: string } | Failure {
   // A real host/path never contains a literal space — reject it before
   // `new URL()` even sees it. Verified directly against real Chrome (not
   // assumed): unlike Node's URL implementation (what happy-dom/Vitest run
@@ -25,13 +33,13 @@ function normalizeUrl(input: string): Result<string> {
   // succeeds as `https://not%20a%20url/`) — so `new URL()` alone cannot be
   // trusted to reject typo'd text pasted into this box.
   if (/\s/.test(input)) {
-    return { ok: false, error: 'Not a valid URL.' };
+    return fail('url.invalid');
   }
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : `https://${input}`;
   try {
     new URL(withScheme);
   } catch {
-    return { ok: false, error: 'Not a valid URL.' };
+    return fail('url.invalid');
   }
   return { ok: true, value: withScheme };
 }
@@ -52,7 +60,7 @@ export function parseBulkUrls(text: string): BulkOpenUrl[] {
       const normalized = normalizeUrl(raw);
       return normalized.ok
         ? { raw, url: normalized.value, error: null }
-        : { raw, url: null, error: normalized.error };
+        : { raw, url: null, error: normalized.error, code: normalized.code };
     });
 }
 

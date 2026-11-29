@@ -1,4 +1,9 @@
+import EN_ERRORS from '@/locales/en/errors.json';
+import { failureFactory } from '@/shared/errors';
 import type { ClearTypeId, Result } from '@/shared/types';
+
+/** Coded, translatable failures (see src/locales/en/errors.json). */
+const fail = failureFactory('errors', EN_ERRORS);
 
 /**
  * The Site-data safety kernel. Every invariant that stops an unrecoverable
@@ -63,11 +68,11 @@ const CLEAR_TYPE_SET = new Set<string>(CLEAR_TYPES);
 export function buildClearPlan(origin: string, types: readonly ClearTypeId[]): Result<ClearPlan> {
   const normalized = normalizeOrigin(origin);
   if (!normalized.ok) return normalized;
-  if (types.length === 0) return { ok: false, error: 'Pick at least one kind of data to clear.' };
+  if (types.length === 0) return fail('siteData.nothingSelected');
 
   const unknown = types.filter((t) => !CLEAR_TYPE_SET.has(t));
   if (unknown.length > 0) {
-    return { ok: false, error: `Cannot clear: ${unknown.join(', ')}.` };
+    return fail('siteData.unknownTypes', { types: unknown.join(', ') });
   }
   // Preserve CLEAR_TYPES order and drop duplicates, so the plan is canonical.
   return {
@@ -86,13 +91,10 @@ export function normalizeOrigin(input: string): Result<string> {
   try {
     url = new URL(input);
   } catch {
-    return { ok: false, error: 'That is not a valid page URL.' };
+    return fail('siteData.invalidUrl');
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return {
-      ok: false,
-      error: `Site data can only be cleared on http/https pages (got ${url.protocol}).`,
-    };
+    return fail('siteData.httpOnly', { protocol: url.protocol });
   }
   return { ok: true, value: url.origin };
 }

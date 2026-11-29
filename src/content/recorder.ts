@@ -3,6 +3,7 @@ import { detectField } from '@/shared/field-detect';
 import { buildCssSelector } from '@/shared/locators';
 import type { RecordedStep } from '@/shared/workflow';
 import { notify } from './context';
+import { CONTENT_EN, pageDir, pageText } from './page-text';
 
 // Passive interaction recorder: while active, it observes real clicks / inputs /
 // selects / key presses and streams one WorkflowStep-like action per event to the
@@ -173,7 +174,9 @@ function ensureIndicator(): void {
     'all: initial; position: fixed; top: 10px; right: 10px; z-index: 2147483647; pointer-events: none;';
   const shadow = indicatorEl.attachShadow({ mode: 'open' });
   const badge = document.createElement('div');
-  badge.textContent = '● Recording — Stop in the panel';
+  // In the panel's language (sent with START_RECORD), laid out in its direction.
+  badge.dir = pageDir();
+  badge.textContent = pageText('recording.badge', CONTENT_EN['recording.badge']);
   badge.style.cssText =
     'font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff;' +
     'background: #e5534b; padding: 4px 10px; border-radius: 12px;' +

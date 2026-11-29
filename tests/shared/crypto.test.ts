@@ -85,7 +85,11 @@ describe('shared/crypto', () => {
       await setUpPin('123456', 30);
       await lockAccounts();
       const result = await unlockWithPin('000000');
-      expect(result).toEqual({ ok: false, error: 'Incorrect PIN.' });
+      expect(result).toMatchObject({
+        ok: false,
+        error: 'Incorrect PIN.',
+        code: 'errors:crypto.incorrectPin',
+      });
       expect(await getLockState()).toMatchObject({ isUnlocked: false });
     });
 
@@ -101,7 +105,7 @@ describe('shared/crypto', () => {
 
     it('errors clearly when no PIN has ever been set up', async () => {
       const result = await unlockWithPin('123456');
-      expect(result).toEqual({ ok: false, error: 'No PIN has been set up yet.' });
+      expect(result).toMatchObject({ ok: false, error: 'No PIN has been set up yet.' });
     });
   });
 
@@ -150,14 +154,14 @@ describe('shared/crypto', () => {
       // The old PIN no longer works.
       await lockAccounts();
       const oldPinResult = await unlockWithPin('111111');
-      expect(oldPinResult).toEqual({ ok: false, error: 'Incorrect PIN.' });
+      expect(oldPinResult).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
     });
 
     it('rejects an incorrect current PIN and re-encrypts nothing', async () => {
       await setUpPin('111111', 30);
       const secret = await encryptSecret('secret-a');
       const result = await changePin('000000', '222222', [secret]);
-      expect(result).toEqual({ ok: false, error: 'Incorrect PIN.' });
+      expect(result).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
       // Original PIN still works — nothing was changed.
       await lockAccounts();
       expect((await unlockWithPin('111111')).ok).toBe(true);
@@ -177,12 +181,12 @@ describe('shared/crypto', () => {
       await setUpPin('123456', 30);
       const secret = await encryptSecret('secret-a');
       const result = await decryptSecretsWithPin('000000', [secret]);
-      expect(result).toEqual({ ok: false, error: 'Incorrect PIN.' });
+      expect(result).toMatchObject({ ok: false, error: 'Incorrect PIN.' });
     });
 
     it('errors clearly when no PIN has ever been set up', async () => {
       const result = await decryptSecretsWithPin('123456', []);
-      expect(result).toEqual({ ok: false, error: 'No PIN has been set up yet.' });
+      expect(result).toMatchObject({ ok: false, error: 'No PIN has been set up yet.' });
     });
 
     it('works regardless of the current lock state, and never changes it', async () => {

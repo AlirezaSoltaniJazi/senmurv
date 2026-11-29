@@ -1,6 +1,7 @@
 import { MATCH_HIGHLIGHT_MAX_DEFAULT } from '@/shared/constants';
 import { clearOverlay, destroyOverlay, drawBoxes } from '@/content/overlay';
 import type { OverlayBox } from '@/content/overlay';
+import { failPage } from '@/content/page-text';
 import type { LocatorKind, MatchResult, Result } from '@/shared/types';
 
 /**
@@ -95,9 +96,9 @@ export function startMatch(
 
 /** Scroll the 1-based `index`th match into view and mark it selected. */
 export function scrollToMatch(index: number): Result<MatchResult> {
-  if (!active) return { ok: false, error: 'Highlighting is not active.' };
+  if (!active) return failPage('error.matchInactive');
   const el = elements[index - 1];
-  if (!el) return { ok: false, error: 'That match no longer exists — re-highlight the page.' };
+  if (!el) return failPage('error.matchGone');
   selected = index - 1;
   el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
   draw();

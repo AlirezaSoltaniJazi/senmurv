@@ -191,6 +191,21 @@ export type PageMode =
   | 'logicalnames'
   | 'match';
 
+/**
+ * Translated text for words an in-page mode draws on (or returns from) the page.
+ * Content scripts never load catalogs, so the panel resolves the `page`
+ * namespace (src/locales/<lang>/page.json) and sends the templates along with
+ * the message that starts the mode. Placeholders stay unfilled (`{shown}`) —
+ * the content script fills them. Every field is optional: a missing label
+ * falls back to the English text, so older callers keep working.
+ */
+export interface PageText {
+  /** Direction of the panel language, for the containers that hold that text. */
+  readonly dir?: 'ltr' | 'rtl';
+  /** `page` catalog key → translated template. */
+  readonly labels?: Readonly<Record<string, string>>;
+}
+
 /** One highlighted locator-match run: total matches, how many were drawn, and
  *  which (0-based) is currently selected (−1 when none). */
 export interface MatchResult {
@@ -634,6 +649,8 @@ export interface StorageProbe {
   readonly serviceWorkerCount: number | null;
   readonly indexedDbCount: number | null;
   readonly warnings: string[];
+  /** The same warnings as translatable codes (`<namespace>:<key>`), in the same order. */
+  readonly warningCodes?: { code: string; vars?: Readonly<Record<string, string | number>> }[];
 }
 
 /**
@@ -646,7 +663,13 @@ export interface StorageProbe {
  */
 export interface ClearOutcome {
   readonly cleared: ClearTypeId[];
-  readonly skipped: { type: ClearTypeId; reason: string }[];
+  readonly skipped: {
+    type: ClearTypeId;
+    reason: string;
+    /** Translatable form of `reason` (`<namespace>:<key>`) when the worker knows it. */
+    code?: string;
+    vars?: Readonly<Record<string, string | number>>;
+  }[];
   readonly didReload: boolean;
 }
 
@@ -710,6 +733,8 @@ export interface WebStorageSnapshot {
   readonly session: StorageItem[];
   /** Set when an area could not be read at all (site data blocked, sandboxed). */
   readonly warnings: string[];
+  /** The same warnings as translatable codes (`<namespace>:<key>`), in the same order. */
+  readonly warningCodes?: { code: string; vars?: Readonly<Record<string, string | number>> }[];
 }
 
 /** A cookie's SameSite attribute, in the shape browser.cookies uses. */

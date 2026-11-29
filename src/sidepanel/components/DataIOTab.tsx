@@ -50,7 +50,7 @@ import type {
 } from '@/shared/types';
 import type { QueryParamSet } from '@/shared/tools/query-params';
 import type { MessageKey } from '@/shared/i18n/catalog';
-import { useT } from '@/sidepanel/i18n';
+import { useErrorText, useT } from '@/sidepanel/i18n';
 
 interface Props {
   /** Bumped by the header refresh button to re-pull data from storage. */
@@ -112,6 +112,7 @@ function download(json: string, filename: string): void {
 export function DataIOTab({ reloadNonce }: Props): ReactElement {
   const t = useT('dataio');
   const tc = useT('common');
+  const errorText = useErrorText();
   const [kind, setKind] = useState<Kind>('scripts');
   const [scripts, setScripts] = useState<SavedScript[]>([]);
   const [profiles, setProfiles] = useState<ValueProfile[]>([]);
@@ -384,7 +385,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'scripts': {
         const parsed = parseScriptsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'scripts', items: parsed.value });
@@ -394,7 +395,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'profiles': {
         const parsed = parseProfilesImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'profiles', items: parsed.value });
@@ -404,7 +405,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'queryParams': {
         const parsed = parseQueryParamSetsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'queryParams', items: parsed.value });
@@ -414,7 +415,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'notes': {
         const parsed = parseNotesImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'notes', items: parsed.value });
@@ -424,7 +425,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'checklists': {
         const parsed = parseChecklistsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         setPending({ kind: 'checklists', items: parsed.value });
@@ -434,7 +435,7 @@ export function DataIOTab({ reloadNonce }: Props): ReactElement {
       case 'accounts': {
         const parsed = parseAccountsImport(text);
         if (!parsed.ok) {
-          setError(parsed.error);
+          setError(errorText(parsed));
           return;
         }
         const next: PendingImport = { kind: 'accounts', items: parsed.value.accounts };

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { browser } from '@/shared/browser-api';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
+import { COLOR_PAGE_KEYS } from '@/shared/page-text';
 import { parseColor, toFormats } from '@/shared/tools/color';
 import type {
   ColorFormats,
@@ -16,6 +17,7 @@ import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/Locat
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
 import { useT } from '@/sidepanel/i18n';
 import type { TFunction } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 
 type ColorPick = Extract<ToolPickData, { tool: 'color' }>;
 
@@ -151,13 +153,14 @@ export function ColorTool(): ReactElement {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FrameworkFilter>('all');
   const abortRef = useRef<AbortController | null>(null);
+  const pageText = usePageText(COLOR_PAGE_KEYS);
 
   useEffect(() => {
     void sendRuntimeMessage({
       type: MESSAGE_TYPES.START_TOOL_MODE,
-      payload: { mode: 'color' },
+      payload: { mode: 'color', text: pageText },
     });
-  }, []);
+  }, [pageText]);
 
   useEffect(() => {
     function onMessage(message: unknown): void {

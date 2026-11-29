@@ -18,6 +18,7 @@ import type {
   MeasureMode,
   Note,
   PageMode,
+  PageText,
   Prefs,
   RegionConfig,
   SavedScript,
@@ -46,7 +47,8 @@ export type RuntimeMessage =
   | { type: typeof MESSAGE_TYPES.ELEMENT_PICKED; payload: LocatorSet }
   | { type: typeof MESSAGE_TYPES.FIELD_PICKED; payload: { field: DetectedField } }
   | { type: typeof MESSAGE_TYPES.PICK_CANCELLED }
-  | { type: typeof MESSAGE_TYPES.START_RECORD }
+  // `text` (optional) carries the translated recording badge + its direction.
+  | { type: typeof MESSAGE_TYPES.START_RECORD; payload?: { text?: PageText } }
   | { type: typeof MESSAGE_TYPES.STOP_RECORD }
   | { type: typeof MESSAGE_TYPES.ACTION_RECORDED; payload: { step: RecordedStep } }
   | { type: typeof MESSAGE_TYPES.RUN_SCRIPT; payload: { code: string } }
@@ -79,7 +81,8 @@ export type RuntimeMessage =
   | {
       type: typeof MESSAGE_TYPES.START_TOOL_MODE;
       // measureMode carries the Measure sub-mode; other tool modes ignore it.
-      payload: { mode: ToolMode; measureMode?: MeasureMode };
+      // `text` (optional) is the translated words the mode draws on the page.
+      payload: { mode: ToolMode; measureMode?: MeasureMode; text?: PageText };
     }
   | { type: typeof MESSAGE_TYPES.STOP_TOOL_MODE; payload: { mode: PageMode | 'all' } }
   // tab → panel pushes: a live reading while dragging/hovering, and a committed
@@ -90,7 +93,7 @@ export type RuntimeMessage =
   // the panel fetches a row's locators lazily (source picks which tool owns them).
   // maxStops is the resolved tabOrderMaxStops pref, sent by the panel so the
   // content script never needs its own storage read.
-  | { type: typeof MESSAGE_TYPES.SCAN_TAB_ORDER; payload: { maxStops: number } }
+  | { type: typeof MESSAGE_TYPES.SCAN_TAB_ORDER; payload: { maxStops: number; text?: PageText } }
   | { type: typeof MESSAGE_TYPES.RUN_A11Y_SCAN; payload: { levels: WcagLevel[] } }
   | {
       type: typeof MESSAGE_TYPES.GET_STOP_LOCATORS;

@@ -1,3 +1,5 @@
+import EN from '@/locales/en/errors-import.json';
+import { failureFactory } from '@/shared/errors';
 import { uniqueName } from '@/shared/script-io';
 import type { ImportMode } from '@/shared/script-io';
 import type { QueryParam, QueryParamSet } from '@/shared/tools/query-params';
@@ -29,6 +31,9 @@ import { newId } from '@/utils/id';
  * `apply*Import` function.
  */
 export const DATA_SCHEMA_VERSION = 1;
+
+/** Coded, translatable import failures (see src/locales/en/errors-import.json). */
+const fail = failureFactory('errors-import', EN);
 
 // ---------------------------------------------------------------------------
 // Value profiles (Cookies + Storage tabs)
@@ -71,23 +76,20 @@ export function serializeProfiles(profiles: ValueProfile[]): string {
 
 function validateImportedProfile(value: unknown, index: number): Result<ImportedProfile> {
   if (typeof value !== 'object' || value === null) {
-    return { ok: false, error: `profiles[${index}] must be an object` };
+    return fail('field.mustBeObject', { path: `profiles[${index}]` });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.name !== 'string' || v.name.trim().length === 0) {
-    return { ok: false, error: `profiles[${index}].name must be a non-empty string` };
+    return fail('field.mustBeNonEmptyString', { path: `profiles[${index}].name` });
   }
   if (v.target !== 'cookie' && v.target !== 'local' && v.target !== 'session') {
-    return {
-      ok: false,
-      error: `profiles[${index}].target must be "cookie", "local", or "session"`,
-    };
+    return fail('field.mustBeTarget', { path: `profiles[${index}].target` });
   }
   if (typeof v.key !== 'string' || v.key.trim().length === 0) {
-    return { ok: false, error: `profiles[${index}].key must be a non-empty string` };
+    return fail('field.mustBeNonEmptyString', { path: `profiles[${index}].key` });
   }
   if (!Array.isArray(v.values) || !v.values.every((x) => typeof x === 'string')) {
-    return { ok: false, error: `profiles[${index}].values must be an array of strings` };
+    return fail('field.mustBeStringArray', { path: `profiles[${index}].values` });
   }
   const out: ImportedProfile = {
     name: v.name,
@@ -116,7 +118,7 @@ export function parseProfilesImport(text: string): Result<ImportedProfile[]> {
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: `Not valid JSON: ${(err as Error).message}` };
+    return fail('json.invalid', { detail: (err as Error).message });
   }
 
   let rawList: unknown[];
@@ -125,17 +127,17 @@ export function parseProfilesImport(text: string): Result<ImportedProfile[]> {
   } else if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.schemaVersion !== undefined && obj.schemaVersion !== DATA_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `Unsupported schemaVersion: expected ${DATA_SCHEMA_VERSION}, got ${String(obj.schemaVersion)}`,
-      };
+      return fail('schema.unsupported', {
+        expected: DATA_SCHEMA_VERSION,
+        got: String(obj.schemaVersion),
+      });
     }
     if (!Array.isArray(obj.profiles)) {
-      return { ok: false, error: 'No "profiles" array found in the file.' };
+      return fail('bundle.noArray', { field: 'profiles' });
     }
     rawList = obj.profiles;
   } else {
-    return { ok: false, error: 'Expected a profiles bundle or an array of profiles.' };
+    return fail('bundle.expected.profiles');
   }
 
   const profiles: ImportedProfile[] = [];
@@ -145,7 +147,7 @@ export function parseProfilesImport(text: string): Result<ImportedProfile[]> {
     profiles.push(r.value);
   }
   if (profiles.length === 0) {
-    return { ok: false, error: 'No profiles found to import.' };
+    return fail('empty.profiles');
   }
   return { ok: true, value: profiles };
 }
@@ -273,23 +275,20 @@ function validateImportedQueryParamSet(
   index: number
 ): Result<ImportedQueryParamSet> {
   if (typeof value !== 'object' || value === null) {
-    return { ok: false, error: `sets[${index}] must be an object` };
+    return fail('field.mustBeObject', { path: `sets[${index}]` });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.name !== 'string' || v.name.trim().length === 0) {
-    return { ok: false, error: `sets[${index}].name must be a non-empty string` };
+    return fail('field.mustBeNonEmptyString', { path: `sets[${index}].name` });
   }
   if (typeof v.base !== 'string') {
-    return { ok: false, error: `sets[${index}].base must be a string` };
+    return fail('field.mustBeString', { path: `sets[${index}].base` });
   }
   if (!isImportedQueryParamArray(v.params)) {
-    return {
-      ok: false,
-      error: `sets[${index}].params must be an array of { name, value } strings`,
-    };
+    return fail('field.mustBeParamArray', { path: `sets[${index}].params` });
   }
   if (typeof v.hash !== 'string') {
-    return { ok: false, error: `sets[${index}].hash must be a string` };
+    return fail('field.mustBeString', { path: `sets[${index}].hash` });
   }
   const out: ImportedQueryParamSet = { name: v.name, base: v.base, params: v.params, hash: v.hash };
   if (typeof v.id === 'string') out.id = v.id;
@@ -309,7 +308,7 @@ export function parseQueryParamSetsImport(text: string): Result<ImportedQueryPar
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: `Not valid JSON: ${(err as Error).message}` };
+    return fail('json.invalid', { detail: (err as Error).message });
   }
 
   let rawList: unknown[];
@@ -318,17 +317,17 @@ export function parseQueryParamSetsImport(text: string): Result<ImportedQueryPar
   } else if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.schemaVersion !== undefined && obj.schemaVersion !== DATA_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `Unsupported schemaVersion: expected ${DATA_SCHEMA_VERSION}, got ${String(obj.schemaVersion)}`,
-      };
+      return fail('schema.unsupported', {
+        expected: DATA_SCHEMA_VERSION,
+        got: String(obj.schemaVersion),
+      });
     }
     if (!Array.isArray(obj.sets)) {
-      return { ok: false, error: 'No "sets" array found in the file.' };
+      return fail('bundle.noArray', { field: 'sets' });
     }
     rawList = obj.sets;
   } else {
-    return { ok: false, error: 'Expected a query-param sets bundle or an array of sets.' };
+    return fail('bundle.expected.sets');
   }
 
   const sets: ImportedQueryParamSet[] = [];
@@ -338,7 +337,7 @@ export function parseQueryParamSetsImport(text: string): Result<ImportedQueryPar
     sets.push(r.value);
   }
   if (sets.length === 0) {
-    return { ok: false, error: 'No query-param sets found to import.' };
+    return fail('empty.sets');
   }
   return { ok: true, value: sets };
 }
@@ -440,14 +439,14 @@ export function serializeNotes(notes: Note[]): string {
 
 function validateImportedNote(value: unknown, index: number): Result<ImportedNote> {
   if (typeof value !== 'object' || value === null) {
-    return { ok: false, error: `notes[${index}] must be an object` };
+    return fail('field.mustBeObject', { path: `notes[${index}]` });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.title !== 'string') {
-    return { ok: false, error: `notes[${index}].title must be a string` };
+    return fail('field.mustBeString', { path: `notes[${index}].title` });
   }
   if (typeof v.body !== 'string') {
-    return { ok: false, error: `notes[${index}].body must be a string` };
+    return fail('field.mustBeString', { path: `notes[${index}].body` });
   }
   const out: ImportedNote = { title: v.title, body: v.body };
   if (typeof v.id === 'string') out.id = v.id;
@@ -468,7 +467,7 @@ export function parseNotesImport(text: string): Result<ImportedNote[]> {
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: `Not valid JSON: ${(err as Error).message}` };
+    return fail('json.invalid', { detail: (err as Error).message });
   }
 
   let rawList: unknown[];
@@ -477,17 +476,17 @@ export function parseNotesImport(text: string): Result<ImportedNote[]> {
   } else if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.schemaVersion !== undefined && obj.schemaVersion !== DATA_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `Unsupported schemaVersion: expected ${DATA_SCHEMA_VERSION}, got ${String(obj.schemaVersion)}`,
-      };
+      return fail('schema.unsupported', {
+        expected: DATA_SCHEMA_VERSION,
+        got: String(obj.schemaVersion),
+      });
     }
     if (!Array.isArray(obj.notes)) {
-      return { ok: false, error: 'No "notes" array found in the file.' };
+      return fail('bundle.noArray', { field: 'notes' });
     }
     rawList = obj.notes;
   } else {
-    return { ok: false, error: 'Expected a notes bundle or an array of notes.' };
+    return fail('bundle.expected.notes');
   }
 
   const notes: ImportedNote[] = [];
@@ -497,7 +496,7 @@ export function parseNotesImport(text: string): Result<ImportedNote[]> {
     notes.push(r.value);
   }
   if (notes.length === 0) {
-    return { ok: false, error: 'No notes found to import.' };
+    return fail('empty.notes');
   }
   return { ok: true, value: notes };
 }
@@ -602,23 +601,20 @@ function validateImportedSubtask(
   subIndex: number
 ): Result<ImportedSubtask> {
   if (typeof value !== 'object' || value === null) {
-    return {
-      ok: false,
-      error: `checklists[${checklistIndex}].subtasks[${subIndex}] must be an object`,
-    };
+    return fail('field.mustBeObject', {
+      path: `checklists[${checklistIndex}].subtasks[${subIndex}]`,
+    });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.title !== 'string') {
-    return {
-      ok: false,
-      error: `checklists[${checklistIndex}].subtasks[${subIndex}].title must be a string`,
-    };
+    return fail('field.mustBeString', {
+      path: `checklists[${checklistIndex}].subtasks[${subIndex}].title`,
+    });
   }
   if (typeof v.done !== 'boolean') {
-    return {
-      ok: false,
-      error: `checklists[${checklistIndex}].subtasks[${subIndex}].done must be a boolean`,
-    };
+    return fail('field.mustBeBoolean', {
+      path: `checklists[${checklistIndex}].subtasks[${subIndex}].done`,
+    });
   }
   const out: ImportedSubtask = { title: v.title, done: v.done };
   if (typeof v.id === 'string') out.id = v.id;
@@ -627,14 +623,14 @@ function validateImportedSubtask(
 
 function validateImportedChecklist(value: unknown, index: number): Result<ImportedChecklist> {
   if (typeof value !== 'object' || value === null) {
-    return { ok: false, error: `checklists[${index}] must be an object` };
+    return fail('field.mustBeObject', { path: `checklists[${index}]` });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.title !== 'string' || v.title.trim().length === 0) {
-    return { ok: false, error: `checklists[${index}].title must be a non-empty string` };
+    return fail('field.mustBeNonEmptyString', { path: `checklists[${index}].title` });
   }
   if (!Array.isArray(v.subtasks)) {
-    return { ok: false, error: `checklists[${index}].subtasks must be an array` };
+    return fail('field.mustBeArray', { path: `checklists[${index}].subtasks` });
   }
   const subtasks: ImportedSubtask[] = [];
   for (let i = 0; i < v.subtasks.length; i += 1) {
@@ -643,10 +639,10 @@ function validateImportedChecklist(value: unknown, index: number): Result<Import
     subtasks.push(r.value);
   }
   if (typeof v.done !== 'boolean') {
-    return { ok: false, error: `checklists[${index}].done must be a boolean` };
+    return fail('field.mustBeBoolean', { path: `checklists[${index}].done` });
   }
   if (v.deadline !== null && typeof v.deadline !== 'number') {
-    return { ok: false, error: `checklists[${index}].deadline must be a number or null` };
+    return fail('field.mustBeNumberOrNull', { path: `checklists[${index}].deadline` });
   }
   const out: ImportedChecklist = { title: v.title, subtasks, done: v.done, deadline: v.deadline };
   if (typeof v.id === 'string') out.id = v.id;
@@ -668,7 +664,7 @@ export function parseChecklistsImport(text: string): Result<ImportedChecklist[]>
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: `Not valid JSON: ${(err as Error).message}` };
+    return fail('json.invalid', { detail: (err as Error).message });
   }
 
   let rawList: unknown[];
@@ -677,17 +673,17 @@ export function parseChecklistsImport(text: string): Result<ImportedChecklist[]>
   } else if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.schemaVersion !== undefined && obj.schemaVersion !== DATA_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `Unsupported schemaVersion: expected ${DATA_SCHEMA_VERSION}, got ${String(obj.schemaVersion)}`,
-      };
+      return fail('schema.unsupported', {
+        expected: DATA_SCHEMA_VERSION,
+        got: String(obj.schemaVersion),
+      });
     }
     if (!Array.isArray(obj.checklists)) {
-      return { ok: false, error: 'No "checklists" array found in the file.' };
+      return fail('bundle.noArray', { field: 'checklists' });
     }
     rawList = obj.checklists;
   } else {
-    return { ok: false, error: 'Expected a checklists bundle or an array of checklists.' };
+    return fail('bundle.expected.checklists');
   }
 
   const checklists: ImportedChecklist[] = [];
@@ -697,7 +693,7 @@ export function parseChecklistsImport(text: string): Result<ImportedChecklist[]>
     checklists.push(r.value);
   }
   if (checklists.length === 0) {
-    return { ok: false, error: 'No checklists found to import.' };
+    return fail('empty.checklists');
   }
   return { ok: true, value: checklists };
 }
@@ -838,35 +834,32 @@ function isAccountLocator(value: unknown): value is AccountLocator {
 
 function validateImportedAccount(value: unknown, index: number): Result<ImportedAccount> {
   if (typeof value !== 'object' || value === null) {
-    return { ok: false, error: `accounts[${index}] must be an object` };
+    return fail('field.mustBeObject', { path: `accounts[${index}]` });
   }
   const v = value as Record<string, unknown>;
   if (typeof v.name !== 'string') {
-    return { ok: false, error: `accounts[${index}].name must be a string` };
+    return fail('field.mustBeString', { path: `accounts[${index}].name` });
   }
   if (typeof v.address !== 'string') {
-    return { ok: false, error: `accounts[${index}].address must be a string` };
+    return fail('field.mustBeString', { path: `accounts[${index}].address` });
   }
   if (typeof v.username !== 'string') {
-    return { ok: false, error: `accounts[${index}].username must be a string` };
+    return fail('field.mustBeString', { path: `accounts[${index}].username` });
   }
   if (typeof v.useDefaultPassword !== 'boolean') {
-    return { ok: false, error: `accounts[${index}].useDefaultPassword must be a boolean` };
+    return fail('field.mustBeBoolean', { path: `accounts[${index}].useDefaultPassword` });
   }
   if (!isAccountLocator(v.usernameField)) {
-    return { ok: false, error: `accounts[${index}].usernameField must be a locator` };
+    return fail('field.mustBeLocator', { path: `accounts[${index}].usernameField` });
   }
   if (!isAccountLocator(v.passwordField)) {
-    return { ok: false, error: `accounts[${index}].passwordField must be a locator` };
+    return fail('field.mustBeLocator', { path: `accounts[${index}].passwordField` });
   }
   if (!isAccountLocator(v.loginButton)) {
-    return { ok: false, error: `accounts[${index}].loginButton must be a locator` };
+    return fail('field.mustBeLocator', { path: `accounts[${index}].loginButton` });
   }
   if (!v.useDefaultPassword && (typeof v.password !== 'string' || v.password.trim() === '')) {
-    return {
-      ok: false,
-      error: `accounts[${index}] needs a password, or useDefaultPassword: true`,
-    };
+    return fail('account.needsPassword', { path: `accounts[${index}]` });
   }
   const out: ImportedAccount = {
     name: v.name,
@@ -898,7 +891,7 @@ export function parseAccountsImport(
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: `Not valid JSON: ${(err as Error).message}` };
+    return fail('json.invalid', { detail: (err as Error).message });
   }
 
   let rawList: unknown[];
@@ -908,18 +901,18 @@ export function parseAccountsImport(
   } else if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.schemaVersion !== undefined && obj.schemaVersion !== DATA_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `Unsupported schemaVersion: expected ${DATA_SCHEMA_VERSION}, got ${String(obj.schemaVersion)}`,
-      };
+      return fail('schema.unsupported', {
+        expected: DATA_SCHEMA_VERSION,
+        got: String(obj.schemaVersion),
+      });
     }
     if (!Array.isArray(obj.accounts)) {
-      return { ok: false, error: 'No "accounts" array found in the file.' };
+      return fail('bundle.noArray', { field: 'accounts' });
     }
     rawList = obj.accounts;
     if (typeof obj.defaultPassword === 'string') defaultPassword = obj.defaultPassword;
   } else {
-    return { ok: false, error: 'Expected an accounts bundle or an array of accounts.' };
+    return fail('bundle.expected.accounts');
   }
 
   const accounts: ImportedAccount[] = [];
@@ -929,7 +922,7 @@ export function parseAccountsImport(
     accounts.push(r.value);
   }
   if (accounts.length === 0) {
-    return { ok: false, error: 'No accounts found to import.' };
+    return fail('empty.accounts');
   }
   const result: { accounts: ImportedAccount[]; defaultPassword?: string } = { accounts };
   if (defaultPassword !== undefined) result.defaultPassword = defaultPassword;

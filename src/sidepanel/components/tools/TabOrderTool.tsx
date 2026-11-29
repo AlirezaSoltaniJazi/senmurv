@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { browser } from '@/shared/browser-api';
 import { MESSAGE_TYPES } from '@/shared/constants';
 import { isRuntimeMessage, sendRuntimeMessage } from '@/shared/messages';
+import { TAB_ORDER_PAGE_KEYS } from '@/shared/page-text';
 import {
   renderTabOrderReport,
   reportMimeType,
@@ -13,6 +14,7 @@ import type { LocatorSet, Result, TabIssue, TabOrderScan, TabStop } from '@/shar
 import { FrameworkChips, LocatorSuggestions } from '@/sidepanel/components/LocatorSuggestions';
 import type { FrameworkFilter } from '@/sidepanel/components/LocatorSuggestions';
 import { useT } from '@/sidepanel/i18n';
+import { usePageText } from '@/sidepanel/page-text';
 
 /** Catalog key for each finding's chip label. */
 const ISSUE_KEY: Record<TabIssue, string> = {
@@ -86,6 +88,7 @@ export function TabOrderTool({ maxStops }: Props): ReactElement {
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [locators, setLocators] = useState<Record<number, LocatorSet>>({});
+  const pageText = usePageText(TAB_ORDER_PAGE_KEYS);
 
   const rescan = useCallback(async (): Promise<void> => {
     setBusy(true);
@@ -98,7 +101,7 @@ export function TabOrderTool({ maxStops }: Props): ReactElement {
     });
     const res = await sendRuntimeMessage<Result<TabOrderScan>>({
       type: MESSAGE_TYPES.SCAN_TAB_ORDER,
-      payload: { maxStops },
+      payload: { maxStops, text: pageText },
     });
     setBusy(false);
     if (res.ok) {
@@ -109,7 +112,7 @@ export function TabOrderTool({ maxStops }: Props): ReactElement {
     } else {
       setError(res.error);
     }
-  }, [maxStops]);
+  }, [maxStops, pageText]);
 
   const clear = useCallback(async (): Promise<void> => {
     await sendRuntimeMessage({

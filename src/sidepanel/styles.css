@@ -2251,3 +2251,11 @@ kbd {
 :root[dir='rtl'] textarea {
   unicode-bidi: plaintext;
 }
+/* Message lines take their direction from their own text: a sentence that is
+   still English (or contains a URL / selector) inside a Persian/Arabic panel
+   reads left-to-right with its punctuation at the end, not ".This page…". */
+.error,
+.status,
+.hint {
+  unicode-bidi: plaintext;
+}

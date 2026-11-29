@@ -52,6 +52,10 @@ describe('buildClearPlan', () => {
     const plan = buildClearPlan(ORIGIN, ['passwords' as ClearTypeId]);
     expect(plan.ok).toBe(false);
     expect(plan.ok === false && plan.error).toMatch(/passwords/);
+    expect(plan).toMatchObject({
+      code: 'errors:siteData.unknownTypes',
+      vars: { types: 'passwords' },
+    });
   });
 
   it('refuses a page the tool must never act on', () => {

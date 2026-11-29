@@ -1,4 +1,5 @@
 import type { Cookies, Runtime, Tabs } from 'webextension-polyfill';
+import EN_ERRORS from '@/locales/en/errors.json';
 import { browser } from '@/shared/browser-api';
 import {
   ACCOUNTS_PIN_MAX_LENGTH,
@@ -35,6 +36,10 @@ import {
   renameGroup,
   validateAccount,
 } from '@/shared/accounts';
+import { failureFactory } from '@/shared/errors';
+import type { Failure } from '@/shared/errors';
+import { interpolate } from '@/shared/i18n/format';
+import type { MessageVars } from '@/shared/i18n/format';
 import { isRuntimeMessage, sendTabMessage } from '@/shared/messages';
 import type { RuntimeMessage } from '@/shared/messages';
 import { uniqueName } from '@/shared/script-io';
@@ -153,6 +158,109 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+// ---------------------------------------------------------------------------
+// Coded, translatable failures — every message that can reach the panel
+// ---------------------------------------------------------------------------
+
+/**
+ * `fail(key, vars)` → `{ ok: false, error: <English>, code: 'errors:<key>' }`.
+ * The panel translates the code centrally (shared/messages.ts →
+ * localizeResult); `error` stays the English text for logs and tests.
+ */
+const fail = failureFactory('errors', EN_ERRORS);
+
+type ErrorKey = keyof typeof EN_ERRORS & string;
+
+function isErrorKey(value: unknown): value is ErrorKey {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(EN_ERRORS, value);
+}
+
+/** A translatable non-failure message (a warning shown next to a result). */
+interface CodedMessage {
+  code: string;
+  vars?: MessageVars;
+}
+
+/**
+ * Known browser / extension-API error texts, mapped to a code. Matched by
+ * pattern because Chrome and Firefox word these differently and append ids or
+ * URLs. Never matched against page-script errors — only API rejections.
+ */
+const KNOWN_BROWSER_ERRORS: readonly (readonly [RegExp, ErrorKey])[] = [
+  [
+    /Cannot access contents of|Cannot access a [a-z-]+:\/\/ URL|cannot be scripted|Missing host permission/i,
+    'page.notAllowed',
+  ],
+  [/Receiving end does not exist|Could not establish connection/i, 'page.reloadNeeded'],
+  [/No tab with id|Invalid tab ID|tab was closed/i, 'tab.closed'],
+  [/showing error page/i, 'page.errorPage'],
+  [/Tabs cannot be edited right now/i, 'tab.busy'],
+  [/QUOTA_BYTES|kQuotaBytes/i, 'extensionStorage.full'],
+];
+
+/** Our own placeholder-free English texts (e.g. crypto's thrown "locked" error) → their key. */
+const KEY_BY_ENGLISH = new Map<string, ErrorKey>(
+  (Object.entries(EN_ERRORS) as [ErrorKey, string][])
+    .filter(([, text]) => !text.includes('{'))
+    .map(([key, text]) => [text, key])
+);
+
+/**
+ * A coded failure for a raw error text: our own English → its key, a known
+ * browser message → its key, anything else → "Something went wrong: {detail}",
+ * which keeps the original text while the sentence around it translates.
+ */
+function failFromMessage(detail: string): Failure {
+  const own = KEY_BY_ENGLISH.get(detail);
+  if (own !== undefined) return fail(own);
+  for (const [pattern, key] of KNOWN_BROWSER_ERRORS) {
+    if (pattern.test(detail)) return fail(key);
+  }
+  return fail('unexpected', { detail });
+}
+
+/** {@link failFromMessage} for a caught exception. */
+function failFrom(err: unknown): Failure {
+  return failFromMessage(errorMessage(err));
+}
+
+/**
+ * The failure for an injected func's `{ ok: false }` outcome. Injected funcs are
+ * serialized and cannot import the catalog, so they report a stable `code` (a
+ * key of errors.json) for their own messages and the raw `error` text of a
+ * caught exception; `emptyKey` covers a missing outcome.
+ */
+function failFromInjected(
+  outcome: { code?: unknown; error?: unknown } | undefined,
+  emptyKey: ErrorKey,
+  detailKey: ErrorKey
+): Failure {
+  const code = outcome?.code;
+  if (isErrorKey(code)) return fail(code);
+  const detail = outcome?.error;
+  if (typeof detail === 'string') return fail(detailKey, { detail });
+  return fail(emptyKey);
+}
+
+/**
+ * English warnings (what the panel renders today) plus a parallel coded list
+ * (`warningCodes`) the panel can translate. Unknown keys are dropped.
+ */
+function codedWarnings(items: readonly { key: unknown; vars?: MessageVars }[]): {
+  warnings: string[];
+  warningCodes: CodedMessage[];
+} {
+  const warnings: string[] = [];
+  const warningCodes: CodedMessage[] = [];
+  for (const item of items) {
+    if (!isErrorKey(item.key)) continue;
+    warnings.push(interpolate(EN_ERRORS[item.key], item.vars));
+    const code = `errors:${item.key}`;
+    warningCodes.push(item.vars ? { code, vars: item.vars } : { code });
+  }
+  return { warnings, warningCodes };
+}
+
 function isRunnableUrl(url: string | undefined): boolean {
   if (!url) return false;
   return !BLOCKED_URL_PREFIXES.some((prefix) => url.startsWith(prefix));
@@ -188,17 +296,12 @@ async function withActiveTab<T>(
 ): Promise<Result<T>> {
   try {
     const tab = await getActiveTab();
-    if (!tab?.id) return { ok: false, error: 'No active tab found.' };
-    if (!isRunnableUrl(tab.url)) {
-      return {
-        ok: false,
-        error: 'This page does not allow extensions (chrome://, Web Store, or similar).',
-      };
-    }
+    if (!tab?.id) return fail('tab.none');
+    if (!isRunnableUrl(tab.url)) return fail('page.notAllowed');
     drivenTabId = tab.id;
     return await fn({ id: tab.id, url: tab.url });
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -219,11 +322,11 @@ async function withActiveRunnableTab<T>(
 async function withAnyActiveTab<T>(fn: (tabId: number) => Promise<Result<T>>): Promise<Result<T>> {
   try {
     const tab = await getActiveTab();
-    if (!tab?.id) return { ok: false, error: 'No active tab found.' };
+    if (!tab?.id) return fail('tab.none');
     drivenTabId = tab.id;
     return await fn(tab.id);
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -253,14 +356,9 @@ function navigateAndWaitForLoad(
       if (updatedTabId !== tabId) return;
       if (changeInfo.status === 'complete') finish({ ok: true, value: undefined });
     }
-    const timer = setTimeout(
-      () => finish({ ok: false, error: 'Timed out waiting for the page to finish loading.' }),
-      timeoutMs
-    );
+    const timer = setTimeout(() => finish(fail('page.loadTimeout')), timeoutMs);
     browser.tabs.onUpdated.addListener(onUpdated);
-    void browser.tabs
-      .update(tabId, { url })
-      .catch((err) => finish({ ok: false, error: errorMessage(err) }));
+    void browser.tabs.update(tabId, { url }).catch((err) => finish(failFrom(err)));
   });
 }
 
@@ -317,11 +415,12 @@ async function runScriptInPage(tabId: number, code: string): Promise<Result<void
     });
     const outcome = results[0]?.result as { ok: boolean; error?: string } | undefined;
     if (outcome && !outcome.ok) {
-      return { ok: false, error: outcome.error ?? 'Script threw an error.' };
+      // The page script's own error text is the detail; the sentence translates.
+      return failFromInjected(outcome, 'script.threw', 'script.failed');
     }
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -342,7 +441,7 @@ async function stopFlowInPage(tabId: number): Promise<Result<void>> {
     });
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -399,9 +498,7 @@ async function sendTabMessageWithRetry<T>(
 // being wedged. Reloading the TAB alone does not always clear that — the
 // extension side can be the stale half — so this says so explicitly instead
 // of only suggesting the fix that turned out not to be enough.
-const UNREACHABLE =
-  'Could not reach the page — not an address or locator problem, the connection to it was lost. ' +
-  'Try reloading the tab; if that does not help, reload the extension itself and try again.';
+// (English text: errors.json → "page.unreachable".)
 
 /**
  * Deliver a message to the content script, injecting it first for a tab that
@@ -434,9 +531,9 @@ async function askTab<T>(tabId: number, message: RuntimeMessage): Promise<Result
   try {
     const reply = await reachTab<unknown>(tabId, message);
     if (isResult<T>(reply)) return reply;
-    return { ok: false, error: 'The page returned an unexpected response.' };
+    return fail('page.unexpectedResponse');
   } catch {
-    return { ok: false, error: UNREACHABLE };
+    return fail('page.unreachable');
   }
 }
 
@@ -449,7 +546,7 @@ async function startInTab(tabId: number, message: RuntimeMessage): Promise<Resul
     await reachTab(tabId, message);
     return { ok: true, value: undefined };
   } catch {
-    return { ok: false, error: UNREACHABLE };
+    return fail('page.unreachable');
   }
 }
 
@@ -498,11 +595,11 @@ async function testLocator(
     const outcome = results[0]?.result as
       { ok: boolean; count?: number; error?: string } | undefined;
     if (!outcome || !outcome.ok) {
-      return { ok: false, error: outcome?.error ?? 'Invalid selector.' };
+      return failFromInjected(outcome, 'locator.invalid', 'locator.invalidDetail');
     }
     return { ok: true, value: { count: outcome.count ?? 0 } };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -523,7 +620,7 @@ async function bypassPage(tabId: number, message: RuntimeMessage): Promise<Resul
   try {
     await browser.scripting.insertCSS({ target: { tabId }, ...BYPASS_SHEET });
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
   return askTab<BypassReport>(tabId, message);
 }
@@ -572,6 +669,7 @@ async function probeXrm(tabId: number): Promise<boolean> {
 function xrmBypass(): {
   ok: boolean;
   value?: { attributes: number; controls: number; tabs: number; sections: number };
+  code?: string;
   error?: string;
 } {
   interface XrmAttribute {
@@ -603,12 +701,8 @@ function xrmBypass(): {
 
   try {
     const page = (window as unknown as { Xrm?: { Page?: XrmPage } }).Xrm?.Page;
-    if (!page) {
-      return {
-        ok: false,
-        error: 'No Dynamics form here — window.Xrm is not present on this page.',
-      };
-    }
+    // A stable errors.json key — this serialized func cannot import the catalog.
+    if (!page) return { ok: false, code: 'xrm.absent' };
 
     let attributes = 0;
     let controls = 0;
@@ -653,13 +747,13 @@ async function bypassXrm(tabId: number): Promise<Result<XrmReport>> {
       func: xrmBypass,
     });
     const outcome = results[0]?.result as
-      { ok: boolean; value?: XrmReport; error?: string } | undefined;
+      { ok: boolean; value?: XrmReport; code?: string; error?: string } | undefined;
     if (!outcome?.ok || !outcome.value) {
-      return { ok: false, error: outcome?.error ?? 'The Dynamics bypass returned nothing.' };
+      return failFromInjected(outcome, 'xrm.bypassEmpty', 'xrm.bypassFailed');
     }
     return { ok: true, value: outcome.value };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -681,6 +775,7 @@ async function bypassXrm(tabId: number): Promise<Result<XrmReport>> {
 async function readXrmWebApiUrl(): Promise<{
   ok: boolean;
   value?: { entityLogicalName: string; entitySetName: string; recordId: string; url: string };
+  code?: string;
   error?: string;
 }> {
   interface XrmEntity {
@@ -704,21 +799,12 @@ async function readXrmWebApiUrl(): Promise<{
   try {
     const xrm = (window as unknown as { Xrm?: { Page?: XrmPage; Utility?: XrmUtility } }).Xrm;
     const page = xrm?.Page;
-    if (!page || !xrm?.Utility) {
-      return {
-        ok: false,
-        error: 'No Dynamics form here — window.Xrm is not present on this page.',
-      };
-    }
+    // Stable errors.json keys — this serialized func cannot import the catalog.
+    if (!page || !xrm?.Utility) return { ok: false, code: 'xrm.absent' };
 
     const recordId = page.data.entity.getId().replace(/[{}]/g, '');
     const isUnsaved = recordId === '' || /^0+$/.test(recordId.replace(/-/g, ''));
-    if (isUnsaved) {
-      return {
-        ok: false,
-        error: 'This record has not been saved yet — it has no id to open in the Web API.',
-      };
-    }
+    if (isUnsaved) return { ok: false, code: 'xrm.unsaved' };
 
     const entityLogicalName = page.data.entity.getEntityName();
     const metadata = await xrm.Utility.getEntityMetadata(entityLogicalName, []);
@@ -740,13 +826,13 @@ async function xrmWebApiUrl(tabId: number): Promise<Result<XrmWebApiRecord>> {
       func: readXrmWebApiUrl,
     });
     const outcome = results[0]?.result as
-      { ok: boolean; value?: XrmWebApiRecord; error?: string } | undefined;
+      { ok: boolean; value?: XrmWebApiRecord; code?: string; error?: string } | undefined;
     if (!outcome?.ok || !outcome.value) {
-      return { ok: false, error: outcome?.error ?? 'Resolving the Web API URL returned nothing.' };
+      return failFromInjected(outcome, 'xrm.webApiEmpty', 'xrm.webApiFailed');
     }
     return { ok: true, value: outcome.value };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -767,6 +853,7 @@ async function xrmWebApiUrl(tabId: number): Promise<Result<XrmWebApiRecord>> {
 function readXrmLogicalNames(limit: number): {
   ok: boolean;
   value?: { name: string; kind: 'field' | 'tab' | 'section' }[];
+  code?: string;
   error?: string;
 } {
   interface XrmNamed {
@@ -784,12 +871,8 @@ function readXrmLogicalNames(limit: number): {
 
   try {
     const page = (window as unknown as { Xrm?: { Page?: XrmPage } }).Xrm?.Page;
-    if (!page) {
-      return {
-        ok: false,
-        error: 'No Dynamics form here — window.Xrm is not present on this page.',
-      };
-    }
+    // A stable errors.json key — this serialized func cannot import the catalog.
+    if (!page) return { ok: false, code: 'xrm.absent' };
 
     const out: { name: string; kind: 'field' | 'tab' | 'section' }[] = [];
     const push = (named: XrmNamed, kind: 'field' | 'tab' | 'section'): void => {
@@ -835,13 +918,13 @@ async function showLogicalNames(tabId: number): Promise<Result<LogicalNamesRepor
       args: [maxNames],
     });
     const outcome = results[0]?.result as
-      { ok: boolean; value?: LogicalNameRecord[]; error?: string } | undefined;
+      { ok: boolean; value?: LogicalNameRecord[]; code?: string; error?: string } | undefined;
     if (!outcome?.ok || !outcome.value) {
-      return { ok: false, error: outcome?.error ?? 'Reading the Dynamics form returned nothing.' };
+      return failFromInjected(outcome, 'xrm.logicalNamesEmpty', 'xrm.logicalNamesFailed');
     }
     records = outcome.value;
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
   return askTab<LogicalNamesReport>(tabId, {
     type: MESSAGE_TYPES.DRAW_LOGICAL_NAMES,
@@ -886,7 +969,8 @@ async function probeStorageInPage(): Promise<{
   cacheCount: number | null;
   serviceWorkerCount: number | null;
   indexedDbCount: number | null;
-  warnings: string[];
+  /** errors.json keys — this serialized func cannot import the catalog. */
+  warningKeys: string[];
 }> {
   // TS's lib.dom StorageEstimate declares only {quota, usage}, so usageDetails
   // needs a local structural type. Types erase; nothing is transferred.
@@ -896,7 +980,7 @@ async function probeStorageInPage(): Promise<{
     usageDetails?: Record<string, number>;
   }
 
-  const warnings: string[] = [];
+  const warningKeys: string[] = [];
   const secure = self.isSecureContext;
 
   let usage: number | null = null;
@@ -918,11 +1002,7 @@ async function probeStorageInPage(): Promise<{
       details.push({ key: 'other', bytes: usage - accounted });
     }
   } catch {
-    warnings.push(
-      secure
-        ? 'Storage estimate is unavailable on this page.'
-        : 'This page is not a secure context, so quota storage cannot be measured.'
-    );
+    warningKeys.push(secure ? 'siteData.estimateUnavailable' : 'siteData.insecureContext');
   }
 
   const byteSize = (store: Storage): number => {
@@ -940,7 +1020,7 @@ async function probeStorageInPage(): Promise<{
   try {
     localStorageBytes = byteSize(localStorage);
   } catch {
-    warnings.push('Local storage is blocked on this page.');
+    warningKeys.push('siteData.localStorageBlocked');
   }
 
   let sessionStorageBytes: number | null = null;
@@ -955,7 +1035,7 @@ async function probeStorageInPage(): Promise<{
     const raw = document.cookie;
     cookieCount = raw === '' ? 0 : raw.split(';').length;
   } catch {
-    warnings.push('Cookies are blocked on this page.');
+    warningKeys.push('siteData.cookiesBlocked');
   }
 
   let cacheCount: number | null = null;
@@ -992,7 +1072,7 @@ async function probeStorageInPage(): Promise<{
     cacheCount,
     serviceWorkerCount,
     indexedDbCount,
-    warnings,
+    warningKeys,
   };
 }
 
@@ -1001,18 +1081,34 @@ async function probeStorageInPage(): Promise<{
  * origin. Self-contained; `types` arrives via `args` and has already been
  * validated by `buildClearPlan`, so nothing unexpected can reach it.
  */
-async function clearStorageInPage(
-  types: string[]
-): Promise<{ cleared: string[]; skipped: { type: string; reason: string }[] }> {
+async function clearStorageInPage(types: string[]): Promise<{
+  cleared: string[];
+  skipped: { type: string; reason: string; key?: string; vars?: Record<string, string> }[];
+}> {
   const cleared: string[] = [];
-  const skipped: { type: string; reason: string }[] = [];
+  const skipped: { type: string; reason: string; key?: string; vars?: Record<string, string> }[] =
+    [];
+
+  // Our own reasons carry an errors.json key (+ vars) for the worker to render
+  // and translate — this serialized func cannot import the catalog.
+  const coded = (key: string, vars?: Record<string, string>): Error =>
+    Object.assign(new Error(key), { senmurvKey: key, senmurvVars: vars });
 
   const run = async (type: string, fn: () => Promise<void> | void): Promise<void> => {
     try {
       await fn();
       cleared.push(type);
     } catch (err) {
-      skipped.push({ type, reason: err instanceof Error ? err.message : String(err) });
+      const tagged = err as { senmurvKey?: unknown; senmurvVars?: Record<string, string> } | null;
+      const key = tagged?.senmurvKey;
+      if (typeof key === 'string') {
+        const entry: { type: string; reason: string; key: string; vars?: Record<string, string> } =
+          { type, reason: key, key };
+        if (tagged?.senmurvVars) entry.vars = tagged.senmurvVars;
+        skipped.push(entry);
+      } else {
+        skipped.push({ type, reason: err instanceof Error ? err.message : String(err) });
+      }
     }
   };
 
@@ -1030,7 +1126,7 @@ async function clearStorageInPage(
     } else if (type === 'indexedDB') {
       await run(type, async () => {
         const databases = indexedDB.databases as undefined | (() => Promise<{ name?: string }[]>);
-        if (typeof databases !== 'function') throw new Error('This browser cannot list databases.');
+        if (typeof databases !== 'function') throw coded('siteData.cannotListDatabases');
         // Await each delete instead of firing and forgetting: deleteDatabase is
         // an async request that BLOCKS while another tab holds the DB open, so
         // the old code reported "cleared" for a delete that had not happened.
@@ -1041,9 +1137,9 @@ async function clearStorageInPage(
             return new Promise<void>((resolve, reject) => {
               const req = indexedDB.deleteDatabase(name);
               req.onsuccess = () => resolve();
-              req.onerror = () => reject(req.error ?? new Error(`Could not delete "${name}".`));
-              req.onblocked = () =>
-                reject(new Error(`"${name}" is open in another tab — close it and retry.`));
+              req.onerror = () =>
+                reject(req.error ?? coded('siteData.databaseDeleteFailed', { name }));
+              req.onblocked = () => reject(coded('siteData.databaseInUse', { name }));
             });
           })
         );
@@ -1072,17 +1168,46 @@ async function clearStorageInPage(
   return { cleared, skipped };
 }
 
+/**
+ * One page-reported skip. A reason the injected func tagged with an errors.json
+ * key gets its English text here plus `code`/`vars` for the panel to translate;
+ * a raw browser reason passes through as-is.
+ */
+function toSkipped(s: {
+  type: string;
+  reason: string;
+  key?: string;
+  vars?: Record<string, string>;
+}): { type: ClearTypeId; reason: string; code?: string; vars?: MessageVars } {
+  const type = s.type as ClearTypeId;
+  if (!isErrorKey(s.key)) return { type, reason: s.reason };
+  const out: { type: ClearTypeId; reason: string; code: string; vars?: MessageVars } = {
+    type,
+    reason: interpolate(EN_ERRORS[s.key], s.vars),
+    code: `errors:${s.key}`,
+  };
+  if (s.vars) out.vars = s.vars;
+  return out;
+}
+
 async function probeSiteStorage(tabId: number): Promise<Result<StorageProbe>> {
   try {
     const results = await browser.scripting.executeScript({
       target: { tabId },
       func: probeStorageInPage,
     });
-    const probe = results[0]?.result as StorageProbe | undefined;
-    if (!probe) return { ok: false, error: 'Could not read this page’s storage.' };
-    return { ok: true, value: probe };
+    const raw = results[0]?.result as
+      (Omit<StorageProbe, 'warnings'> & { warningKeys?: string[] }) | undefined;
+    if (!raw) return fail('page.storageUnreadable');
+    const { warningKeys = [], ...probe } = raw;
+    // `warningCodes` rides alongside the English `warnings` for the panel to translate.
+    const value: StorageProbe = {
+      ...probe,
+      ...codedWarnings(warningKeys.map((key) => ({ key }))),
+    };
+    return { ok: true, value };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1095,7 +1220,10 @@ async function clearSiteData(
   const plan = buildClearPlan(url ?? '', types);
   if (!plan.ok) return plan;
 
-  let outcome: { cleared: string[]; skipped: { type: string; reason: string }[] };
+  let outcome: {
+    cleared: string[];
+    skipped: { type: string; reason: string; key?: string; vars?: Record<string, string> }[];
+  };
   try {
     // ISOLATED world (no `world` key): a content script's storage is the page
     // origin's, which is what we clear. `types` is already validated.
@@ -1105,10 +1233,10 @@ async function clearSiteData(
       args: [[...plan.value.types]],
     });
     const raw = results[0]?.result as typeof outcome | undefined;
-    if (!raw) return { ok: false, error: 'The page did not report what was cleared.' };
+    if (!raw) return fail('siteData.noClearReport');
     outcome = raw;
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 
   // Deliberately NO before/after "bytes freed": navigator.storage.estimate is
@@ -1132,7 +1260,7 @@ async function clearSiteData(
     ok: true,
     value: {
       cleared: outcome.cleared as ClearTypeId[],
-      skipped: outcome.skipped as { type: ClearTypeId; reason: string }[],
+      skipped: outcome.skipped.map(toSkipped),
       didReload,
     },
   };
@@ -1399,10 +1527,10 @@ async function applyRegion(tabId: number, config: RegionConfig): Promise<Result<
       args: [config],
     });
     const outcome = results[0]?.result as { ok: boolean; error?: string } | undefined;
-    if (!outcome?.ok) return { ok: false, error: outcome?.error ?? 'The region shim failed.' };
+    if (!outcome?.ok) return failFromInjected(outcome, 'region.failed', 'region.failedDetail');
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1415,7 +1543,7 @@ async function restoreRegion(tabId: number): Promise<Result<void>> {
     });
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1432,7 +1560,7 @@ async function getRegionState(
       { active: boolean; config: RegionConfig | null } | undefined;
     return { ok: true, value: outcome ?? { active: false, config: null } };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1450,9 +1578,10 @@ function readWebStorageInPage(): {
   origin: string;
   local: { key: string; value: string }[];
   session: { key: string; value: string }[];
-  warnings: string[];
+  /** Unreadable areas; the worker turns them into coded warnings. */
+  issues: { area: string; detail: string }[];
 } {
-  const warnings: string[] = [];
+  const issues: { area: string; detail: string }[] = [];
   const dump = (store: Storage, label: string): { key: string; value: string }[] => {
     const out: { key: string; value: string }[] = [];
     try {
@@ -1462,7 +1591,7 @@ function readWebStorageInPage(): {
         out.push({ key, value: store.getItem(key) ?? '' });
       }
     } catch (err) {
-      warnings.push(`${label} is unreadable: ${err instanceof Error ? err.message : String(err)}`);
+      issues.push({ area: label, detail: err instanceof Error ? err.message : String(err) });
     }
     return out;
   };
@@ -1470,7 +1599,7 @@ function readWebStorageInPage(): {
     origin: location.origin,
     local: dump(window.localStorage, 'localStorage'),
     session: dump(window.sessionStorage, 'sessionStorage'),
-    warnings,
+    issues,
   };
 }
 
@@ -1512,11 +1641,24 @@ async function readWebStorage(tabId: number): Promise<Result<WebStorageSnapshot>
       target: { tabId },
       func: readWebStorageInPage,
     });
-    const snapshot = results[0]?.result as WebStorageSnapshot | undefined;
-    if (!snapshot) return { ok: false, error: 'Could not read this page’s storage.' };
-    return { ok: true, value: snapshot };
+    const raw = results[0]?.result as
+      | (Omit<WebStorageSnapshot, 'warnings'> & { issues?: { area: string; detail: string }[] })
+      | undefined;
+    if (!raw) return fail('page.storageUnreadable');
+    const { issues = [], ...snapshot } = raw;
+    // `warningCodes` rides alongside the English `warnings` for the panel to translate.
+    const value: WebStorageSnapshot = {
+      ...snapshot,
+      ...codedWarnings(
+        issues.map((i) => ({
+          key: 'webStorage.areaUnreadable',
+          vars: { area: i.area, detail: i.detail },
+        }))
+      ),
+    };
+    return { ok: true, value };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1533,10 +1675,15 @@ async function mutateWebStorage(
       args,
     });
     const failure = results[0]?.result as string | null | undefined;
-    if (typeof failure === 'string') return { ok: false, error: failure };
+    if (typeof failure === 'string') {
+      // Chrome: "…exceeded the quota."; Firefox: "The quota has been exceeded."
+      return /quota/i.test(failure)
+        ? fail('webStorage.quotaExceeded')
+        : fail('webStorage.failed', { detail: failure });
+    }
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1585,7 +1732,7 @@ async function listCookies(
     const rows = all.map(toCookieRow).sort((a, b) => a.name.localeCompare(b.name));
     return { ok: true, value: { origin: urlRes.value.origin, rows } };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1594,7 +1741,7 @@ async function setCookie(url: string | undefined, edit: CookieEdit): Promise<Res
   if (!urlRes.ok) return urlRes;
   const path = edit.path.trim() === '' ? '/' : edit.path.trim();
   const warning = cookieWriteWarning({ ...edit, path }, urlRes.value);
-  if (warning !== null) return { ok: false, error: warning };
+  if (warning !== null) return warning;
   try {
     // `domain` is deliberately omitted so Chrome derives a host-only cookie from
     // the URL — that side-steps the leading-dot rule and the __Host- prefix trap.
@@ -1609,12 +1756,10 @@ async function setCookie(url: string | undefined, edit: CookieEdit): Promise<Res
     };
     if (edit.expirationDate !== null) details.expirationDate = edit.expirationDate;
     const written = await browser.cookies.set(details);
-    if (written === null) {
-      return { ok: false, error: 'Chrome rejected the cookie (check Secure / SameSite / name).' };
-    }
+    if (written === null) return fail('cookies.rejected');
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1629,7 +1774,7 @@ async function removeCookie(
     await browser.cookies.remove({ url: urlForPath(urlRes.value, path || '/'), name });
     return { ok: true, value: undefined };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1650,7 +1795,7 @@ async function clearCookies(url: string | undefined): Promise<Result<number>> {
     const removed = results.filter((r) => r.status === 'fulfilled').length;
     return { ok: true, value: removed };
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 }
 
@@ -1658,7 +1803,9 @@ async function clearCookies(url: string | undefined): Promise<Result<number>> {
 // Accounts tab — saved logins, PIN-locked encryption
 // ---------------------------------------------------------------------------
 
-const PIN_LENGTH_ERROR = `PIN must be ${ACCOUNTS_PIN_MIN_LENGTH}-${ACCOUNTS_PIN_MAX_LENGTH} digits.`;
+function pinLengthFailure(): Failure {
+  return fail('accounts.pinLength', { min: ACCOUNTS_PIN_MIN_LENGTH, max: ACCOUNTS_PIN_MAX_LENGTH });
+}
 
 /**
  * Resolve a draft's password state: keep the existing encrypted password,
@@ -1676,11 +1823,11 @@ async function saveAccount(draft: AccountDraft): Promise<Result<Account[]>> {
     encryptedPassword = undefined;
   } else if (draft.newPassword !== undefined) {
     if (draft.newPassword.trim() === '') {
-      return { ok: false, error: 'Enter a password, or check "use default password".' };
+      return fail('accounts.passwordOrDefaultRequired');
     }
     encryptedPassword = await encryptSecret(draft.newPassword);
   } else if (!encryptedPassword) {
-    return { ok: false, error: 'Enter a password, or check "use default password".' };
+    return fail('accounts.passwordOrDefaultRequired');
   }
 
   // Unlike password, OTP is entirely optional — an untouched/blank newOtp
@@ -1791,7 +1938,7 @@ async function applyLocatorToAccountInStore(
 ): Promise<Result<Account[]>> {
   const accounts = await getAccounts();
   const target = accounts.find((a) => a.id === id);
-  if (!target) return { ok: false, error: 'Account not found — it may have been deleted.' };
+  if (!target) return fail('accounts.notFound');
   const updated = { ...applyLocatorSeed(target, seed), updatedAt: Date.now() };
   return { ok: true, value: await upsertAccountStored(updated) };
 }
@@ -1868,7 +2015,7 @@ async function importAccountsInStore(
     let encryptedPassword: EncryptedSecret | undefined;
     if (!imp.useDefaultPassword) {
       if (!imp.password) {
-        return { ok: false, error: `"${imp.name}" needs a password, or useDefaultPassword: true.` };
+        return fail('accounts.importNeedsPassword', { name: imp.name });
       }
       encryptedPassword = await encryptSecret(imp.password);
     }
@@ -1916,28 +2063,19 @@ async function importAccountsInStore(
  */
 async function runAccountLogin(tabId: number, id: string): Promise<Result<void>> {
   const account = (await getAccounts()).find((a) => a.id === id);
-  if (!account) return { ok: false, error: 'Account not found — it may have been deleted.' };
+  if (!account) return fail('accounts.notFound');
 
-  if (!isRunnableUrl(account.address)) {
-    return { ok: false, error: 'This address is not allowed (chrome://, Web Store, or similar).' };
-  }
+  if (!isRunnableUrl(account.address)) return fail('accounts.addressNotAllowed');
 
   let password: string;
   let otp: string | undefined;
   try {
     if (account.useDefaultPassword) {
       const record = await getDefaultPasswordRecord();
-      if (!record) {
-        return {
-          ok: false,
-          error:
-            'No default password is set — set one in Accounts, or give this account its own password.',
-        };
-      }
+      if (!record) return fail('accounts.noDefaultPassword');
       password = await decryptSecret(record.encryptedPassword);
     } else {
-      if (!account.encryptedPassword)
-        return { ok: false, error: 'This account has no password saved.' };
+      if (!account.encryptedPassword) return fail('accounts.noPassword');
       password = await decryptSecret(account.encryptedPassword);
     }
 
@@ -1945,22 +2083,15 @@ async function runAccountLogin(tabId: number, id: string): Promise<Result<void>>
     if (usesOtp) {
       if (account.useDefaultOtp) {
         const record = await getDefaultOtpRecord();
-        if (!record) {
-          return {
-            ok: false,
-            error:
-              'No default OTP code is set — set one in Accounts, or give this account its own OTP code.',
-          };
-        }
+        if (!record) return fail('accounts.noDefaultOtp');
         otp = await decryptSecret(record.encryptedOtp);
       } else {
-        if (!account.encryptedOtp)
-          return { ok: false, error: 'This account has no OTP code saved.' };
+        if (!account.encryptedOtp) return fail('accounts.noOtp');
         otp = await decryptSecret(account.encryptedOtp);
       }
     }
   } catch (err) {
-    return { ok: false, error: errorMessage(err) };
+    return failFrom(err);
   }
 
   const prefs = await getPrefs();
@@ -2085,181 +2216,181 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
       case MESSAGE_TYPES.GET_SCRIPTS:
         getScripts()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_SCRIPT:
         upsertScript(message.payload.script)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_SCRIPTS:
         saveScripts(message.payload.scripts)
           .then(() => sendResponse({ ok: true, value: message.payload.scripts }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_SCRIPT:
         deleteScript(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_TASKS:
         getTasks()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_TASK:
         upsertTask(message.payload.entry)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_TASK:
         deleteTask(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.CLEAR_TASKS:
         saveTasks([])
           .then(() => sendResponse({ ok: true, value: [] }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.RENAME_TAG:
         renameTagAcross(message.payload.from, message.payload.to)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_TAG:
         clearTagAcross(message.payload.tag)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_CHECKLISTS:
         getChecklists()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_CHECKLIST:
         upsertChecklist(message.payload.checklist)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_CHECKLISTS:
         saveChecklists(message.payload.checklists)
           .then(() => sendResponse({ ok: true, value: message.payload.checklists }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_CHECKLIST:
         deleteChecklist(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_NOTES:
         getNotes()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_NOTE:
         upsertNote(message.payload.note)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_NOTES:
         saveNotes(message.payload.notes)
           .then(() => sendResponse({ ok: true, value: message.payload.notes }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_NOTE:
         deleteNote(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_PREFS:
         getPrefs()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_PREFS:
         savePrefs(message.payload.prefs)
           .then(() => sendResponse({ ok: true, value: message.payload.prefs }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_QUERY_PARAM_SETS:
         getQueryParamSets()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_QUERY_PARAM_SET:
         upsertQueryParamSet(message.payload.set)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_QUERY_PARAM_SETS:
         saveQueryParamSets(message.payload.sets)
           .then(() => sendResponse({ ok: true, value: message.payload.sets }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_QUERY_PARAM_SET:
         deleteQueryParamSet(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_SCORECARDS:
         getScorecards()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_SCORECARD:
         upsertScorecard(message.payload.scorecard)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_SCORECARD:
         deleteScorecard(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_SCORECARD_TEMPLATES:
         getScorecardTemplates()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_SCORECARD_TEMPLATE:
         upsertScorecardTemplate(message.payload.template)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_SCORECARD_TEMPLATE:
         deleteScorecardTemplate(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.RUN_SCRIPT:
@@ -2399,67 +2530,67 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
       case MESSAGE_TYPES.GET_PROFILES:
         getProfiles()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_PROFILE:
         upsertProfileStored(message.payload.profile)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_PROFILES:
         saveProfiles(message.payload.profiles)
           .then(() => sendResponse({ ok: true, value: message.payload.profiles }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_PROFILE:
         deleteProfile(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_ACCOUNTS:
         getAccounts()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_ACCOUNT:
         saveAccount(message.payload.account)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DELETE_ACCOUNT:
         deleteAccount(message.payload.id)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.DUPLICATE_ACCOUNT:
         duplicateAccountInStore(message.payload.id)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.RENAME_GROUP:
         renameGroupInStore(message.payload.from, message.payload.to)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.MOVE_ACCOUNT_TO_GROUP:
         moveAccountToGroupInStore(message.payload.id, message.payload.group)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.MOVE_ACCOUNT_BEFORE:
         moveAccountBeforeInStore(message.payload.movingId, message.payload.targetId)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_ACCOUNTS_GROUP_ORDER:
@@ -2468,37 +2599,37 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
           return effectiveGroupOrder(realNames, await getAccountsGroupOrder());
         })()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.MOVE_ACCOUNTS_GROUP_BEFORE:
         moveAccountsGroupBeforeInStore(message.payload.movingName, message.payload.targetName)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.APPLY_LOCATOR_TO_GROUPS:
         applyLocatorToGroupsInStore(message.payload.groups, message.payload.seed)
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.APPLY_LOCATOR_TO_ACCOUNT:
         applyLocatorToAccountInStore(message.payload.id, message.payload.seed)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.EXPORT_ACCOUNTS:
         exportAccounts(message.payload.pin, message.payload.ids)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.IMPORT_ACCOUNTS:
         importAccountsInStore(message.payload.accounts, message.payload.defaultPassword)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_DEFAULT_PASSWORD_STATE:
@@ -2509,13 +2640,13 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
               value: { isSet: record !== undefined, updatedAt: record?.updatedAt ?? null },
             })
           )
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_DEFAULT_PASSWORD: {
         const password = message.payload.password.trim();
         if (password === '') {
-          sendResponse({ ok: false, error: 'Enter a password.' });
+          sendResponse(fail('accounts.passwordRequired'));
           return true;
         }
         encryptSecret(password)
@@ -2523,14 +2654,14 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
             setDefaultPasswordRecord({ encryptedPassword, updatedAt: Date.now() })
           )
           .then(() => sendResponse({ ok: true, value: undefined }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
       }
 
       case MESSAGE_TYPES.CLEAR_DEFAULT_PASSWORD:
         clearDefaultPasswordRecord()
           .then(() => sendResponse({ ok: true, value: undefined }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_DEFAULT_OTP_STATE:
@@ -2541,37 +2672,37 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
               value: { isSet: record !== undefined, updatedAt: record?.updatedAt ?? null },
             })
           )
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SAVE_DEFAULT_OTP: {
         const otp = message.payload.otp.trim();
         if (otp === '') {
-          sendResponse({ ok: false, error: 'Enter an OTP code.' });
+          sendResponse(fail('accounts.otpRequired'));
           return true;
         }
         encryptSecret(otp)
           .then((encryptedOtp) => setDefaultOtpRecord({ encryptedOtp, updatedAt: Date.now() }))
           .then(() => sendResponse({ ok: true, value: undefined }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
       }
 
       case MESSAGE_TYPES.CLEAR_DEFAULT_OTP:
         clearDefaultOtpRecord()
           .then(() => sendResponse({ ok: true, value: undefined }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.GET_ACCOUNTS_LOCK_STATE:
         getLockState()
           .then((value) => sendResponse({ ok: true, value }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_ACCOUNTS_PIN:
         if (!isValidPin(message.payload.pin)) {
-          sendResponse({ ok: false, error: PIN_LENGTH_ERROR });
+          sendResponse(pinLengthFailure());
           return true;
         }
         // First-time setup only: a fresh salt would make every stored secret
@@ -2580,41 +2711,41 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
         getLockState()
           .then(async ({ isPinSet }) => {
             if (isPinSet) {
-              sendResponse({ ok: false, error: 'A PIN is already set — use Change PIN.' });
+              sendResponse(fail('accounts.pinAlreadySet'));
               return;
             }
             await setUpPin(message.payload.pin, message.payload.sessionMinutes);
             sendResponse({ ok: true, value: undefined });
           })
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.UNLOCK_ACCOUNTS:
         unlockWithPin(message.payload.pin)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.CHANGE_ACCOUNTS_PIN:
         if (!isValidPin(message.payload.newPin)) {
-          sendResponse({ ok: false, error: PIN_LENGTH_ERROR });
+          sendResponse(pinLengthFailure());
           return true;
         }
         changeAccountsPin(message.payload.currentPin, message.payload.newPin)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.SET_ACCOUNTS_SESSION_MINUTES:
         setSessionMinutes(message.payload.minutes)
           .then(sendResponse)
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.LOCK_ACCOUNTS:
         lockAccounts()
           .then(() => sendResponse({ ok: true, value: undefined }))
-          .catch((err) => sendResponse({ ok: false, error: errorMessage(err) }));
+          .catch((err) => sendResponse(failFrom(err)));
         return true;
 
       case MESSAGE_TYPES.RUN_ACCOUNT_LOGIN:
@@ -2627,7 +2758,7 @@ browser.runtime.onMessage.addListener(((message: unknown, sender, sendResponse) 
         return undefined;
     }
   } catch (err) {
-    sendResponse({ ok: false, error: errorMessage(err) });
+    sendResponse(failFrom(err));
     return true;
   }
 }) as Runtime.OnMessageListenerCallback);

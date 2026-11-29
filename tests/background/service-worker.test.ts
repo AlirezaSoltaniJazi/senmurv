@@ -8,6 +8,8 @@ interface Response {
   ok: boolean;
   value?: unknown;
   error?: string;
+  code?: string;
+  vars?: Record<string, string | number>;
 }
 
 /** The side panel, as a runtime message sender — the only sender the hub serves. */
@@ -87,7 +89,38 @@ describe('RUN_SCRIPT', () => {
       { result: { ok: false, error: 'boom' } },
     ]);
     const res = await send({ type: MESSAGE_TYPES.RUN_SCRIPT, payload: { code: 'throw 1' } });
-    expect(res).toEqual({ ok: false, error: 'boom' });
+    // The page's own text is kept as the detail of a translatable sentence.
+    expect(res).toEqual({
+      ok: false,
+      error: 'The script threw an error: boom',
+      code: 'errors:script.failed',
+      vars: { detail: 'boom' },
+    });
+  });
+
+  it('codes a known browser rejection instead of passing its English through', async () => {
+    chromeMock.scripting.executeScript.mockRejectedValueOnce(
+      new Error('Frame with ID 0 is showing error page')
+    );
+    const res = await send({ type: MESSAGE_TYPES.RUN_SCRIPT, payload: { code: 'x' } });
+    expect(res).toMatchObject({ ok: false, code: 'errors:page.errorPage' });
+
+    chromeMock.scripting.executeScript.mockRejectedValueOnce(
+      new Error('Cannot access contents of url "file:///x". Extension manifest must request…')
+    );
+    const denied = await send({ type: MESSAGE_TYPES.RUN_SCRIPT, payload: { code: 'x' } });
+    expect(denied).toMatchObject({ ok: false, code: 'errors:page.notAllowed' });
+  });
+
+  it('wraps an unknown rejection as "Something went wrong", keeping its text', async () => {
+    chromeMock.scripting.executeScript.mockRejectedValueOnce(new Error('weird'));
+    const res = await send({ type: MESSAGE_TYPES.RUN_SCRIPT, payload: { code: 'x' } });
+    expect(res).toEqual({
+      ok: false,
+      error: 'Something went wrong: weird',
+      code: 'errors:unexpected',
+      vars: { detail: 'weird' },
+    });
   });
 
   it('refuses to run on a blocked page', async () => {
@@ -185,11 +218,12 @@ describe('Bypass', () => {
 
   it('surfaces the page’s message when there is no Dynamics form', async () => {
     chromeMock.scripting.executeScript.mockResolvedValueOnce([
-      { result: { ok: false, error: 'No Dynamics form here — window.Xrm is not present.' } },
+      { result: { ok: false, code: 'xrm.absent' } },
     ]);
     const res = await send({ type: MESSAGE_TYPES.BYPASS_XRM });
     expect(res?.ok).toBe(false);
     expect(res?.error).toMatch(/window\.Xrm/);
+    expect(res?.code).toBe('errors:xrm.absent');
   });
 
   it('merges the MAIN-world Xrm probe into the unlock state', async () => {
@@ -255,25 +289,22 @@ describe('Web API URL', () => {
 
   it('surfaces the page’s message when there is no Dynamics form', async () => {
     chromeMock.scripting.executeScript.mockResolvedValueOnce([
-      { result: { ok: false, error: 'No Dynamics form here — window.Xrm is not present.' } },
+      { result: { ok: false, code: 'xrm.absent' } },
     ]);
     const res = await send({ type: MESSAGE_TYPES.GET_XRM_WEB_API_URL });
     expect(res?.ok).toBe(false);
     expect(res?.error).toMatch(/window\.Xrm/);
+    expect(res?.code).toBe('errors:xrm.absent');
   });
 
   it('surfaces the page’s message when the record is unsaved', async () => {
     chromeMock.scripting.executeScript.mockResolvedValueOnce([
-      {
-        result: {
-          ok: false,
-          error: 'This record has not been saved yet — it has no id to open in the Web API.',
-        },
-      },
+      { result: { ok: false, code: 'xrm.unsaved' } },
     ]);
     const res = await send({ type: MESSAGE_TYPES.GET_XRM_WEB_API_URL });
     expect(res?.ok).toBe(false);
     expect(res?.error).toMatch(/not been saved/);
+    expect(res?.code).toBe('errors:xrm.unsaved');
   });
 
   it('refuses to resolve on a blocked page', async () => {
@@ -306,9 +337,12 @@ describe('Site data', () => {
     // The probe MUST stay ISOLATED: a content script's localStorage/caches are
     // the page origin's, which is what we mean to measure. MAIN would also work
     // but needlessly enters the page's own realm.
-    chromeMock.scripting.executeScript.mockResolvedValueOnce([{ result: PROBE }]);
+    const { warnings: _english, ...pageProbe } = PROBE;
+    chromeMock.scripting.executeScript.mockResolvedValueOnce([
+      { result: { ...pageProbe, warningKeys: [] } },
+    ]);
     const res = await send({ type: MESSAGE_TYPES.PROBE_SITE_STORAGE });
-    expect(res).toEqual({ ok: true, value: PROBE });
+    expect(res).toEqual({ ok: true, value: { ...PROBE, warningCodes: [] } });
 
     const [injection] = chromeMock.scripting.executeScript.mock.calls[0] as unknown as [
       Record<string, unknown>,
@@ -380,7 +414,13 @@ describe('Site data', () => {
       {
         result: {
           cleared: ['localStorage'],
-          skipped: [{ type: 'indexedDB', reason: 'This browser cannot list databases.' }],
+          skipped: [
+            {
+              type: 'indexedDB',
+              reason: 'siteData.cannotListDatabases',
+              key: 'siteData.cannotListDatabases',
+            },
+          ],
         },
       },
     ]);
@@ -390,8 +430,24 @@ describe('Site data', () => {
     });
     expect(res?.ok).toBe(true);
     expect((res?.value as { skipped: { type: string }[] }).skipped).toEqual([
-      { type: 'indexedDB', reason: 'This browser cannot list databases.' },
+      {
+        type: 'indexedDB',
+        reason: 'This browser cannot list databases.',
+        code: 'errors:siteData.cannotListDatabases',
+      },
     ]);
+  });
+
+  it('turns the page probe’s warning keys into English warnings plus codes', async () => {
+    const { warnings: _english, ...pageProbe } = PROBE;
+    chromeMock.scripting.executeScript.mockResolvedValueOnce([
+      { result: { ...pageProbe, warningKeys: ['siteData.cookiesBlocked', 'not.a.key'] } },
+    ]);
+    const res = await send({ type: MESSAGE_TYPES.PROBE_SITE_STORAGE });
+    expect(res?.value).toMatchObject({
+      warnings: ['Cookies are blocked on this page.'],
+      warningCodes: [{ code: 'errors:siteData.cookiesBlocked' }],
+    });
   });
 
   it('refuses to clear on a blocked page', async () => {
@@ -455,6 +511,7 @@ describe('picking + scripts CRUD', () => {
     const res = await send({ type: MESSAGE_TYPES.TOOL_PING });
     expect(res?.ok).toBe(false);
     expect(res?.error).toMatch(/Could not reach the page/);
+    expect(res?.code).toBe('errors:page.unreachable');
   });
 
   it('never fails STOP_TOOL_MODE, even with no content script present', async () => {
@@ -472,6 +529,7 @@ describe('picking + scripts CRUD', () => {
     chromeMock.tabs.query.mockResolvedValueOnce([{ id: 2, url, active: true }]);
     const res = await send({ type: MESSAGE_TYPES.TOOL_PING });
     expect(res?.ok).toBe(false);
+    expect(res?.code).toBe('errors:page.notAllowed');
     expect(chromeMock.tabs.sendMessage).not.toHaveBeenCalled();
   });
 
@@ -586,7 +644,12 @@ describe('Region emulator', () => {
       { result: { ok: false, error: 'boom' } },
     ]);
     const res = await send({ type: MESSAGE_TYPES.APPLY_REGION, payload: { config: CONFIG } });
-    expect(res).toEqual({ ok: false, error: 'boom' });
+    expect(res).toEqual({
+      ok: false,
+      error: 'The region shim failed: boom',
+      code: 'errors:region.failedDetail',
+      vars: { detail: 'boom' },
+    });
   });
 
   it('refuses to apply a region on a blocked page', async () => {
@@ -642,6 +705,48 @@ describe('Region emulator', () => {
     const res = await send({ type: MESSAGE_TYPES.GET_REGION_STATE });
     expect(res?.ok).toBe(false);
     expect(chromeMock.scripting.executeScript).not.toHaveBeenCalled();
+  });
+});
+
+describe('Web storage', () => {
+  it('reports an unreadable area as an English warning plus a translatable code', async () => {
+    chromeMock.scripting.executeScript.mockResolvedValueOnce([
+      {
+        result: {
+          origin: 'https://example.com',
+          local: [],
+          session: [],
+          issues: [{ area: 'localStorage', detail: 'SecurityError' }],
+        },
+      },
+    ]);
+    const res = await send({ type: MESSAGE_TYPES.READ_WEB_STORAGE });
+    expect(res).toEqual({
+      ok: true,
+      value: {
+        origin: 'https://example.com',
+        local: [],
+        session: [],
+        warnings: ['localStorage is unreadable: SecurityError'],
+        warningCodes: [
+          {
+            code: 'errors:webStorage.areaUnreadable',
+            vars: { area: 'localStorage', detail: 'SecurityError' },
+          },
+        ],
+      },
+    });
+  });
+
+  it('codes a full-quota write so the panel can translate it', async () => {
+    chromeMock.scripting.executeScript.mockResolvedValueOnce([
+      { result: "Failed to execute 'setItem' on 'Storage': Setting the value exceeded the quota." },
+    ]);
+    const res = await send({
+      type: MESSAGE_TYPES.WRITE_WEB_STORAGE,
+      payload: { area: 'local', key: 'k', value: 'v' },
+    });
+    expect(res).toMatchObject({ ok: false, code: 'errors:webStorage.quotaExceeded' });
   });
 });
 

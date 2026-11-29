@@ -73,12 +73,16 @@ describe('validateAccount', () => {
 
   it('rejects a blank name', () => {
     const result = validateAccount(mk({ name: '  ' }));
-    expect(result).toEqual({ ok: false, error: 'Give the account a name.' });
+    expect(result).toMatchObject({
+      ok: false,
+      error: 'Give the account a name.',
+      code: 'errors:accounts.nameRequired',
+    });
   });
 
   it('rejects a blank address', () => {
     const result = validateAccount(mk({ address: '  ' }));
-    expect(result).toEqual({ ok: false, error: 'Enter the address to log into.' });
+    expect(result).toMatchObject({ ok: false, error: 'Enter the address to log into.' });
   });
 
   it('rejects an address that cannot be parsed as a URL', () => {
@@ -88,29 +92,29 @@ describe('validateAccount', () => {
 
   it('rejects a blank username', () => {
     const result = validateAccount(mk({ username: ' ' }));
-    expect(result).toEqual({ ok: false, error: 'Enter the account/email to log in with.' });
+    expect(result).toMatchObject({ ok: false, error: 'Enter the account/email to log in with.' });
   });
 
   it('rejects a blank username-field locator', () => {
     const result = validateAccount(mk({ usernameField: { kind: 'css', query: ' ' } }));
-    expect(result).toEqual({ ok: false, error: 'Enter a locator for the username field.' });
+    expect(result).toMatchObject({ ok: false, error: 'Enter a locator for the username field.' });
   });
 
   it('rejects a blank password-field locator', () => {
     const result = validateAccount(mk({ passwordField: { kind: 'xpath', query: '' } }));
-    expect(result).toEqual({ ok: false, error: 'Enter a locator for the password field.' });
+    expect(result).toMatchObject({ ok: false, error: 'Enter a locator for the password field.' });
   });
 
   it('rejects a blank login-button locator', () => {
     const result = validateAccount(mk({ loginButton: { kind: 'css', query: '' } }));
-    expect(result).toEqual({ ok: false, error: 'Enter a locator for the login button.' });
+    expect(result).toMatchObject({ ok: false, error: 'Enter a locator for the login button.' });
   });
 
   it('rejects no password when useDefaultPassword is false and none is set', () => {
     const account = mk({ useDefaultPassword: false });
     delete account.encryptedPassword;
     const result = validateAccount(account);
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       error: 'Enter a password, or check "use default password".',
     });
@@ -177,7 +181,7 @@ describe('validateAccount', () => {
     const result = validateAccount(
       mk({ otpField: { kind: 'css', query: '#otp' }, useDefaultOtp: true })
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       error: 'Enter a locator for the confirm-OTP button, or clear the other OTP fields.',
     });
@@ -187,7 +191,7 @@ describe('validateAccount', () => {
     const result = validateAccount(
       mk({ confirmOtpButton: { kind: 'css', query: '#confirm' }, useDefaultOtp: true })
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       error: 'Enter a locator for the OTP field, or clear the other OTP fields.',
     });
@@ -201,7 +205,7 @@ describe('validateAccount', () => {
         useDefaultOtp: false,
       })
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       error: 'Enter an OTP code, or check "use default OTP code".',
     });
@@ -505,7 +509,7 @@ describe('applyLocatorSeed', () => {
 describe('duplicateAccount', () => {
   it('errors when the source account no longer exists', () => {
     const result = duplicateAccount([], 'acct_missing', 100);
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       error: 'Account not found — it may have been deleted.',
     });
