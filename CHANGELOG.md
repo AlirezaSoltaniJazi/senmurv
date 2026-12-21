@@ -6,6 +6,8 @@ All notable changes to Senmurv are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-21
+
 ### Security
 
 - Updated the `minimatch` package to 11.0.10 to fix a known low-severity
@@ -663,7 +665,8 @@ Initial release. A Manifest V3 Chrome extension with a Side Panel QA toolkit.
   suite, and CI (lint / format / typecheck / test / build) plus a release
   workflow.
 
-[Unreleased]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.1.3...v1.2.0
