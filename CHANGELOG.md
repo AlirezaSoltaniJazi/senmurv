@@ -6,6 +6,13 @@ All notable changes to Senmurv are documented here. The format is based on
 
 ## [Unreleased]
 
+### Security
+
+- Updated the `minimatch` package to 11.0.10 to fix a known low-severity
+  security vulnerability
+  ([GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w)).
+  The published extension itself is unchanged.
+
 ## [1.3.0] - 2026-11-29
 
 ## [1.2.1] - 2026-11-29
