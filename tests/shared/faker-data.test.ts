@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SUPPORTED_LOCALES } from '@/shared/constants';
 import {
+  DIAL_CODES,
   ensureFaker,
   generatePhone,
   generatePhoneIntl,
@@ -103,6 +104,19 @@ describe('generateRandomNumber', () => {
     expect(generateRandomNumber('en_GB', RANDOM_NUMBER_LENGTH_MAX + 50)).toHaveLength(
       RANDOM_NUMBER_LENGTH_MAX
     );
+  });
+});
+
+describe('generateTestData phone without code', () => {
+  it('is the with-code number minus the dial code, with no leading 0, for every locale', () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const on = generateTestData(locale, { phoneWithCode: true });
+      expect(on.phone, locale).toBe(`${DIAL_CODES[locale]} ${on.phoneAlt}`);
+      expect(on.phoneAlt, locale).toMatch(/^[1-9]\d+$/);
+
+      const off = generateTestData(locale, { phoneWithCode: false });
+      expect(off.phoneAlt, locale).toBe(`${DIAL_CODES[locale]} ${off.phone}`);
+    }
   });
 });
 
