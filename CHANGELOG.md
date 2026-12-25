@@ -6,6 +6,8 @@ All notable changes to Senmurv are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-25
+
 ### Fixed
 
 - Generate Random Data: copying a phone number with **No code** no longer adds a
@@ -670,7 +672,8 @@ Initial release. A Manifest V3 Chrome extension with a Side Panel QA toolkit.
   suite, and CI (lint / format / typecheck / test / build) plus a release
   workflow.
 
-[Unreleased]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/AlirezaSoltaniJazi/senmurv/compare/v1.2.0...v1.2.1
