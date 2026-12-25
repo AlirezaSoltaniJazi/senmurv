@@ -6,6 +6,11 @@ All notable changes to Senmurv are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Generate Random Data: copying a phone number with **No code** no longer adds a
+  leading `0`.
+
 ## [1.3.1] - 2026-12-21
 
 ### Security

@@ -294,14 +294,16 @@ export function generateTestData(
   const sex = faker.person.sexType();
   const firstName = faker.person.firstName(sex);
   const lastName = faker.person.lastName(sex);
-  const phones = generatePhoneBoth(locale);
+  const { withCode, withoutCode: national } = generatePhoneBoth(locale);
+  // No trunk `0`: "No code" is the same number minus its dialing code.
+  const withoutCode = national.replace(/^0/, '');
   const wantsCode = options.phoneWithCode ?? true;
 
   return {
     firstName,
     lastName,
-    phone: wantsCode ? phones.withCode : phones.withoutCode,
-    phoneAlt: wantsCode ? phones.withoutCode : phones.withCode,
+    phone: wantsCode ? withCode : withoutCode,
+    phoneAlt: wantsCode ? withoutCode : withCode,
     address: faker.location.streetAddress(),
     city: faker.location.city(),
     postalCode: faker.location.zipCode(),
